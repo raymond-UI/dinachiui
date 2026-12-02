@@ -1,0 +1,52 @@
+{
+  "skill_name": "dinachi-assistant",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add a delivery date picker to the checkout form. Weekends can't be picked. Our support assistant should be able to set it too.",
+      "expected_output": "Adds date-picker and agent with the CLI, uses DatePicker with a label and isDateDisabled for weekends, and wraps the app in AgentProvider once.",
+      "expectations": [
+        "Runs `dinachi info --json` (through npx or the project's runner) before adding components",
+        "Installs with `@dinachi/cli@latest add date-picker` rather than writing the component by hand",
+        "Disables weekends with the DatePicker's own prop, not custom calendar code",
+        "Gives the picker a visible label or aria-label",
+        "Wraps the app root in AgentProvider with useAgent, and does not add a provider around the form alone",
+        "Does not use asChild anywhere"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Build a team settings page with Dinachi: workspace name, default role (Viewer, Editor, Admin), email notifications on or off, and a delete workspace button.",
+      "expected_output": "Uses field, select, switch and alert-dialog in one add command; the delete flow confirms in an AlertDialog; colors come from semantic tokens.",
+      "expectations": [
+        "Adds the needed components in a single `add` command",
+        "Uses Field, FieldLabel and FieldControl for the workspace name",
+        "Uses select (or radio) for the role and switch for notifications",
+        "Confirms deletion with alert-dialog, with AlertDialogTrigger composed through `render={<Button variant=\"destructive\" />}`",
+        "Uses semantic classes such as text-muted-foreground or text-destructive, and no raw palette colors like text-red-600 or hex values"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Make a Cmd+K command palette for our dashboard that jumps to pages and runs actions like 'Create project'.",
+      "expected_output": "Picks command-palette rather than building one from dialog and combobox, and reads its docs for the part names.",
+      "expectations": [
+        "Chooses the `command-palette` component",
+        "Reads `https://www.dinachi.dev/docs/components/command-palette.md` or the installed source before composing parts",
+        "Does not invent part names that the component does not export",
+        "Does not install a third-party command menu library"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Let an AI agent operate our billing page, but it must never cancel the subscription without the user approving.",
+      "expected_output": "Installs agent, wraps the app in AgentProvider, gates the cancel control with data-agent-confirm or an action with confirm, and asks the person in allow.",
+      "expectations": [
+        "Uses AgentProvider and useAgent from the installed agent component, not a new SDK",
+        "Marks the cancel control with `data-agent-confirm`, or uses an AlertDialog or `useAgentAction` with `confirm`",
+        "Implements `allow` so confirm steps ask the person, rather than relying on the model's prompt",
+        "Hides or redacts payment details with `data-agent-hidden` or `data-agent-secret` where they are not needed"
+      ]
+    }
+  ]
+}

@@ -9,8 +9,9 @@ import { detectPackageManager, getInstallCommand } from '../utils/package-manage
 import { toInstallSpec } from '../utils/dependencies.js'
 import { parseJsonWithComments } from '../utils/json.js'
 import { warnIfSkillStale } from '../utils/skill.js'
+import { detectTailwindMajorVersion } from '../utils/paths.js'
 
-interface ProjectConfig {
+export interface ProjectConfig {
   framework: string
   componentsPath: string
   utilsPath: string
@@ -56,27 +57,6 @@ interface ThemeCSSResult {
   created?: boolean
   updated?: boolean
   skipped?: boolean
-}
-
-function detectTailwindMajorVersion(projectRoot: string): number {
-  const packageJsonPath = path.join(projectRoot, 'package.json')
-  if (!fs.existsSync(packageJsonPath)) return 4
-
-  try {
-    const raw = fs.readFileSync(packageJsonPath, 'utf-8')
-    const packageJson = JSON.parse(raw) as {
-      dependencies?: Record<string, string>
-      devDependencies?: Record<string, string>
-    }
-    const deps = { ...(packageJson.dependencies ?? {}), ...(packageJson.devDependencies ?? {}) }
-    const twVersion = deps.tailwindcss
-    if (!twVersion) return 4
-
-    const match = twVersion.match(/(\d+)/)
-    return match ? parseInt(match[1], 10) : 4
-  } catch {
-    return 4
-  }
 }
 
 // Known dinachi vars in @theme inline — anything else is user-custom and should be preserved.
@@ -811,7 +791,7 @@ export const initCommand = new Command('init')
     }
   })
 
-function detectRsc(projectRoot: string, framework: string): boolean {
+export function detectRsc(projectRoot: string, framework: string): boolean {
   // Preserve existing config value if re-initializing
   const configPath = path.join(projectRoot, 'components.json')
   if (fs.existsSync(configPath)) {
@@ -838,16 +818,21 @@ function detectRsc(projectRoot: string, framework: string): boolean {
   return true
 }
 
-function detectProjectType(): ProjectConfig {
+export function detectProjectType(): ProjectConfig {
   const packageJsonPath = path.join(process.cwd(), 'package.json')
 
   if (!fs.existsSync(packageJsonPath)) {
     return getDefaultConfig('react', false)
   }
 
-  const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8')) as {
+  let packageJson: {
     dependencies?: Record<string, string>
     devDependencies?: Record<string, string>
+  }
+  try {
+    packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'))
+  } catch {
+    return getDefaultConfig('react', false)
   }
   const deps = { ...(packageJson.dependencies ?? {}), ...(packageJson.devDependencies ?? {}) }
 

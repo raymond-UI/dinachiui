@@ -6,8 +6,8 @@ import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 
 const cliPath = path.resolve(process.cwd(), 'dist/index.js')
-const currentList = path.resolve(process.cwd(), '../../skills/dinachi-assistant/references/components.registry.json')
-const total = JSON.parse(fs.readFileSync(currentList, 'utf-8')).length
+const currentList = path.resolve(process.cwd(), '../../skills/dinachi-assistant/references/components.md')
+const total = fs.readFileSync(currentList, 'utf-8').match(/^- `[a-z0-9-]+`/gm).length
 
 function setup() {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dinachi-home-'))
@@ -31,7 +31,9 @@ function installSkill(root, slugs) {
   fs.mkdirSync(path.join(dir, 'references'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'SKILL.md'), '---\nname: dinachi-assistant\n---\n')
   if (slugs) {
-    fs.writeFileSync(path.join(dir, 'references/components.registry.json'), JSON.stringify(slugs.map((slug) => ({ slug }))))
+    // The line shape every release has used, so older installs are read the same way.
+    const lines = slugs.map((slug) => `- \`${slug}\` - category: Form - tier: core - docs: yes`)
+    fs.writeFileSync(path.join(dir, 'references/components.md'), `# Components\n\n${lines.join('\n')}\n`)
   }
   return dir
 }
@@ -81,7 +83,7 @@ test('a stale project skill is updated in the project', () => {
 test('a current skill says nothing', () => {
   const env = setup()
   const dir = installSkill(path.join(env.home, '.agents/skills'), [])
-  fs.copyFileSync(currentList, path.join(dir, 'references/components.registry.json'))
+  fs.copyFileSync(currentList, path.join(dir, 'references/components.md'))
 
   assert.doesNotMatch(add(env), /skill knows/)
 })

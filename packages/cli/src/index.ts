@@ -3,6 +3,7 @@
 import { Command } from 'commander'
 import { addCommand } from './commands/add.js'
 import { initCommand } from './commands/init.js'
+import { createInfoCommand } from './commands/info.js'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -31,5 +32,6 @@ program
 program
   .addCommand(addCommand)
   .addCommand(initCommand)
+  .addCommand(createInfoCommand(getCliVersion()))
 
 program.parse()

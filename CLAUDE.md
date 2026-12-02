@@ -20,6 +20,7 @@ DinachiUI is a React UI component library built as a **pnpm monorepo** with Turb
 `packages/components/src/` is the single source of truth. A sync script auto-generates:
 - `packages/cli/templates/` — CLI templates (rewrites `@dinachi/core` → `@/lib/utils`)
 - `apps/docs/src/components/ui/` — docs UI components (same as templates, flat files)
+- `skills/dinachi-assistant/references/components.md` — the skill's component list, from the CLI registry
 
 ```bash
 pnpm sync             # Generate templates + docs UI from core
@@ -44,6 +45,7 @@ pnpm deps:check       # Check the CLI's dependency pins against the workspace
 pnpm registry:check   # Check each registry entry against the template it describes
 pnpm parity:check     # Check a component's alternative builds export the same names
 pnpm inventory:check  # Check source, exports, docs and the CLI registry agree
+pnpm skill:check      # Check the agent skill's frontmatter, links and component slugs
 pnpm clean            # Clean all dist directories
 ```
 

@@ -70,6 +70,7 @@ This will:
 ### Available Commands
 
 - `dinachi init` - Initialize Dinachi UI in your project
+- `dinachi info` - Show the project setup and installed components (`--json` for agents)
 - `dinachi init --skip-install` - Initialize without package installation
 - `dinachi add <component>` - Add a component to your project
 - `dinachi add <component> --overwrite` - Overwrite existing component files

@@ -55,12 +55,10 @@ jobs:
       - name: Check agent code against its budget
         run: pnpm agent:check
 
-      # The agent skill's component list is hand-maintained, so it is the first thing to
-      # go stale when a component lands. It ships to users the same as the CLI does.
-      - name: Validate the agent skill
-        run: |
-          node skills/dinachi-assistant/scripts/validate-skill.mjs
-          node skills/dinachi-assistant/scripts/audit-skill.mjs
+      # The agent skill ships to users as plain files that nothing else type-checks. Its
+      # component list is generated, and held by sync:check above.
+      - name: Check the agent skill
+        run: pnpm skill:check
 
       - name: Lint
         run: pnpm lint

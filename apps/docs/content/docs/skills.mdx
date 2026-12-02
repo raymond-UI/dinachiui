@@ -1,51 +1,46 @@
 ---
 title: "AI Skills"
-description: "Install and use the Dinachi assistant skill in Codex, Cursor, and Claude Code."
+description: "Teach Codex, Cursor and Claude Code to build with Dinachi."
 slug: "skills"
 ---
 
-## What This Skill Does
+## What it does
 
-`dinachi-assistant` helps with two workflows:
+`dinachi-assistant` is a skill for coding agents. It teaches them to:
 
-- Build-now: fast component integration and direct implementation.
-- Plan-first: intent resolution, clarification, recipe planning, and validation for broader generative UI requests.
+- Read your project with `dinachi info --json` before writing code.
+- Pick the right component for a need, and add them in one command.
+- Read each component's docs page as markdown instead of guessing its parts.
+- Follow Dinachi's rules: `render` rather than `asChild`, semantic color tokens, labelled controls.
+- Wire the [agent bridge](/docs/agent) with approval on risky actions.
+
+It is plain markdown. It ships no scripts.
 
 ## Install
-
-Use the Skills CLI:
 
 ```bash
 npx skills add raymond-ui/dinachiui
 ```
 
-Optional global install:
+Add `-g` to install it for every project. Restart your agent app to load it.
+
+## Use
+
+Ask in your own words. The skill loads when the request involves Dinachi:
+
+- "Add a date picker to checkout that our assistant can set"
+- "Build a team settings page with Dinachi"
+- "Let an AI agent operate the billing page, with approval before cancelling"
+
+In Claude Code you can also call it directly with `/dinachi-assistant`.
+
+## Update
+
+The skill does not update itself. When `dinachi add` or `dinachi init` prints that your
+skill knows fewer components than the CLI can add, run:
 
 ```bash
-npx skills add raymond-ui/dinachiui -g
+npx skills update dinachi-assistant
 ```
 
-After install, restart your agent app to load the new skill.
-
-## Use in Your Project
-
-Call the skill directly:
-
-```text
-/dinachi-assistant
-```
-
-Or ask naturally:
-
-- "Add dialog + form with Dinachi"
-- "Make a good settings flow with Dinachi"
-
-## How to Think About It
-
-- Use concrete prompts for fast build-now execution.
-- Use broad product prompts when you want plan-first guidance before coding.
-- If the request is ambiguous, clarify intent first and then implement.
-
-## Supported Agent Tools
-
-This install flow is intended for users of Codex, Cursor, and Claude Code through the shared Skills CLI workflow.
+Add `-g` if you installed it globally.

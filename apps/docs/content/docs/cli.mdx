@@ -28,9 +28,9 @@ Add multiple at once:
 
 ### Tiers
 
-Components come in two tiers. The core tier is the 44 components built on Base UI. The
-motion tier is 19 animated components that depend on [motion](https://motion.dev), so they
-are installed separately rather than arriving with everything else.
+Components come in two tiers. The core tier is built on Base UI. The motion tier is
+animated components that depend on [motion](https://motion.dev), so they are installed
+separately rather than arriving with everything else.
 
 Install every core component:
 
@@ -47,6 +47,20 @@ Both, for the whole library:
 Naming a motion component installs it on its own, no flag needed:
 
 <PackageManagerTabs type="exec" command="@dinachi/cli@latest add marquee" />
+
+### `info`
+
+Show what the CLI knows about your project: framework, Tailwind version, CSS file, aliases
+and where they resolve, the components already installed and every one you can add. It also
+flags what would mislead the rest, such as an unreadable `components.json` or one that lives in
+another workspace package.
+
+<PackageManagerTabs type="exec" command="@dinachi/cli@latest info" />
+
+`--json` prints the same as JSON, for an agent to read before it writes any code. The
+[agent skill](/docs/skills) runs it first.
+
+<PackageManagerTabs type="exec" command="@dinachi/cli@latest info --json" />
 
 ### Other options
 
