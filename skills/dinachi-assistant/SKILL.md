@@ -11,7 +11,8 @@ with an optional agent bridge so a model can read and operate the page.
 
 ## Start with the project
 
-Run this in the project root before anything else:
+Run this before anything else, in the app that uses the components. In a monorepo that is
+the package with `components.json`, not the workspace root.
 
 ```bash
 npx @dinachi/cli@latest info --json
@@ -20,9 +21,13 @@ npx @dinachi/cli@latest info --json
 It reports what you would otherwise guess:
 
 - `initialized`: whether `components.json` exists. If false, run `init` first.
+- `problems`: anything that makes the rest unreliable, such as an unreadable `components.json`
+  or a config in another workspace package. Resolve these first; do not rerun `init` over a
+  config that exists.
 - `framework`, `isRSC`, `typescript`, `packageManager`.
 - `tailwindVersion` and `tailwindCssFile`: where tokens live and which Tailwind syntax applies.
-- `aliases` and `resolvedPaths`: where components and `cn` are, so imports are right.
+  `null` means Tailwind was not found.
+- `aliases`: the import paths. `resolvedPaths`: where those files are on disk.
 - `installed`: components already in the project. Use these before adding more.
 - `agentBridge`: whether `agent` is installed.
 - `available`: every slug by tier, and `docs`, the URL pattern for each component's docs.
@@ -33,11 +38,11 @@ Use the project's package runner in place of `npx` (`pnpm dlx`, `yarn dlx`, `bun
 
 1. `info --json`. If not initialized: `npx @dinachi/cli@latest init`.
 2. Pick components with the table below, or [references/components.md](references/components.md) for the full list.
-3. Read the docs for each before writing code: `https://www.dinachi.dev/docs/components/<slug>.md`.
-   It lists the parts, props and a working example. Do not guess part names.
+3. Read the docs for each before writing code, linked from the component list. A page lists
+   the parts, props and a working example. Do not guess part names.
 4. Add them all in one command: `npx @dinachi/cli@latest add dialog field input select`.
    Component dependencies come along on their own.
-5. Import from the resolved ui path, usually `@/components/ui/<slug>`.
+5. Import from `aliases.ui`, usually `@/components/ui/<slug>`.
 6. Compose with the rules below, then run the project's type-check.
 
 `add` options: `--yes` skips prompts, `--overwrite` replaces existing files, `--skip-install`
@@ -86,9 +91,9 @@ and `number-ticker` are in [rules/motion.md](rules/motion.md).
 
 ## Troubleshooting
 
-- **`No components.json found`:** run `init` in the project root.
+- **`No components.json found`:** check `problems` in `info --json`, then run `init` in the app package.
 - **Component not found:** the slug is wrong, or this skill is older than the CLI. `info --json` lists every valid slug.
-- **Import path errors:** compare the import with `resolvedPaths.ui`. `init` writes the `@` alias when it is missing.
+- **Import path errors:** compare the import with `aliases.ui` and check the file is in `resolvedPaths.ui`. `init` writes the `@` alias when it is missing.
 - **No colors or theme:** `tailwindCssFile` must be the CSS file the app loads. Rerun `init` to write the token block into it.
 - **Animations missing on Tailwind 3:** the config needs the `tailwindcss-animate` plugin. Tailwind 4 uses `@import "tw-animate-css"` in the CSS file. `add` sets up whichever applies.
 - **Files skipped:** `add` keeps existing files. Pass `--overwrite` only when replacing them is intended.

@@ -104,23 +104,48 @@ export function resolveConfiguredPath(aliasOrPath: string, projectRoot: string, 
   return path.resolve(projectRoot, normalized)
 }
 
-export function detectTailwindMajorVersion(projectRoot: string): number {
-  const packageJsonPath = path.join(projectRoot, 'package.json')
-  if (!fs.existsSync(packageJsonPath)) return 4
+function majorOf(version: unknown): number | null {
+  if (typeof version !== 'string') return null
+  const match = version.match(/^[\^~>=v\s]*(\d+)/)
+  return match ? parseInt(match[1], 10) : null
+}
 
+function readJson(file: string): Record<string, unknown> | null {
   try {
-    const raw = fs.readFileSync(packageJsonPath, 'utf-8')
-    const packageJson = JSON.parse(raw) as {
-      dependencies?: Record<string, string>
-      devDependencies?: Record<string, string>
-    }
-    const deps = { ...(packageJson.dependencies ?? {}), ...(packageJson.devDependencies ?? {}) }
-    const twVersion = deps.tailwindcss
-    if (!twVersion) return 4
-
-    const match = twVersion.match(/(\d+)/)
-    return match ? parseInt(match[1], 10) : 4
+    return JSON.parse(fs.readFileSync(file, 'utf-8')) as Record<string, unknown>
   } catch {
-    return 4
+    return null
   }
+}
+
+/**
+ * The installed Tailwind wins over the declared range, which may be `catalog:`, `workspace:*`
+ * or live in a monorepo root. Both are looked up from the project towards the filesystem root.
+ * Null when neither is found.
+ */
+export function findTailwindMajorVersion(projectRoot: string): number | null {
+  let declared: number | null = null
+  let dir = path.resolve(projectRoot)
+
+  while (true) {
+    const installed = readJson(path.join(dir, 'node_modules', 'tailwindcss', 'package.json'))
+    const installedMajor = majorOf(installed?.version)
+    if (installedMajor !== null) return installedMajor
+
+    if (declared === null) {
+      const pkg = readJson(path.join(dir, 'package.json')) as {
+        dependencies?: Record<string, string>
+        devDependencies?: Record<string, string>
+      } | null
+      declared = majorOf(pkg?.dependencies?.tailwindcss ?? pkg?.devDependencies?.tailwindcss)
+    }
+
+    const parent = path.dirname(dir)
+    if (parent === dir) return declared
+    dir = parent
+  }
+}
+
+export function detectTailwindMajorVersion(projectRoot: string): number {
+  return findTailwindMajorVersion(projectRoot) ?? 4
 }

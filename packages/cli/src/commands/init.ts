@@ -825,9 +825,14 @@ export function detectProjectType(): ProjectConfig {
     return getDefaultConfig('react', false)
   }
 
-  const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8')) as {
+  let packageJson: {
     dependencies?: Record<string, string>
     devDependencies?: Record<string, string>
+  }
+  try {
+    packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'))
+  } catch {
+    return getDefaultConfig('react', false)
   }
   const deps = { ...(packageJson.dependencies ?? {}), ...(packageJson.devDependencies ?? {}) }
 

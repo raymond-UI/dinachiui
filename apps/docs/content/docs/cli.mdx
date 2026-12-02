@@ -51,7 +51,9 @@ Naming a motion component installs it on its own, no flag needed:
 ### `info`
 
 Show what the CLI knows about your project: framework, Tailwind version, CSS file, aliases
-and where they resolve, the components already installed and every one you can add.
+and where they resolve, the components already installed and every one you can add. It also
+flags what would mislead the rest, such as an unreadable `components.json` or one that lives in
+another workspace package.
 
 <PackageManagerTabs type="exec" command="@dinachi/cli@latest info" />
 

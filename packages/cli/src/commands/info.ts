@@ -4,7 +4,7 @@ import path from 'path'
 import chalk from 'chalk'
 import { getConfig, getComponentRegistry, type Component } from '../utils/registry.js'
 import { detectPackageManager } from '../utils/package-manager.js'
-import { detectTailwindMajorVersion, readCompilerPathConfig, resolveConfiguredPath } from '../utils/paths.js'
+import { findTailwindMajorVersion, readCompilerPathConfig, resolveConfiguredPath } from '../utils/paths.js'
 import { detectProjectType, detectRsc } from './init.js'
 
 const DOCS = 'https://www.dinachi.dev/docs/components/{slug}.md'
@@ -15,7 +15,7 @@ export interface ProjectInfo {
   framework: string
   isRSC: boolean
   typescript: boolean
-  tailwindVersion: number
+  tailwindVersion: number | null
   tailwindCssFile: string
   tailwindConfig: string | null
   packageManager: string
@@ -25,10 +25,41 @@ export interface ProjectInfo {
   agentBridge: boolean
   available: { core: string[]; motion: string[]; integrations: string[] }
   docs: string
+  problems: string[]
 }
 
 function toRelative(projectRoot: string, target: string): string {
   return path.relative(projectRoot, target).replace(/\\/g, '/') || '.'
+}
+
+function isValidJson(file: string): boolean {
+  try {
+    JSON.parse(fs.readFileSync(file, 'utf-8'))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** In a monorepo the app that owns components.json is usually one or two levels down. */
+function findNestedConfigs(projectRoot: string): string[] {
+  const found: string[] = []
+  const visit = (dir: string, depth: number) => {
+    let entries: fs.Dirent[]
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name === 'node_modules' || entry.name.startsWith('.')) continue
+      const child = path.join(dir, entry.name)
+      if (fs.existsSync(path.join(child, 'components.json'))) found.push(toRelative(projectRoot, child))
+      else if (depth < 2) visit(child, depth + 1)
+    }
+  }
+  visit(projectRoot, 1)
+  return found
 }
 
 function isInstalled(component: Component, uiDir: string, libDir: string): boolean {
@@ -41,7 +72,22 @@ export async function collectInfo(projectRoot: string, cliVersion: string): Prom
   const config = await getConfig()
   const project = detectProjectType()
   const registry = getComponentRegistry()
-  const tailwindVersion = detectTailwindMajorVersion(projectRoot)
+  const tailwindVersion = findTailwindMajorVersion(projectRoot)
+  const problems: string[] = []
+
+  const packageJsonPath = path.join(projectRoot, 'package.json')
+  if (!fs.existsSync(packageJsonPath)) problems.push('No package.json here. Run this in the app that will use the components.')
+  else if (!isValidJson(packageJsonPath)) problems.push('package.json is not valid JSON, so the framework could not be detected.')
+
+  const configPath = path.join(projectRoot, 'components.json')
+  if (!config && fs.existsSync(configPath)) {
+    problems.push('components.json is not valid JSON. Fix the file rather than running init again.')
+  } else if (!config) {
+    const nested = findNestedConfigs(projectRoot)
+    if (nested.length > 0) problems.push(`components.json found in ${nested.join(', ')}. Run commands there instead.`)
+  }
+
+  if (tailwindVersion === null) problems.push('Tailwind CSS was not found in package.json or node_modules.')
 
   const available = { core: [] as string[], motion: [] as string[], integrations: [] as string[] }
   for (const [name, component] of Object.entries(registry)) {
@@ -67,7 +113,8 @@ export async function collectInfo(projectRoot: string, cliVersion: string): Prom
       .map(([name]) => name)
   }
 
-  const tailwindConfig = config?.tailwind.config ?? project.tailwindConfig
+  const configured = config?.tailwind.config ?? project.tailwindConfig
+  const tailwindConfig = configured && fs.existsSync(path.join(projectRoot, configured)) ? configured : null
 
   return {
     cliVersion,
@@ -78,7 +125,7 @@ export async function collectInfo(projectRoot: string, cliVersion: string): Prom
     tailwindVersion,
     tailwindCssFile: config?.tailwind.css ?? project.cssPath,
     // Tailwind 4 is configured in CSS, so a config file name means nothing there.
-    tailwindConfig: tailwindVersion >= 4 ? null : tailwindConfig,
+    tailwindConfig: tailwindVersion !== null && tailwindVersion >= 4 ? null : tailwindConfig,
     packageManager: detectPackageManager(projectRoot),
     aliases: config ? { ...config.aliases } as Record<string, string> : null,
     resolvedPaths,
@@ -86,6 +133,7 @@ export async function collectInfo(projectRoot: string, cliVersion: string): Prom
     agentBridge: installed.includes('agent'),
     available,
     docs: DOCS,
+    problems,
   }
 }
 
@@ -97,7 +145,7 @@ function printInfo(info: ProjectInfo): void {
   row('framework', info.framework)
   row('rsc', String(info.isRSC))
   row('typescript', String(info.typescript))
-  row('tailwind', `v${info.tailwindVersion}`)
+  row('tailwind', info.tailwindVersion === null ? 'not found' : `v${info.tailwindVersion}`)
   row('css', info.tailwindCssFile)
   if (info.tailwindConfig) row('tailwind config', info.tailwindConfig)
   row('package manager', info.packageManager)
@@ -119,6 +167,12 @@ function printInfo(info: ProjectInfo): void {
   console.log()
   row('available', `${core.length} core, ${motion.length} motion, ${integrations.length} integration`)
   row('docs', info.docs)
+
+  if (info.problems.length > 0) {
+    console.log()
+    console.log(chalk.bold.yellow('Problems'))
+    for (const problem of info.problems) console.log(`  ${chalk.yellow('!')} ${problem}`)
+  }
   console.log()
 }
 

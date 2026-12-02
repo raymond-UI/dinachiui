@@ -65,6 +65,10 @@ for (const file of markdownFiles(skillDir)) {
     const last = cells[cells.length - 1] ?? ""
     for (const [, slug] of last.matchAll(/`([a-z][a-z0-9-]*)`/g)) {
       if (!registry[slug]) errors.push(`${rel}: "${slug}" is not a component the CLI can add`)
+      // The motion rules present their table as the motion tier, so a core slug there misleads.
+      else if (rel === path.join("rules", "motion.md") && registry[slug].tier !== "motion") {
+        errors.push(`${rel}: "${slug}" is not in the motion tier`)
+      }
     }
   }
 }

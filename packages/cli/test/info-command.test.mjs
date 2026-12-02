@@ -65,6 +65,7 @@ test('info resolves aliases through tsconfig paths and lists installed component
   fs.writeFileSync(path.join(ui, 'button.tsx'), '')
   fs.writeFileSync(path.join(ui, 'agent.tsx'), '')
   fs.writeFileSync(path.join(ui, 'index.ts'), '')
+  fs.writeFileSync(path.join(root, 'tailwind.config.ts'), '')
 
   const info = JSON.parse(run(['info', '--json'], root))
 
@@ -90,4 +91,40 @@ test('info without --json prints a readable summary', () => {
 
   assert.match(out, /framework\s+react/)
   assert.match(out, /initialized\s+no, run npx @dinachi\/cli@latest init/)
+})
+
+test('info reads the installed Tailwind when the declared range is not a version', () => {
+  const root = project({ react: '19.2.3', tailwindcss: 'catalog:' })
+  const tw = path.join(root, 'node_modules', 'tailwindcss')
+  fs.mkdirSync(tw, { recursive: true })
+  fs.writeFileSync(path.join(tw, 'package.json'), JSON.stringify({ name: 'tailwindcss', version: '3.4.17' }))
+
+  const info = JSON.parse(run(['info', '--json'], root))
+
+  assert.equal(info.tailwindVersion, 3)
+  assert.deepEqual(info.problems, [])
+})
+
+test('info reports broken files instead of failing or calling the project new', () => {
+  const root = project({ react: '19.2.3' })
+  fs.writeFileSync(path.join(root, 'package.json'), '{ "name": ')
+  fs.writeFileSync(path.join(root, 'components.json'), '{ "style": ')
+
+  const info = JSON.parse(run(['info', '--json'], root))
+
+  assert.equal(info.initialized, false)
+  assert.equal(info.tailwindVersion, null)
+  assert.ok(info.problems.some((problem) => problem.startsWith('package.json is not valid JSON')))
+  assert.ok(info.problems.some((problem) => problem.startsWith('components.json is not valid JSON')))
+})
+
+test('info points at the workspace package that holds components.json', () => {
+  const root = project({ tailwindcss: '^4.1.0' })
+  const app = path.join(root, 'apps', 'web')
+  fs.mkdirSync(app, { recursive: true })
+  fs.writeFileSync(path.join(app, 'components.json'), '{}')
+
+  const info = JSON.parse(run(['info', '--json'], root))
+
+  assert.ok(info.problems.includes('components.json found in apps/web. Run commands there instead.'))
 })

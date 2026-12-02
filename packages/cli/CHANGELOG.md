@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `dinachi info` shows the project as the CLI sees it: framework, RSC, TypeScript, Tailwind
   version and CSS file, package manager, aliases and where they resolve, installed
   components, whether the agent bridge is installed, and every component by tier.
-  `--json` prints it for an agent to read.
+  `--json` prints it for an agent to read, with a `problems` list for an unreadable config or
+  one found in another workspace package.
 - `init` and `add` check for an installed `dinachi-assistant` skill. When it lists fewer
   components than the CLI can add, they print how many it knows and the
   `npx skills update` command. Nothing is printed when no skill is installed.
@@ -23,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   workflow built on `info --json`, a component-selection table, and rules with wrong and
   right examples for composition, styling, the agent bridge and motion. Its component list
   is generated from the registry, with each component's description and docs link.
+
+### Fixed
+
+- `init` and `add` read the Tailwind version that is installed, looking up through a
+  monorepo, so a `catalog:` or `workspace:` range or a root-only declaration no longer
+  reads as Tailwind 4. `init` no longer fails on an unreadable `package.json`.
 
 ## [1.3.0] - 2026-11-21
 

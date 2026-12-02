@@ -54,7 +54,8 @@ Correct, the five properties `init` writes into `:root`:
 Keep the `--motion-` prefix. Tailwind 4 defines its own `--ease-out` and `--duration-*`, and
 an unprefixed name resolves to those instead.
 
-## Reduced motion is handled
+## Respect reduced motion
 
-Every component responds to `prefers-reduced-motion` already, keeping fades and dropping
-movement. When you add your own animation beside them, do the same.
+The motion tier and the overlays (dialogs, drawers, popovers, menus) respond to
+`prefers-reduced-motion`, keeping fades and dropping movement. Check an installed file before
+relying on it elsewhere, and do the same in any animation you add.
