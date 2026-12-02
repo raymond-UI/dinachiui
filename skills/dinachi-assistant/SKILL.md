@@ -7,6 +7,14 @@ description: Unified Dinachi skill for fast component integration and plan-first
 
 Use one skill with two explicit modes and one automatic router.
 
+## Staying current
+
+This skill is installed apart from the CLI and does not update itself. If `dinachi add`
+names a component missing from `references/components.registry.json`, or prints that this
+skill knows fewer components than it can add, the skill is stale: tell the user to run
+`npx skills update dinachi-assistant` (add `-g` for a global install) and carry on with
+the CLI's list.
+
 ## Mode: build-now
 
 Use when user asks for concrete implementation quickly:

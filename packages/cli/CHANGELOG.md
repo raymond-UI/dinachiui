@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `init` and `add` check for an installed `dinachi-assistant` skill. When it lists fewer
+  components than the CLI can add, they print how many it knows and the
+  `npx skills update` command. Nothing is printed when no skill is installed.
+
 ## [1.3.0] - 2026-11-21
 
 ### Added

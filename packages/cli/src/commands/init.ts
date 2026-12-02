@@ -8,6 +8,7 @@ import ora from 'ora'
 import { detectPackageManager, getInstallCommand } from '../utils/package-manager.js'
 import { toInstallSpec } from '../utils/dependencies.js'
 import { parseJsonWithComments } from '../utils/json.js'
+import { warnIfSkillStale } from '../utils/skill.js'
 
 interface ProjectConfig {
   framework: string
@@ -802,6 +803,8 @@ export const initCommand = new Command('init')
       console.log('💡 Tip: Install globally for shorter commands:')
       console.log(`  ${chalk.cyan('npm install -g @dinachi/cli')}`)
       console.log(`  Then use: ${chalk.cyan('dinachi add button')}`)
+
+      warnIfSkillStale(projectRoot)
     } catch (error) {
       spinner.fail(`❌ Setup failed: ${(error as Error).message}`)
       process.exit(1)

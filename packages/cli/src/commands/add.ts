@@ -11,6 +11,7 @@ import { detectPackageManager, getInstallCommand } from '../utils/package-manage
 import { parseJsonWithComments } from '../utils/json.js'
 import { toInstallSpec } from '../utils/dependencies.js'
 import { runV1Add, V1_CLI_VERSION } from '../utils/legacy.js'
+import { warnIfSkillStale } from '../utils/skill.js'
 
 interface CompilerPathConfig {
   baseUrl: string
@@ -839,6 +840,8 @@ export const addCommand = new Command('add')
             console.log(`    ${chalk.dim(`dinachi add ${name} --${flag} --overwrite`)}`)
           })
         }
+
+        warnIfSkillStale(process.cwd())
       } catch (error) {
         spinner.fail(`❌ Failed to add component: ${error instanceof Error ? error.message : error}`)
         process.exit(1)
