@@ -9,9 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `dinachi info` shows the project as the CLI sees it: framework, RSC, TypeScript, Tailwind
+  version and CSS file, package manager, aliases and where they resolve, installed
+  components, whether the agent bridge is installed, and every component by tier.
+  `--json` prints it for an agent to read.
 - `init` and `add` check for an installed `dinachi-assistant` skill. When it lists fewer
   components than the CLI can add, they print how many it knows and the
   `npx skills update` command. Nothing is printed when no skill is installed.
+
+### Changed
+
+- The `dinachi-assistant` skill is rewritten as plain markdown with no scripts: a short
+  workflow built on `info --json`, a component-selection table, and rules with wrong and
+  right examples for composition, styling, the agent bridge and motion. Its component list
+  is generated from the registry, with each component's description and docs link.
 
 ## [1.3.0] - 2026-11-21
 

@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { renderSkillComponents, skillComponentsPath } from "./skill-components.ts";
+
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CORE_SRC = path.join(ROOT, "packages/components/src");
 const TEMPLATES_DIR = path.join(ROOT, "packages/cli/templates");
@@ -237,6 +239,17 @@ function syncComponent(
   result.synced.push(name);
 }
 
+/** The agent skill's component list, so a new component reaches the skill with no edit. */
+function syncSkillComponents(checkOnly: boolean, diffs: string[]) {
+  const content = renderSkillComponents();
+  const current = fs.existsSync(skillComponentsPath)
+    ? fs.readFileSync(skillComponentsPath, "utf-8")
+    : null;
+  if (current === content) return;
+  if (checkOnly) diffs.push("skills/dinachi-assistant/references/components.md");
+  else fs.writeFileSync(skillComponentsPath, content);
+}
+
 function sync(checkOnly: boolean): SyncResult {
   const result: SyncResult = {
     synced: [],
@@ -255,6 +268,7 @@ function sync(checkOnly: boolean): SyncResult {
 
   syncJsonRender(createEmitter(checkOnly, result.diffs, verbatim), checkOnly);
   result.warnings.push(...staleTemplateWarnings(templateDirs));
+  syncSkillComponents(checkOnly, result.diffs);
 
   return result;
 }

@@ -51,21 +51,15 @@ Visit [dinachi.dev](https://dinachi.dev) for full documentation, installation gu
 
 ## AI Skills
 
-Dinachi provides an installable agent skill for guided component decisions and generative UI planning.
-
-Install the skill:
+`dinachi-assistant` teaches Codex, Cursor and Claude Code to build with Dinachi: read the
+project with `dinachi info --json`, pick and add components, follow Dinachi's composition and
+styling rules, and wire the agent bridge safely. It is plain markdown, with no scripts.
 
 ```bash
 npx skills add raymond-ui/dinachiui
 ```
 
-Optional global install:
-
-```bash
-npx skills add raymond-ui/dinachiui -g
-```
-
-After install, restart your agent app (Codex/Cursor/Claude Code) and invoke `/dinachi-assistant` or prompt naturally.
+Add `-g` for a global install, then restart your agent app and ask in your own words.
 
 ## Packages
 

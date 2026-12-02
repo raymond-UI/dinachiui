@@ -5,7 +5,7 @@ import chalk from 'chalk'
 import { getComponentRegistry } from './registry.js'
 
 const SKILL = 'dinachi-assistant'
-const SKILL_LIST = path.join('references', 'components.registry.json')
+const SKILL_LIST = path.join('references', 'components.md')
 
 export interface StaleSkill {
   path: string
@@ -49,13 +49,11 @@ export function findStaleSkill(cwd: string, components: string[]): StaleSkill | 
   return null
 }
 
+/** Every release of the skill lists one component per `` - `slug` `` line. */
 function readSlugs(file: string): string[] {
   try {
-    const entries: unknown = JSON.parse(fs.readFileSync(file, 'utf-8'))
-    if (!Array.isArray(entries)) return []
-    return entries
-      .map((entry) => (entry && typeof entry === 'object' ? (entry as { slug?: unknown }).slug : undefined))
-      .filter((slug): slug is string => typeof slug === 'string')
+    const content = fs.readFileSync(file, 'utf-8')
+    return [...content.matchAll(/^- `([a-z0-9-]+)`/gm)].map((match) => match[1])
   } catch {
     return []
   }

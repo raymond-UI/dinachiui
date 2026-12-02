@@ -15,6 +15,7 @@
     "parity:check": "tsx scripts/check-build-parity.ts",
     "agent:check": "tsx scripts/check-agent.ts",
     "agent:eval": "pnpm --filter @dinachi/components agent:eval",
+    "skill:check": "tsx scripts/check-skill.ts",
     "sync": "tsx scripts/sync-templates.ts",
     "sync:check": "tsx scripts/sync-templates.ts --check",
     "build": "pnpm sync && turbo build",
@@ -23,7 +24,7 @@
     "test": "turbo test",
     "type-check": "turbo type-check",
     "clean": "turbo clean",
-    "release:verify": "pnpm sync:check && pnpm inventory:check && pnpm deps:check && pnpm registry:check && pnpm parity:check && pnpm agent:check && pnpm --filter @dinachi/core type-check && pnpm --filter @dinachi/core build && pnpm --filter @dinachi/components type-check && pnpm --filter @dinachi/components test -- --run && pnpm --filter @dinachi/components build && pnpm --filter @dinachi/cli type-check && pnpm --filter @dinachi/cli type-check:templates && pnpm --filter @dinachi/cli build",
+    "release:verify": "pnpm sync:check && pnpm inventory:check && pnpm deps:check && pnpm registry:check && pnpm parity:check && pnpm agent:check && pnpm skill:check && pnpm --filter @dinachi/core type-check && pnpm --filter @dinachi/core build && pnpm --filter @dinachi/components type-check && pnpm --filter @dinachi/components test -- --run && pnpm --filter @dinachi/components build && pnpm --filter @dinachi/cli type-check && pnpm --filter @dinachi/cli type-check:templates && pnpm --filter @dinachi/cli build",
     "release:pack": "pnpm --filter @dinachi/core pack --pack-destination /tmp && pnpm --filter @dinachi/components pack --pack-destination /tmp && pnpm --filter @dinachi/cli pack --pack-destination /tmp",
     "release:verify:cli": "pnpm deps:check && pnpm registry:check && pnpm parity:check && pnpm --filter @dinachi/cli type-check && pnpm --filter @dinachi/cli type-check:templates && pnpm --filter @dinachi/cli build",
     "release:pack:cli": "pnpm --filter @dinachi/cli pack --pack-destination /tmp"
