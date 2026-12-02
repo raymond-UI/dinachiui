@@ -42,7 +42,8 @@ Use this for requests that change Dinachi in `/Users/dc/Codebase/dinachiUI`.
    - `apps/docs/src/components/examples/<slug>-examples.tsx`
    - wire examples into `apps/docs/src/lib/examples-registry.tsx`
 8. Add the slug to the skill's own reference, which is not generated:
-   - `skills/dinachi-assistant/references/components.registry.json`
+   - `skills/dinachi-assistant/references/components.registry.json`, which `dinachi add`
+     also reads from a user's installed copy to tell them it is stale
    - `skills/dinachi-assistant/references/components.md`
    - `skills/dinachi-assistant/references/intent-map.md`, if a phrase should reach it
 9. Validate:
