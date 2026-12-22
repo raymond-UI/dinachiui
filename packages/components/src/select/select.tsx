@@ -606,7 +606,7 @@ const SelectSearch = React.forwardRef<
   <div
     data-slot="select-search"
     className={cn(
-      "flex shrink-0 items-center gap-2 border-b pl-3 pr-1.5 text-muted-foreground focus-within:border-ring focus-within:text-foreground",
+      "flex shrink-0 items-center gap-2 border-b border-border pl-3 pr-1.5 text-muted-foreground focus-within:text-foreground",
       className
     )}
   >
