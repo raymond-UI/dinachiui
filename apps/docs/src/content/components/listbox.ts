@@ -108,7 +108,7 @@ export function Timezone() {
     },
     {
       title: "Horizontal",
-      body: "With `orientation=\"horizontal\"`, groups lay their items in a row and `ListboxSeparator` becomes a vertical line.",
+      body: "With `orientation=\"horizontal\"`, the list is one row that scrolls sideways when it runs out of room, groups lay their items in that row and `ListboxSeparator` becomes a vertical line.",
     },
     {
       title: "Preview API",

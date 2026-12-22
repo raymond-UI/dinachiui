@@ -49,7 +49,7 @@ function Demo({ values: v, refuse }: DemoProps<V>) {
     ));
 
   return (
-    <div className="flex w-full max-w-[300px] flex-col gap-2">
+    <div className={`flex w-full flex-col gap-2 ${horizontal ? "max-w-full" : "max-w-[300px]"}`}>
       <Listbox<string, Multiple>
         multiple={multiple}
         orientation={horizontal ? "horizontal" : "vertical"}
@@ -62,7 +62,7 @@ function Demo({ values: v, refuse }: DemoProps<V>) {
         }}
       >
         <ListboxLabel>Notify me about</ListboxLabel>
-        <ListboxList className={horizontal ? "flex-wrap" : undefined}>
+        <ListboxList>
           {grouped
             ? GROUPS.map((g, i) => (
                 <React.Fragment key={g}>
@@ -110,7 +110,7 @@ function code(v: V, { refuse }: { refuse: boolean }): string {
     L.push(`    <Listbox ${rootProps.join(" ")}>`);
   }
   L.push("      <ListboxLabel>Notify me about</ListboxLabel>");
-  L.push(`      <ListboxList${horizontal ? ' className="flex-wrap"' : ""}>`);
+  L.push("      <ListboxList>");
   const item = (pad: string, list: string) => {
     L.push(`${pad}{${list}.map((t) => (`);
     L.push(`${pad}  <ListboxItem key={t.value} value={t.value}${v.showIndicator ? "" : " showIndicator={false}"}>`);

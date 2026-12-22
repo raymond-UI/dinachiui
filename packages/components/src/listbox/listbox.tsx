@@ -165,7 +165,7 @@ const ListboxList = React.forwardRef<
       data-slot="listbox-list"
       className={cn(
         "flex flex-col gap-px rounded-md border border-input bg-background p-1 text-foreground outline-none",
-        "data-[orientation=horizontal]:flex-row",
+        "data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:overflow-x-auto",
         "data-[disabled]:cursor-not-allowed",
         className
       )}
@@ -208,7 +208,7 @@ const ListboxItem = React.forwardRef<
       data-slot="listbox-item"
       data-agent-label={agent ? props.label : undefined}
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-sm py-1.5 text-sm outline-none",
+        "relative flex shrink-0 cursor-default select-none items-center gap-2 whitespace-nowrap rounded-sm py-1.5 text-sm outline-none",
         "hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         "data-[selected]:bg-accent data-[selected]:text-accent-foreground",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
@@ -234,7 +234,7 @@ const ListboxGroup = React.forwardRef<
       ref={ref}
       data-slot="listbox-group"
       data-orientation={orientation}
-      className={cn("flex flex-col gap-px data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center", className)}
+      className={cn("flex flex-col gap-px data-[orientation=horizontal]:shrink-0 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center", className)}
       {...props}
     />
   )
@@ -252,7 +252,7 @@ const ListboxGroupLabel = React.forwardRef<
       data-slot="listbox-group-label"
       data-orientation={orientation}
       className={cn(
-        "px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground data-[orientation=horizontal]:py-1.5",
+        "px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground data-[orientation=horizontal]:whitespace-nowrap data-[orientation=horizontal]:py-1.5",
         className
       )}
       {...props}
