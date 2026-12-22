@@ -39,6 +39,7 @@ import doc_hold_to_confirm from "./hold-to-confirm";
 import doc_input from "./input";
 import doc_label from "./label";
 import doc_link from "./link";
+import doc_list_detail from "./list-detail";
 import doc_listbox from "./listbox";
 import doc_load_transition from "./load-transition";
 import doc_marquee from "./marquee";
@@ -124,6 +125,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "input": doc_input,
   "label": doc_label,
   "link": doc_link,
+  "list-detail": doc_list_detail,
   "listbox": doc_listbox,
   "load-transition": doc_load_transition,
   "marquee": doc_marquee,

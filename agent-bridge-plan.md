@@ -52,6 +52,7 @@ not which component it is, so a model learns a dozen of them rather than forty c
 | CompareSlider | `slider` | position 0 to 100 | `setValue` |
 | Select | `select` | value, items, multiple, open | `select`, `setValue` (multiple), `open`, `close` |
 | Listbox | `select` | value, items, multiple | `select`, `setValue` (multiple) |
+| ListDetail | `select`, plus a `region` for the open item | value, items; the region's label is the item's title and its value the detail text | `select` |
 | Combobox | `combobox` | value, input text, items, multiple, open | `select`, `setValue` (multiple), `search`, `open`, `close` |
 | Autocomplete | `combobox` | input text, items | `setValue`, `search` |
 | Checkbox | `checkbox` | checked, indeterminate | `toggle`, `setChecked` |
@@ -359,6 +360,9 @@ SwipeableRow, HoldToConfirm, Link.
   Gained `disabled`.
 - **SwipeableRow:** a `region` with its actions as buttons, and `dismiss` when it has
   `onDismiss`. Actions gained `disabled`.
+- **ListDetail:** the list is Listbox's own control. The open item's content is a `region`
+  named by the item's title, with its text as the value, so an agent can read what opened
+  and controls inside it report that title as `in`. No new kind or action.
 - **HoldToConfirm:** `press` completes the hold, and needs approval by default.
   `data-agent-confirm` on the element or any ancestor overrides a control's default.
 - **Link:** not registered. The bridge reads every `a[href]` as `link`, with the href as
