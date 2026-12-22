@@ -23,6 +23,7 @@ component's page as markdown: parts, props, examples and accessibility.
 - `form`: A native form element with consolidated error handling, built on Base UI foundation. [docs](https://www.dinachi.dev/docs/components/form.md)
 - `input` (agent): A customizable input field component with variants and sizes. [docs](https://www.dinachi.dev/docs/components/input.md)
 - `label`: A styled label component for form fields. [docs](https://www.dinachi.dev/docs/components/label.md)
+- `listbox` (agent): An inline list to select one or more items from, with groups and keyboard navigation. [docs](https://www.dinachi.dev/docs/components/listbox.md)
 - `month-picker` (agent): Twelve months a year at a time, for a billing month or a span of months. [docs](https://www.dinachi.dev/docs/components/month-picker.md)
 - `number-field` (agent): A numeric input with increment, decrement, and optional scrubbing controls. [docs](https://www.dinachi.dev/docs/components/number-field.md)
 - `otp-field` (agent): A one-time password / verification code input with auto-focus, paste handling, and validation. [docs](https://www.dinachi.dev/docs/components/otp-field.md)
