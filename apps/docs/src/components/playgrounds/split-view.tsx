@@ -3,17 +3,17 @@
 import * as React from "react";
 import { isAgentChange } from "@/components/ui/agent";
 import {
-  ListDetail,
-  ListDetailBack,
-  ListDetailContent,
-  ListDetailEmpty,
-  ListDetailItem,
-  ListDetailItemMeta,
-  ListDetailItemPreview,
-  ListDetailItemTitle,
-  ListDetailList,
-  ListDetailPanel,
-} from "@/components/ui/list-detail";
+  SplitView,
+  SplitViewBack,
+  SplitViewContent,
+  SplitViewEmpty,
+  SplitViewItem,
+  SplitViewItemMeta,
+  SplitViewItemPreview,
+  SplitViewItemTitle,
+  SplitViewList,
+  SplitViewPanel,
+} from "@/components/ui/split-view";
 import { playground } from "@/components/component-page/workbench";
 import type { DemoProps } from "@/components/component-page/workbench-types";
 
@@ -39,7 +39,7 @@ function Inbox({ values: v, refuse }: DemoProps<V>) {
   const [value, setValue] = React.useState<string | null>(v.startEmpty ? null : "token");
 
   return (
-    <ListDetail
+    <SplitView
       className="h-72 w-full max-w-[520px]"
       value={value}
       activateOnFocus={v.activateOnFocus}
@@ -49,43 +49,43 @@ function Inbox({ values: v, refuse }: DemoProps<V>) {
         setValue(next);
       }}
     >
-      <ListDetailList aria-label="Inbox">
+      <SplitViewList aria-label="Inbox">
         {THREADS.map((t) => (
-          <ListDetailItem key={t.id} value={t.id} disabled={v.disabledItem && t.id === "rules"}>
-            <ListDetailItemTitle>{t.from}</ListDetailItemTitle>
-            <ListDetailItemMeta>{t.time}</ListDetailItemMeta>
-            <ListDetailItemPreview>{t.subject}</ListDetailItemPreview>
-          </ListDetailItem>
+          <SplitViewItem key={t.id} value={t.id} disabled={v.disabledItem && t.id === "rules"}>
+            <SplitViewItemTitle>{t.from}</SplitViewItemTitle>
+            <SplitViewItemMeta>{t.time}</SplitViewItemMeta>
+            <SplitViewItemPreview>{t.subject}</SplitViewItemPreview>
+          </SplitViewItem>
         ))}
-      </ListDetailList>
-      <ListDetailPanel>
-        <ListDetailBack />
+      </SplitViewList>
+      <SplitViewPanel>
+        <SplitViewBack />
         {THREADS.map((t) => (
-          <ListDetailContent key={t.id} value={t.id}>
+          <SplitViewContent key={t.id} value={t.id}>
             <h3 className="mb-2 text-base font-semibold">{t.subject}</h3>
             <p className="text-muted-foreground">{t.body}</p>
-          </ListDetailContent>
+          </SplitViewContent>
         ))}
-        <ListDetailEmpty>Select a message to read it.</ListDetailEmpty>
-      </ListDetailPanel>
-    </ListDetail>
+        <SplitViewEmpty>Select a message to read it.</SplitViewEmpty>
+      </SplitViewPanel>
+    </SplitView>
   );
 }
 
 function code(v: V, { refuse }: { refuse: boolean }): string {
   const L: string[] = [];
   L.push(`import {
-  ListDetail,
-  ListDetailBack,
-  ListDetailContent,
-  ListDetailEmpty,
-  ListDetailItem,
-  ListDetailItemMeta,
-  ListDetailItemPreview,
-  ListDetailItemTitle,
-  ListDetailList,
-  ListDetailPanel,
-} from "@/components/ui/list-detail"`);
+  SplitView,
+  SplitViewBack,
+  SplitViewContent,
+  SplitViewEmpty,
+  SplitViewItem,
+  SplitViewItemMeta,
+  SplitViewItemPreview,
+  SplitViewItemTitle,
+  SplitViewList,
+  SplitViewPanel,
+} from "@/components/ui/split-view"`);
   if (refuse) L.push(`import { isAgentChange } from "@/components/ui/agent"`);
   L.push("", "const threads = [");
   for (const t of THREADS) {
@@ -99,33 +99,33 @@ function code(v: V, { refuse }: { refuse: boolean }): string {
   if (!v.activateOnFocus) props.push("activateOnFocus={false}");
   if (v.disabled) props.push("disabled");
   if (refuse) {
-    L.push("    <ListDetail");
+    L.push("    <SplitView");
     props.forEach((p) => L.push(`      ${p}`));
     L.push("      onValueChange={(value, details) => {", "        if (isAgentChange(details)) details.cancel()", "      }}", "    >");
   } else {
-    L.push(`    <ListDetail ${props.join(" ")}>`);
+    L.push(`    <SplitView ${props.join(" ")}>`);
   }
   L.push(
-    '      <ListDetailList aria-label="Inbox">',
+    '      <SplitViewList aria-label="Inbox">',
     "        {threads.map((t) => (",
-    `          <ListDetailItem key={t.id} value={t.id}${v.disabledItem ? " disabled={t.disabled}" : ""}>`,
-    "            <ListDetailItemTitle>{t.from}</ListDetailItemTitle>",
-    "            <ListDetailItemMeta>{t.time}</ListDetailItemMeta>",
-    "            <ListDetailItemPreview>{t.subject}</ListDetailItemPreview>",
-    "          </ListDetailItem>",
+    `          <SplitViewItem key={t.id} value={t.id}${v.disabledItem ? " disabled={t.disabled}" : ""}>`,
+    "            <SplitViewItemTitle>{t.from}</SplitViewItemTitle>",
+    "            <SplitViewItemMeta>{t.time}</SplitViewItemMeta>",
+    "            <SplitViewItemPreview>{t.subject}</SplitViewItemPreview>",
+    "          </SplitViewItem>",
     "        ))}",
-    "      </ListDetailList>",
-    "      <ListDetailPanel>",
-    "        <ListDetailBack />",
+    "      </SplitViewList>",
+    "      <SplitViewPanel>",
+    "        <SplitViewBack />",
     "        {threads.map((t) => (",
-    "          <ListDetailContent key={t.id} value={t.id}>",
+    "          <SplitViewContent key={t.id} value={t.id}>",
     "            <h3>{t.subject}</h3>",
     "            <p>{t.body}</p>",
-    "          </ListDetailContent>",
+    "          </SplitViewContent>",
     "        ))}",
-    "        <ListDetailEmpty>Select a message to read it.</ListDetailEmpty>",
-    "      </ListDetailPanel>",
-    "    </ListDetail>",
+    "        <SplitViewEmpty>Select a message to read it.</SplitViewEmpty>",
+    "      </SplitViewPanel>",
+    "    </SplitView>",
     "  )",
     "}",
   );

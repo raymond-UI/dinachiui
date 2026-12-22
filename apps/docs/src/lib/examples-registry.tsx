@@ -205,10 +205,10 @@ import {
   ToggleGroupSizesExample
 } from '@/components/examples/toggle-group-examples';
 import {
-  ListDetailInboxExample,
-  ListDetailOpenOnEnterExample,
-  ListDetailControlledExample,
-} from '@/components/examples/list-detail-examples';
+  SplitViewInboxExample,
+  SplitViewOpenOnEnterExample,
+  SplitViewControlledExample,
+} from '@/components/examples/split-view-examples';
 import {
   ListboxGroupsExample,
   ListboxOptInExample,
@@ -5803,13 +5803,13 @@ export function Example() {
   }
 ];
 
-export const listDetailExamples: ComponentExample[] = [
+export const splitViewExamples: ComponentExample[] = [
   {
     name: "Inbox",
     description: "Unread marks clear as each message opens. Below md, a press opens the message and Back returns.",
-    componentId: "list-detail-inbox",
+    componentId: "split-view-inbox",
     code: `import * as React from "react"
-import { ListDetail, ListDetailBack, ListDetailContent, ListDetailEmpty, ListDetailItem, ListDetailItemMeta, ListDetailItemPreview, ListDetailItemTitle, ListDetailList, ListDetailPanel } from "@/components/ui/list-detail"
+import { SplitView, SplitViewBack, SplitViewContent, SplitViewEmpty, SplitViewItem, SplitViewItemMeta, SplitViewItemPreview, SplitViewItemTitle, SplitViewList, SplitViewPanel } from "@/components/ui/split-view"
 
 const threads = [
   {
@@ -5873,28 +5873,28 @@ export function Example() {
   }
 
   return (
-    <ListDetail value={value} onValueChange={open} className="w-full max-w-3xl">
-      <ListDetailList aria-label="Inbox">
+    <SplitView value={value} onValueChange={open} className="w-full max-w-3xl">
+      <SplitViewList aria-label="Inbox">
         {threads.map((t) => (
-          <ListDetailItem key={t.id} value={t.id}>
-            <ListDetailItemTitle>{t.from}</ListDetailItemTitle>
-            <ListDetailItemMeta>
+          <SplitViewItem key={t.id} value={t.id}>
+            <SplitViewItemTitle>{t.from}</SplitViewItemTitle>
+            <SplitViewItemMeta>
               {unread.has(t.id) && (
                 <>
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-foreground" />
                   <span className="sr-only">Unread,</span>
                 </>
               )}
               {t.time}
-            </ListDetailItemMeta>
-            <ListDetailItemPreview>{t.subject}</ListDetailItemPreview>
-          </ListDetailItem>
+            </SplitViewItemMeta>
+            <SplitViewItemPreview>{t.subject}</SplitViewItemPreview>
+          </SplitViewItem>
         ))}
-      </ListDetailList>
-      <ListDetailPanel>
-        <ListDetailBack />
+      </SplitViewList>
+      <SplitViewPanel>
+        <SplitViewBack />
         {threads.map((t) => (
-          <ListDetailContent key={t.id} value={t.id}>
+          <SplitViewContent key={t.id} value={t.id}>
             <h3 className="text-xl font-semibold tracking-tight">{t.subject}</h3>
             <p className="mb-4 mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
               <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-secondary text-[10px] font-semibold text-secondary-foreground">
@@ -5907,19 +5907,19 @@ export function Example() {
                 {p}
               </p>
             ))}
-          </ListDetailContent>
+          </SplitViewContent>
         ))}
-        <ListDetailEmpty>Select a message to read it.</ListDetailEmpty>
-      </ListDetailPanel>
-    </ListDetail>
+        <SplitViewEmpty>Select a message to read it.</SplitViewEmpty>
+      </SplitViewPanel>
+    </SplitView>
   )
 }`
   },
   {
     name: "Open on Enter",
     description: "Without activateOnFocus the arrows only move focus; Enter or a click opens. Starts on the empty state.",
-    componentId: "list-detail-open-on-enter",
-    code: `import { ListDetail, ListDetailBack, ListDetailContent, ListDetailEmpty, ListDetailItem, ListDetailItemMeta, ListDetailItemPreview, ListDetailItemTitle, ListDetailList, ListDetailPanel } from "@/components/ui/list-detail"
+    componentId: "split-view-open-on-enter",
+    code: `import { SplitView, SplitViewBack, SplitViewContent, SplitViewEmpty, SplitViewItem, SplitViewItemMeta, SplitViewItemPreview, SplitViewItemTitle, SplitViewList, SplitViewPanel } from "@/components/ui/split-view"
 
 const releases = [
   { id: "2.4", title: "Orbit 2.4", date: "Dec 22", summary: "Saved views and a faster search.", notes: ["Save any filter as a view and pin it to the sidebar.", "Search returns in under 100 ms on workspaces of any size."] },
@@ -5929,44 +5929,44 @@ const releases = [
 
 export function Example() {
   return (
-    <ListDetail activateOnFocus={false} className="h-72 w-full max-w-2xl">
-      <ListDetailList aria-label="Releases">
+    <SplitView activateOnFocus={false} className="h-72 w-full max-w-2xl">
+      <SplitViewList aria-label="Releases">
         {releases.map((r) => (
-          <ListDetailItem key={r.id} value={r.id}>
-            <ListDetailItemTitle>{r.title}</ListDetailItemTitle>
-            <ListDetailItemMeta>{r.date}</ListDetailItemMeta>
-            <ListDetailItemPreview>{r.summary}</ListDetailItemPreview>
-          </ListDetailItem>
+          <SplitViewItem key={r.id} value={r.id}>
+            <SplitViewItemTitle>{r.title}</SplitViewItemTitle>
+            <SplitViewItemMeta>{r.date}</SplitViewItemMeta>
+            <SplitViewItemPreview>{r.summary}</SplitViewItemPreview>
+          </SplitViewItem>
         ))}
-      </ListDetailList>
-      <ListDetailPanel>
-        <ListDetailBack />
+      </SplitViewList>
+      <SplitViewPanel>
+        <SplitViewBack />
         {releases.map((r) => (
-          <ListDetailContent key={r.id} value={r.id}>
+          <SplitViewContent key={r.id} value={r.id}>
             <h3 className="mb-3 text-lg font-semibold">{r.title}</h3>
             <ul className="list-disc space-y-1.5 pl-5">
               {r.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}
             </ul>
-          </ListDetailContent>
+          </SplitViewContent>
         ))}
-        <ListDetailEmpty>
+        <SplitViewEmpty>
           <p className="font-medium text-foreground">No release open</p>
           <p>Press Enter or click a release to read its notes.</p>
-        </ListDetailEmpty>
-      </ListDetailPanel>
-    </ListDetail>
+        </SplitViewEmpty>
+      </SplitViewPanel>
+    </SplitView>
   )
 }`
   },
   {
     name: "Controlled",
     description: "Hold the value in state to drive it from outside. A disabled item is skipped.",
-    componentId: "list-detail-controlled",
+    componentId: "split-view-controlled",
     code: `import * as React from "react"
 import { Button } from "@/components/ui/button"
-import { ListDetail, ListDetailBack, ListDetailContent, ListDetailEmpty, ListDetailItem, ListDetailItemMeta, ListDetailItemPreview, ListDetailItemTitle, ListDetailList, ListDetailPanel } from "@/components/ui/list-detail"
+import { SplitView, SplitViewBack, SplitViewContent, SplitViewEmpty, SplitViewItem, SplitViewItemMeta, SplitViewItemPreview, SplitViewItemTitle, SplitViewList, SplitViewPanel } from "@/components/ui/split-view"
 
 const people = [
   { id: "ada", name: "Ada Obi", role: "Design", email: "ada@orbit.dev" },
@@ -5994,28 +5994,28 @@ export function Example() {
           Clear
         </Button>
       </div>
-      <ListDetail value={value} onValueChange={setValue} className="h-64">
-        <ListDetailList aria-label="Team">
+      <SplitView value={value} onValueChange={setValue} className="h-64">
+        <SplitViewList aria-label="Team">
           {people.map((p) => (
-            <ListDetailItem key={p.id} value={p.id} disabled={p.disabled}>
-              <ListDetailItemTitle>{p.name}</ListDetailItemTitle>
-              <ListDetailItemMeta>{p.disabled ? "Invited" : null}</ListDetailItemMeta>
-              <ListDetailItemPreview>{p.role}</ListDetailItemPreview>
-            </ListDetailItem>
+            <SplitViewItem key={p.id} value={p.id} disabled={p.disabled}>
+              <SplitViewItemTitle>{p.name}</SplitViewItemTitle>
+              <SplitViewItemMeta>{p.disabled ? "Invited" : null}</SplitViewItemMeta>
+              <SplitViewItemPreview>{p.role}</SplitViewItemPreview>
+            </SplitViewItem>
           ))}
-        </ListDetailList>
-        <ListDetailPanel>
-          <ListDetailBack />
+        </SplitViewList>
+        <SplitViewPanel>
+          <SplitViewBack />
           {people.map((p) => (
-            <ListDetailContent key={p.id} value={p.id}>
+            <SplitViewContent key={p.id} value={p.id}>
               <h3 className="text-lg font-semibold">{p.name}</h3>
               <p className="text-muted-foreground">{p.role}</p>
               <p className="mt-4">{p.email}</p>
-            </ListDetailContent>
+            </SplitViewContent>
           ))}
-          <ListDetailEmpty>Pick someone to see their details.</ListDetailEmpty>
-        </ListDetailPanel>
-      </ListDetail>
+          <SplitViewEmpty>Pick someone to see their details.</SplitViewEmpty>
+        </SplitViewPanel>
+      </SplitView>
     </div>
   )
 }`
@@ -8621,9 +8621,9 @@ export const exampleComponents = {
   'tabs-controlled': ControlledTabsExample,
   'tabs-indicator': TabsWithIndicatorExample,
   'tabs-disabled': DisabledTabsExample,
-  'list-detail-inbox': ListDetailInboxExample,
-  'list-detail-open-on-enter': ListDetailOpenOnEnterExample,
-  'list-detail-controlled': ListDetailControlledExample,
+  'split-view-inbox': SplitViewInboxExample,
+  'split-view-open-on-enter': SplitViewOpenOnEnterExample,
+  'split-view-controlled': SplitViewControlledExample,
   'listbox-groups': ListboxGroupsExample,
   'listbox-opt-in': ListboxOptInExample,
   'listbox-horizontal': ListboxHorizontalExample,
@@ -8816,7 +8816,7 @@ export const examplesRegistry = {
   card: cardExamples,
   dialog: dialogExamples,
   tabs: tabsExamples,
-  listDetail: listDetailExamples,
+  splitView: splitViewExamples,
   listbox: listboxExamples,
   select: selectExamples,
   tooltip: tooltipExamples,

@@ -20,6 +20,7 @@ export {
   sameAgentValue,
   agentChecked,
   agentNodeText,
+  agentText,
   agentChoicesOf,
   agentRound,
   useAgentItem,

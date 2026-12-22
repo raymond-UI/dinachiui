@@ -40,7 +40,6 @@ import pg_hold_to_confirm from "./hold-to-confirm";
 import pg_input from "./input";
 import pg_label from "./label";
 import pg_link from "./link";
-import pg_list_detail from "./list-detail";
 import pg_listbox from "./listbox";
 import pg_load_transition from "./load-transition";
 import pg_marquee from "./marquee";
@@ -67,6 +66,7 @@ import pg_separator from "./separator";
 import pg_skeleton from "./skeleton";
 import pg_slider from "./slider";
 import pg_sortable from "./sortable";
+import pg_split_view from "./split-view";
 import pg_stagger_list from "./stagger-list";
 import pg_streaming_text from "./streaming-text";
 import pg_swipeable_row from "./swipeable-row";
@@ -126,7 +126,6 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "input": pg_input,
   "label": pg_label,
   "link": pg_link,
-  "list-detail": pg_list_detail,
   "listbox": pg_listbox,
   "load-transition": pg_load_transition,
   "marquee": pg_marquee,
@@ -153,6 +152,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "skeleton": pg_skeleton,
   "slider": pg_slider,
   "sortable": pg_sortable,
+  "split-view": pg_split_view,
   "stagger-list": pg_stagger_list,
   "streaming-text": pg_streaming_text,
   "swipeable-row": pg_swipeable_row,

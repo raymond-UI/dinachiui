@@ -1,20 +1,20 @@
 import React from "react"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, it, expect, vi } from "vitest"
+import { afterEach, describe, it, expect, vi } from "vitest"
 import {
-  ListDetail,
-  ListDetailBack,
-  ListDetailContent,
-  ListDetailEmpty,
-  ListDetailItem,
-  ListDetailItemMeta,
-  ListDetailItemPreview,
-  ListDetailItemTitle,
-  ListDetailList,
-  ListDetailPanel,
-  type ListDetailProps,
-} from "./list-detail"
+  SplitView,
+  SplitViewBack,
+  SplitViewContent,
+  SplitViewEmpty,
+  SplitViewItem,
+  SplitViewItemMeta,
+  SplitViewItemPreview,
+  SplitViewItemTitle,
+  SplitViewList,
+  SplitViewPanel,
+  type SplitViewProps,
+} from "./split-view"
 import { AgentProvider, createAgent, isAgentChange } from "../agent"
 import { agentConformance } from "../test/agent-conformance"
 
@@ -25,60 +25,92 @@ const THREADS = [
   { value: "strip", from: "Tomás Herrera", time: "Mon", subject: "Week Strip", body: "Typeahead works on day names." },
 ]
 
-function Inbox({ back = true, ...props }: Omit<ListDetailProps, "children"> & { back?: boolean }) {
+function Inbox({ back = true, ...props }: Omit<SplitViewProps, "children"> & { back?: boolean }) {
   return (
-    <ListDetail {...props}>
-      <ListDetailList aria-label="Inbox">
+    <SplitView {...props}>
+      <SplitViewList aria-label="Inbox">
         {THREADS.map((t) => (
-          <ListDetailItem key={t.value} value={t.value} disabled={t.disabled}>
-            <ListDetailItemTitle>{t.from}</ListDetailItemTitle>
-            <ListDetailItemMeta>{t.time}</ListDetailItemMeta>
-            <ListDetailItemPreview>{t.subject}</ListDetailItemPreview>
-          </ListDetailItem>
+          <SplitViewItem key={t.value} value={t.value} disabled={t.disabled}>
+            <SplitViewItemTitle>{t.from}</SplitViewItemTitle>
+            <SplitViewItemMeta>{t.time}</SplitViewItemMeta>
+            <SplitViewItemPreview>{t.subject}</SplitViewItemPreview>
+          </SplitViewItem>
         ))}
-      </ListDetailList>
-      <ListDetailPanel>
-        {back && <ListDetailBack />}
+      </SplitViewList>
+      <SplitViewPanel>
+        {back && <SplitViewBack />}
         {THREADS.map((t) => (
-          <ListDetailContent key={t.value} value={t.value}>
+          <SplitViewContent key={t.value} value={t.value}>
             <h2>{t.subject}</h2>
             <p>{t.body}</p>
             <button type="button">Reply</button>
-          </ListDetailContent>
+          </SplitViewContent>
         ))}
-        <ListDetailEmpty>No message selected</ListDetailEmpty>
-      </ListDetailPanel>
-    </ListDetail>
+        <SplitViewEmpty>No message selected</SplitViewEmpty>
+      </SplitViewPanel>
+    </SplitView>
   )
 }
 
-/** Stands in for the `md` breakpoint: below it, the open detail hides the list. */
+/** Stands in for the `md` breakpoint: below it, one pane hides while the other shows. */
 function narrow() {
   const style = document.createElement("style")
-  style.textContent = '[data-slot="list-detail-list"][data-view="detail"] { display: none; }'
+  style.setAttribute("data-narrow", "")
+  style.textContent = [
+    '[data-slot="split-view-list"][data-view="detail"] { display: none; }',
+    '[data-slot="split-view-panel"][data-view="list"] { display: none; }',
+    '[data-slot="split-view-back"] { display: block; }',
+  ].join("\n")
   document.head.appendChild(style)
   return () => style.remove()
 }
 
+afterEach(() => document.head.querySelectorAll("style[data-narrow]").forEach((s) => s.remove()))
+
 const option = (name: string) => screen.getByRole("option", { name })
 const detail = () => screen.queryByRole("region")
 
-describe("ListDetail", () => {
+describe("SplitView", () => {
   it("renders every part's slot", () => {
     const { container } = render(<Inbox defaultValue="token" />)
     for (const slot of [
-      "list-detail",
-      "list-detail-list",
-      "list-detail-item",
-      "list-detail-item-title",
-      "list-detail-item-preview",
-      "list-detail-item-meta",
-      "list-detail-panel",
-      "list-detail-content",
-      "list-detail-back",
+      "split-view",
+      "split-view-list",
+      "split-view-item",
+      "split-view-item-title",
+      "split-view-item-preview",
+      "split-view-item-meta",
+      "split-view-panel",
+      "split-view-content",
+      "split-view-back",
     ]) {
       expect(container.querySelector(`[data-slot="${slot}"]`), slot).not.toBeNull()
     }
+  })
+
+  it("renders the empty slot while nothing is selected", () => {
+    const { container } = render(<Inbox />)
+    expect(container.querySelector('[data-slot="split-view-empty"]')).not.toBeNull()
+  })
+
+  it("describes an item only by the parts it renders", () => {
+    render(
+      <SplitView>
+        <SplitViewList aria-label="Inbox">
+          <SplitViewItem value="a">
+            <SplitViewItemTitle>Adaeze Okafor</SplitViewItemTitle>
+            <SplitViewItemPreview>Token review</SplitViewItemPreview>
+          </SplitViewItem>
+          <SplitViewItem value="b">
+            <SplitViewItemTitle>Marco Bellini</SplitViewItemTitle>
+          </SplitViewItem>
+        </SplitViewList>
+      </SplitView>
+    )
+    const withPreview = option("Adaeze Okafor")
+    expect(withPreview).toHaveAccessibleDescription("Token review")
+    expect(withPreview.getAttribute("aria-describedby")?.split(" ")).toHaveLength(1)
+    expect(option("Marco Bellini")).not.toHaveAttribute("aria-describedby")
   })
 
   it("names each item by its title and describes it by its preview and meta", () => {
@@ -207,7 +239,7 @@ describe("ListDetail", () => {
       const restore = narrow()
       const user = userEvent.setup()
       const { container } = render(<Inbox />)
-      const root = container.querySelector('[data-slot="list-detail"]')!
+      const root = container.querySelector('[data-slot="split-view"]')!
       expect(root).toHaveAttribute("data-view", "list")
 
       await user.click(option("Marco Bellini"))
@@ -225,7 +257,7 @@ describe("ListDetail", () => {
       const restore = narrow()
       const user = userEvent.setup()
       const { container } = render(<Inbox defaultValue="token" />)
-      const root = container.querySelector('[data-slot="list-detail"]')!
+      const root = container.querySelector('[data-slot="split-view"]')!
       await user.tab()
       await user.keyboard("{ArrowDown}")
       expect(root).toHaveAttribute("data-view", "list")
@@ -242,8 +274,119 @@ describe("ListDetail", () => {
       const user = userEvent.setup()
       const { container } = render(<Inbox defaultValue="token" />)
       await user.click(option("Adaeze Okafor"))
-      expect(container.querySelector('[data-slot="list-detail"]')).toHaveAttribute("data-view", "detail")
+      expect(container.querySelector('[data-slot="split-view"]')).toHaveAttribute("data-view", "detail")
       restore()
+    })
+
+    it("does not open a refused item when the arrows reach it later", async () => {
+      narrow()
+      const user = userEvent.setup()
+      let refuse = true
+      const { container } = render(
+        <Inbox
+          defaultValue="token"
+          onValueChange={(_, details) => {
+            if (refuse) details.cancel()
+          }}
+        />
+      )
+      await user.click(option("Marco Bellini"))
+      refuse = false
+      option("Adaeze Okafor").focus()
+      await user.keyboard("{ArrowDown}")
+      expect(option("Marco Bellini")).toHaveAttribute("aria-selected", "true")
+      expect(container.querySelector('[data-slot="split-view"]')).toHaveAttribute("data-view", "list")
+      expect(option("Marco Bellini")).toHaveFocus()
+    })
+
+    it("does not reopen an item a controlled value leaves and returns to", async () => {
+      narrow()
+      const user = userEvent.setup()
+      const { container, rerender } = render(<Inbox value="token" />)
+      await user.click(option("Adaeze Okafor"))
+      const root = container.querySelector('[data-slot="split-view"]')!
+      expect(root).toHaveAttribute("data-view", "detail")
+      rerender(<Inbox value="cards" />)
+      expect(root).toHaveAttribute("data-view", "list")
+      rerender(<Inbox value="token" />)
+      expect(root).toHaveAttribute("data-view", "list")
+    })
+
+    it("moves focus to the content when an agent opens an item from the list", async () => {
+      narrow()
+      const user = userEvent.setup()
+      const agent = createAgent()
+      render(
+        <AgentProvider agent={agent}>
+          <Inbox defaultValue="token" />
+        </AgentProvider>
+      )
+      await user.tab()
+      expect(option("Adaeze Okafor")).toHaveFocus()
+      await agent.act({ steps: [{ ref: "Inbox", action: "select", args: ["Marco Bellini"] }] })
+      expect(screen.getByRole("region", { name: "Marco Bellini" })).toHaveFocus()
+    })
+
+    it("returns focus to the list when the detail closes under it", async () => {
+      narrow()
+      const user = userEvent.setup()
+      function Deletable() {
+        const [value, setValue] = React.useState<string | null>("token")
+        return (
+          <SplitView value={value} onValueChange={setValue}>
+            <SplitViewList aria-label="Inbox">
+              {THREADS.map((t) => (
+                <SplitViewItem key={t.value} value={t.value}>
+                  <SplitViewItemTitle>{t.from}</SplitViewItemTitle>
+                </SplitViewItem>
+              ))}
+            </SplitViewList>
+            <SplitViewPanel>
+              {THREADS.map((t) => (
+                <SplitViewContent key={t.value} value={t.value}>
+                  <button type="button" onClick={() => setValue(null)}>
+                    Delete
+                  </button>
+                </SplitViewContent>
+              ))}
+            </SplitViewPanel>
+          </SplitView>
+        )
+      }
+      render(<Deletable />)
+      await user.click(option("Marco Bellini"))
+      await user.click(screen.getByRole("button", { name: "Delete" }))
+      expect(screen.queryByRole("region")).toBeNull()
+      expect(screen.getByRole("listbox", { name: "Inbox" }).contains(document.activeElement)).toBe(true)
+    })
+
+    it("focuses Back when the opened item has no content", async () => {
+      narrow()
+      const user = userEvent.setup()
+      render(
+        <SplitView>
+          <SplitViewList aria-label="Inbox">
+            <SplitViewItem value="a">
+              <SplitViewItemTitle>Adaeze Okafor</SplitViewItemTitle>
+            </SplitViewItem>
+          </SplitViewList>
+          <SplitViewPanel>
+            <SplitViewBack />
+          </SplitViewPanel>
+        </SplitView>
+      )
+      await user.click(option("Adaeze Okafor"))
+      expect(screen.getByRole("button", { name: "Back" })).toHaveFocus()
+    })
+
+    it("focuses the list from Back when the root is disabled", async () => {
+      narrow()
+      const user = userEvent.setup()
+      const { rerender } = render(<Inbox defaultValue="token" />)
+      await user.click(option("Adaeze Okafor"))
+      rerender(<Inbox defaultValue="token" disabled />)
+      await user.click(screen.getByRole("button", { name: "Back" }))
+      expect(screen.getByRole("listbox", { name: "Inbox" }).contains(document.activeElement)).toBe(true)
     })
 
     it("stays on the list when the app refuses the press", async () => {
@@ -251,7 +394,7 @@ describe("ListDetail", () => {
       const user = userEvent.setup()
       const { container } = render(<Inbox defaultValue="token" onValueChange={(_, d) => d.cancel()} />)
       await user.click(option("Marco Bellini"))
-      expect(container.querySelector('[data-slot="list-detail"]')).toHaveAttribute("data-view", "list")
+      expect(container.querySelector('[data-slot="split-view"]')).toHaveAttribute("data-view", "list")
       restore()
     })
   })
@@ -263,15 +406,44 @@ describe("ListDetail", () => {
     expect(option("Marco Bellini")).toHaveFocus()
   })
 
-  it("throws when a part is used outside ListDetail", () => {
+  it("does not reopen a pressed item as the arrows leave and return to it", async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Inbox defaultValue="token" />)
+    const root = container.querySelector('[data-slot="split-view"]')!
+    await user.click(option("Marco Bellini"))
+    expect(root).toHaveAttribute("data-view", "detail")
+    await user.keyboard("{ArrowUp}")
+    expect(root).toHaveAttribute("data-view", "list")
+    await user.keyboard("{ArrowDown}")
+    expect(root).toHaveAttribute("data-view", "list")
+    expect(option("Marco Bellini")).toHaveFocus()
+  })
+
+  it("names the item by its title for agents when label is set for typeahead", () => {
+    const agent = createAgent()
+    render(
+      <AgentProvider agent={agent}>
+        <SplitView>
+          <SplitViewList aria-label="Inbox">
+            <SplitViewItem value="a" label="Okafor">
+              <SplitViewItemTitle>Adaeze Okafor</SplitViewItemTitle>
+            </SplitViewItem>
+          </SplitViewList>
+        </SplitView>
+      </AgentProvider>
+    )
+    expect(agent.snapshot().find((c) => c.label === "Inbox")?.items).toEqual(["Adaeze Okafor"])
+  })
+
+  it("throws when a part is used outside SplitView", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
-    expect(() => render(<ListDetailEmpty />)).toThrow(/inside ListDetail/)
+    expect(() => render(<SplitViewEmpty />)).toThrow(/inside SplitView/)
     spy.mockRestore()
   })
 })
 
-describe("ListDetail with an agent", () => {
-  function agentInbox(props: Omit<ListDetailProps, "children"> = {}) {
+describe("SplitView with an agent", () => {
+  function agentInbox(props: Omit<SplitViewProps, "children"> = {}) {
     const agent = createAgent()
     const onValueChange = vi.fn()
     const result = render(
@@ -298,10 +470,57 @@ describe("ListDetail with an agent", () => {
     const snapshot = agent.snapshot()
     expect(snapshot.find((c) => c.component === "region")).toMatchObject({
       label: "Adaeze Okafor",
-      value: "Token review Two failures in Slider. Reply",
+      value: "Token reviewTwo failures in Slider.Reply",
       actions: [],
     })
     expect(snapshot.find((c) => c.label === "Reply")).toMatchObject({ component: "button", in: "Adaeze Okafor" })
+  })
+
+  it("leaves secrets out of the content it reads", () => {
+    const agent = createAgent()
+    render(
+      <AgentProvider agent={agent}>
+        <SplitView defaultValue="a">
+          <SplitViewList aria-label="Inbox">
+            <SplitViewItem value="a">
+              <SplitViewItemTitle>Adaeze Okafor</SplitViewItemTitle>
+            </SplitViewItem>
+          </SplitViewList>
+          <SplitViewPanel>
+            <SplitViewContent value="a">
+              <p>Your code is</p>
+              <p data-agent-secret>493021</p>
+            </SplitViewContent>
+          </SplitViewPanel>
+        </SplitView>
+      </AgentProvider>
+    )
+    const region = agent.snapshot().find((c) => c.component === "region")
+    expect(region?.value).toBe("Your code is")
+  })
+
+  it("leaves the pane a narrow screen hides out of the snapshot", async () => {
+    narrow()
+    // jsdom has no checkVisibility; this one reads the stylesheet as a browser would.
+    const proto = Element.prototype as { checkVisibility?: (this: Element) => boolean }
+    proto.checkVisibility = function (this: Element) {
+      for (let el: Element | null = this; el; el = el.parentElement) {
+        if (getComputedStyle(el).display === "none") return false
+      }
+      return true
+    }
+    try {
+      const user = userEvent.setup()
+      const { agent } = agentInbox({ defaultValue: "token" })
+      expect(agent.snapshot().some((c) => c.component === "region")).toBe(false)
+      expect(agent.snapshot().some((c) => c.label === "Inbox")).toBe(true)
+
+      await user.click(option("Marco Bellini"))
+      expect(agent.snapshot().some((c) => c.label === "Inbox")).toBe(false)
+      expect(agent.snapshot().find((c) => c.component === "region")?.label).toBe("Marco Bellini")
+    } finally {
+      delete proto.checkVisibility
+    }
   })
 
   it("reports no region while nothing is selected", () => {
@@ -370,18 +589,18 @@ describe("ListDetail with an agent", () => {
     await waitFor(() => expect(screen.getByRole("region", { name: "Tomás Herrera" })).toBeInTheDocument())
   })
 
-  it("shows what the agent opened on a narrow screen, without taking focus", async () => {
+  it("shows what the agent opened on a narrow screen, without taking focus from elsewhere", async () => {
     const restore = narrow()
     const { act, container } = agentInbox({ defaultValue: "token" })
     await act("select", "Marco Bellini")
-    expect(container.querySelector('[data-slot="list-detail"]')).toHaveAttribute("data-view", "detail")
+    expect(container.querySelector('[data-slot="split-view"]')).toHaveAttribute("data-view", "detail")
     expect(screen.getByRole("region", { name: "Marco Bellini" })).not.toHaveFocus()
     restore()
   })
 })
 
 agentConformance({
-  name: "ListDetail",
+  name: "SplitView",
   label: "Inbox",
   render: ({ onChange, disabled }) => <Inbox defaultValue="token" disabled={disabled} onValueChange={onChange} />,
   entry: {

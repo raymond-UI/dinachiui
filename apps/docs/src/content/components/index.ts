@@ -39,7 +39,6 @@ import doc_hold_to_confirm from "./hold-to-confirm";
 import doc_input from "./input";
 import doc_label from "./label";
 import doc_link from "./link";
-import doc_list_detail from "./list-detail";
 import doc_listbox from "./listbox";
 import doc_load_transition from "./load-transition";
 import doc_marquee from "./marquee";
@@ -66,6 +65,7 @@ import doc_separator from "./separator";
 import doc_skeleton from "./skeleton";
 import doc_slider from "./slider";
 import doc_sortable from "./sortable";
+import doc_split_view from "./split-view";
 import doc_stagger_list from "./stagger-list";
 import doc_streaming_text from "./streaming-text";
 import doc_swipeable_row from "./swipeable-row";
@@ -125,7 +125,6 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "input": doc_input,
   "label": doc_label,
   "link": doc_link,
-  "list-detail": doc_list_detail,
   "listbox": doc_listbox,
   "load-transition": doc_load_transition,
   "marquee": doc_marquee,
@@ -152,6 +151,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "skeleton": doc_skeleton,
   "slider": doc_slider,
   "sortable": doc_sortable,
+  "split-view": doc_split_view,
   "stagger-list": doc_stagger_list,
   "streaming-text": doc_streaming_text,
   "swipeable-row": doc_swipeable_row,

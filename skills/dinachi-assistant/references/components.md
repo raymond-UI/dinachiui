@@ -54,9 +54,9 @@ component's page as markdown: parts, props, examples and accessibility.
 ## Layout
 
 - `card`: A container for grouping related content with header, body, and footer sections. [docs](https://www.dinachi.dev/docs/components/card.md)
-- `list-detail` (agent): A list beside a detail pane that follows the keyboard, with one pane at a time on narrow screens. [docs](https://www.dinachi.dev/docs/components/list-detail.md)
 - `scroll-area`: A custom scroll container with styled scrollbars and optional corner rendering. [docs](https://www.dinachi.dev/docs/components/scroll-area.md)
 - `separator`: A visual divider used to separate and organize content. [docs](https://www.dinachi.dev/docs/components/separator.md)
+- `split-view` (agent): A list beside a detail pane that follows the keyboard, with one pane at a time on narrow screens. [docs](https://www.dinachi.dev/docs/components/split-view.md)
 - `toolbar`: A container for grouping a set of controls, such as buttons, toggle groups, or dropdown menus. [docs](https://www.dinachi.dev/docs/components/toolbar.md)
 
 ## Navigation

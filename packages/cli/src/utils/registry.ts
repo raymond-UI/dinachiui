@@ -379,14 +379,6 @@ export function getComponentRegistry(): Record<string, Component> {
       dependencies: ['@base-ui/react', 'class-variance-authority'],
       utilityDependencies: ['cn']
     },
-    'list-detail': {
-      name: 'list-detail',
-      description: 'A list beside a detail pane that follows the keyboard, with one pane at a time on narrow screens.',
-      files: [{ name: 'list-detail.tsx' }, { name: 'index.ts' }],
-      dependencies: ['lucide-react'],
-      componentDependencies: ['agent', 'listbox'],
-      utilityDependencies: ['cn']
-    },
     listbox: {
       name: 'listbox',
       description: 'An inline list to select one or more items from, with groups and keyboard navigation.',
@@ -580,6 +572,14 @@ export function getComponentRegistry(): Record<string, Component> {
       files: [{ name: 'slider.tsx' }, { name: 'index.ts' }],
       dependencies: ['@base-ui/react'],
       componentDependencies: ['agent'],
+      utilityDependencies: ['cn']
+    },
+    'split-view': {
+      name: 'split-view',
+      description: 'A list beside a detail pane that follows the keyboard, with one pane at a time on narrow screens.',
+      files: [{ name: 'split-view.tsx' }, { name: 'index.ts' }],
+      dependencies: ['lucide-react'],
+      componentDependencies: ['agent', 'listbox'],
       utilityDependencies: ['cn']
     },
     switch: {
