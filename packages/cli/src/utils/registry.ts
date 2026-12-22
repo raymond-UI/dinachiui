@@ -649,6 +649,14 @@ export function getComponentRegistry(): Record<string, Component> {
       dependencies: ['@base-ui/react'],
       utilityDependencies: ['cn']
     },
+    'transfer-list': {
+      name: 'transfer-list',
+      description: 'Two lists side by side, with buttons that move selected items between them.',
+      files: [{ name: 'transfer-list.tsx' }, { name: 'index.ts' }],
+      dependencies: ['lucide-react'],
+      componentDependencies: ['agent', 'button', 'listbox'],
+      utilityDependencies: ['cn']
+    },
     // ---- Motion tier ----------------------------------------------------
     // Opt-in. Nothing in the core tier depends on these, and installing a core
     // component never pulls in `motion`.

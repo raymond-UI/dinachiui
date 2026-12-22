@@ -81,6 +81,7 @@ import doc_toggle from "./toggle";
 import doc_toggle_group from "./toggle-group";
 import doc_toolbar from "./toolbar";
 import doc_tooltip from "./tooltip";
+import doc_transfer_list from "./transfer-list";
 import doc_week_strip from "./week-strip";
 import doc_year_view from "./year-view";
 
@@ -166,6 +167,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "toggle-group": doc_toggle_group,
   "toolbar": doc_toolbar,
   "tooltip": doc_tooltip,
+  "transfer-list": doc_transfer_list,
   "week-strip": doc_week_strip,
   "year-view": doc_year_view,
 };

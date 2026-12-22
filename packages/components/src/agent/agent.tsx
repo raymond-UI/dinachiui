@@ -634,8 +634,11 @@ type ReadControl = () => AgentControl | null
 
 const AgentContext = React.createContext<Agent | null>(null)
 
-/** Makes `agent` the bridge every Dinachi component inside registers with. */
-export function AgentProvider({ agent, children }: { agent: Agent; children?: React.ReactNode }) {
+/**
+ * Makes `agent` the bridge every Dinachi component inside registers with. `null` cuts a
+ * subtree off, for parts a component already registers as one control.
+ */
+export function AgentProvider({ agent, children }: { agent: Agent | null; children?: React.ReactNode }) {
   return <AgentContext.Provider value={agent}>{children}</AgentContext.Provider>
 }
 

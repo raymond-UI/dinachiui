@@ -82,6 +82,7 @@ import pg_toggle from "./toggle";
 import pg_toggle_group from "./toggle-group";
 import pg_toolbar from "./toolbar";
 import pg_tooltip from "./tooltip";
+import pg_transfer_list from "./transfer-list";
 import pg_week_strip from "./week-strip";
 import pg_year_view from "./year-view";
 
@@ -167,6 +168,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "toggle-group": pg_toggle_group,
   "toolbar": pg_toolbar,
   "tooltip": pg_tooltip,
+  "transfer-list": pg_transfer_list,
   "week-strip": pg_week_strip,
   "year-view": pg_year_view,
 };
