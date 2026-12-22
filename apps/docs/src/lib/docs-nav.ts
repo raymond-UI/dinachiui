@@ -68,11 +68,11 @@ const componentSections: { id: NavSectionId; title: string; slugs: string[] }[] 
     title: "Inputs",
     slugs: [
       "autocomplete", "checkbox", "checkbox-group", "combobox", "hold-to-reveal", "input",
-      "number-field", "otp-field", "password-confirm", "password-input", "password-strength",
-      "radio", "select", "slider", "switch", "textarea",
+      "listbox", "number-field", "option-cards", "otp-field", "password-confirm", "password-input",
+      "password-strength", "radio", "select", "slider", "switch", "textarea", "transfer-list",
     ],
   },
-  { id: "dates", title: "Dates & time", slugs: ["calendar", "date-picker", "date-range-picker", "month-picker", "week-strip", "year-view", "time-slots"] },
+  { id: "dates", title: "Dates & time", slugs: ["calendar", "date-picker", "date-range-picker", "month-picker", "week-strip", "year-view", "time-slots", "timezone-picker"] },
   { id: "forms", title: "Forms", slugs: ["field", "fieldset", "form", "label"] },
   {
     id: "actions",
@@ -109,7 +109,7 @@ const componentSections: { id: NavSectionId; title: string; slugs: string[] }[] 
   {
     id: "lists",
     title: "Lists",
-    slugs: ["animated-list", "sortable", "stagger-list", "swipeable-row"],
+    slugs: ["animated-list", "sortable", "split-view", "stagger-list", "swipeable-row"],
   },
   {
     id: "effects",

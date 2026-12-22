@@ -53,8 +53,9 @@ pnpm clean            # Clean all dist directories
 
 Create the folder under `packages/components/src/`, export it from `index.ts`, add it to
 `component-inventory.ts`, write its page at `apps/docs/src/content/components/<slug>.ts`,
-and add a registry entry in `packages/cli/src/utils/registry.ts`. Then `pnpm sync` and
-`pnpm docs:index`. `inventory:check` fails if any of those are out of step, including a
+add a registry entry in `packages/cli/src/utils/registry.ts`, and give it a specimen in
+`apps/docs/src/components/components-index/specimens.ts` and a section in
+`apps/docs/src/lib/docs-nav.ts`. Then `pnpm sync` and `pnpm docs:index`. `inventory:check` fails if any of those are out of step, including a
 stale docs index.
 
 The content file is a typed `ComponentDoc` (`apps/docs/src/lib/component-pages/types.ts`)

@@ -187,6 +187,25 @@ if (!fs.existsSync(playgroundIndexPath) || fs.readFileSync(playgroundIndexPath, 
   process.exitCode = 1
 }
 
+// The components index draws every component as a specimen, under its sidebar section.
+// A slug missing from either shows an empty tile, or lands in Display by default.
+const indexDir = path.join(repoRoot, "apps/docs/src/components/components-index")
+const keysOf = (file: string) =>
+  [...fs.readFileSync(path.join(indexDir, file), "utf8").matchAll(/^ {2}"?([a-z][a-z-]*)"?:/gm)].map((m) => m[1])
+const specimenSlugs = new Set(keysOf("specimens.ts"))
+const navSource = fs.readFileSync(path.join(repoRoot, "apps/docs/src/lib/docs-nav.ts"), "utf8")
+for (const [label, has] of [
+  ["specimen in components-index/specimens.ts", (slug: string) => specimenSlugs.has(slug)],
+  ["section in lib/docs-nav.ts", (slug: string) => navSource.includes(`"${slug}"`)],
+] as const) {
+  const missing = documentedInventorySlugs.filter((slug) => !has(slug))
+  if (missing.length > 0) {
+    console.error(`\nDocumented components with no ${label}:`)
+    console.error(`  ${missing.join(", ")}`)
+    process.exitCode = 1
+  }
+}
+
 if (process.exitCode !== 1) {
   const motionTier = Object.values(registry).filter(
     (component) => component.tier === "motion"

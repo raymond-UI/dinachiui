@@ -516,5 +516,59 @@
 .spx .ask .ico{color:var(--sx-pri)}
 .spx .av2{border-bottom:1px dashed var(--sx-faint);height:1.3em;line-height:1.3em}
 .spx-h:is(:hover,:focus-visible,.spx-on) .ask .press{animation-delay:calc(var(--sx-d)*.9)}
+.spx .lbx{width:124px}
+.spx .lbx .opt{display:flex;align-items:center;justify-content:space-between}
+.spx .lt{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition-property:opacity}
+.spx .lbx .on .lt,.spx-h:is(:hover,:focus-visible,.spx-on) .lbx .flip .lt{opacity:1}
+.spx-h:is(:hover,:focus-visible,.spx-on) .lbx .flip .lt{transition-delay:80ms}
+.spx .ocs{display:grid;grid-template-columns:repeat(3,54px);gap:6px}
+.spx .oc{border:1px solid var(--sx-bd);border-radius:8px;background:var(--sx-card);padding:7px 8px 8px;display:flex;flex-direction:column;gap:4px;opacity:.5;transition-property:opacity,transform,border-color,box-shadow}
+.spx .oc small{font-size:10px;color:var(--sx-mut)}
+.spx .oc b{font-size:15px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.spx .oc.a,.spx-h:is(:hover,:focus-visible,.spx-on) .oc.b{opacity:1;border-color:var(--sx-fg);transform:translateY(-3px);box-shadow:0 8px 16px -10px oklch(0 0 0/.55)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .oc.a{opacity:.5;border-color:var(--sx-bd);transform:none;box-shadow:none}
+.spx .tlc{width:70px;height:78px;border:1px solid var(--sx-bd);border-radius:8px;background:var(--sx-card);padding:4px;display:flex;flex-direction:column;gap:2px}
+.spx .tlc .tr{height:20px;flex:none;border-radius:5px;display:flex;align-items:center;padding:0 6px;overflow:hidden;transition-property:opacity,transform,height}
+.spx .tlc .mv{background:color-mix(in oklch,var(--sx-pri) 18%,transparent)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .tlc .mv{opacity:0;transform:translateX(10px);height:0}
+.spx .tlc .in2{opacity:0;transform:translateX(-10px)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .tlc .in2{opacity:1;transform:none;transition-delay:120ms}
+.spx .tlb{width:20px;height:20px;border-radius:5px;border:1px solid var(--sx-bd);background:var(--sx-bg);display:grid;place-items:center}
+.spx .spv{width:172px;height:84px;border:1px solid var(--sx-bd);border-radius:9px;background:var(--sx-card);display:grid;grid-template-columns:62px 1fr;overflow:hidden}
+.spx .spl{position:relative;border-right:1px solid var(--sx-bd);padding:4px;display:flex;flex-direction:column;gap:2px}
+.spx .spl .sr{position:relative;height:20px;flex:none;display:flex;align-items:center;padding:0 6px}
+.spx-h:is(:hover,:focus-visible,.spx-on) .spl .hl{transform:translateY(22px)}
+.spx .spp{position:relative}
+.spx .spp>div{position:absolute;inset:12px;transition-property:opacity,transform}
+.spx .spp .pb{opacity:0;transform:translateX(6px)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .spp .pa{opacity:0}
+.spx-h:is(:hover,:focus-visible,.spx-on) .spp .pb{opacity:1;transform:none;transition-delay:60ms}
+.spx .pw{display:grid}
+.spx .pw>span{grid-area:1/1;transition-property:opacity}
+.spx .pw .r{opacity:0;font:11.5px var(--font-mono)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .pw .m{opacity:0}
+.spx-h:is(:hover,:focus-visible,.spx-on) .pw .r{opacity:1}
+.spx .pwi .ico{color:var(--sx-mut);transition-property:color}
+.spx-h:is(:hover,:focus-visible,.spx-on) .pwi .ico{color:var(--sx-fg)}
+.spx .pmore{display:inline-block;max-width:0;overflow:hidden;vertical-align:bottom;transition:max-width calc(var(--sx-d)*1.6) steps(5)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .pmore{max-width:40px}
+.spx .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.spx .seg i{height:4px;border-radius:2px;background:var(--sx-in);transition-property:background}
+.spx .seg i:first-child{background:var(--warning)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .seg i{background:var(--sx-ok)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .seg i:nth-child(2){transition-delay:60ms}
+.spx-h:is(:hover,:focus-visible,.spx-on) .seg i:nth-child(3){transition-delay:120ms}
+.spx-h:is(:hover,:focus-visible,.spx-on) .seg i:nth-child(4){transition-delay:180ms}
+.spx .pwc .foc{border-color:var(--sx-fg)}
+.spx .okc{color:var(--sx-ok);opacity:0;transform:scale(.6);transition-property:opacity,transform}
+.spx-h:is(:hover,:focus-visible,.spx-on) .okc{opacity:1;transform:none;transition-delay:calc(var(--sx-d)*1.6)}
+.spx .hold2{position:relative;overflow:hidden}
+.spx .hold2 i{position:absolute;inset:0;background:var(--sx-in);transform:scaleX(0);transform-origin:left;transition:transform calc(var(--sx-d)/2) var(--sx-e)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .hold2 i{transform:scaleX(1);transition:transform 1s linear}
+.spx .hold2>span{position:relative}
+.spx .htr .m{font:11.5px var(--font-mono)}
+.spx-h:is(:hover,:focus-visible,.spx-on) .htr .pw>span{transition-delay:1s}
+.spx .tzp .opt{display:flex;justify-content:space-between}
+.spx .tzp .opt span:last-child{font-variant-numeric:tabular-nums;opacity:.7}
 @media (prefers-reduced-motion:reduce){.spx,.spx *,.spx *::before,.spx *::after{animation:none!important;transition:none!important}
 }
