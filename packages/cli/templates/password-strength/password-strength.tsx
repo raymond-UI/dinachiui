@@ -58,6 +58,125 @@ function strengthLevel(value: string, passed: number, total: number) {
   return Math.max(1, Math.min(3, Math.ceil((passed / total) * 3)))
 }
 
+type RuleResult = { rule: PasswordRule; met: boolean }
+type LevelName = (typeof LEVELS)[number]
+
+/** What the rules make of the value: the results, how many passed, and the level's name and word. */
+function assess(rules: PasswordRule[], value: string, strengthLabels: readonly string[]) {
+  const results: RuleResult[] = rules.map((rule) => ({ rule, met: rule.test(value) }))
+  const passed = results.filter((result) => result.met).length
+  const level = strengthLevel(value, passed, rules.length)
+  if (level === 0) return { results, passed, levelName: undefined, word: "" }
+  return { results, passed, levelName: LEVELS[level - 1] as LevelName, word: strengthLabels[level - 1] }
+}
+
+/** The checklist as the agent hears it. */
+function describeRules(results: RuleResult[]) {
+  const labels = (met: boolean) => results.filter((r) => r.met === met).map((r) => r.rule.label)
+  const metLabels = labels(true)
+  const unmetLabels = labels(false)
+  return [
+    metLabels.length > 0 && `Rules met: ${metLabels.join(", ")}.`,
+    unmetLabels.length > 0 && `Rules not met: ${unmetLabels.join(", ")}.`,
+  ]
+    .filter(Boolean)
+    .join(" ")
+}
+
+function joinPresent(parts: Array<string | undefined>, separator: string) {
+  return parts.filter(Boolean).join(separator)
+}
+
+/** Keeps the uncontrolled value, and puts it back when the form resets, which fires no change event. */
+function useStrengthValue(
+  ref: React.ForwardedRef<HTMLInputElement>,
+  valueProp: PasswordStrengthProps["value"],
+  defaultValue: PasswordStrengthProps["defaultValue"]
+) {
+  const [uncontrolled, setUncontrolled] = React.useState(String(defaultValue ?? ""))
+  const input = React.useRef<HTMLInputElement | null>(null)
+  const setRef = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      input.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref]
+  )
+  React.useEffect(() => {
+    const form = input.current?.form
+    if (!form) return
+    const onReset = () => setUncontrolled(String(defaultValue ?? ""))
+    form.addEventListener("reset", onReset)
+    return () => form.removeEventListener("reset", onReset)
+  }, [defaultValue])
+  const value = valueProp !== undefined ? String(valueProp) : uncontrolled
+  return { value, setUncontrolled, setRef }
+}
+
+interface StrengthMeterProps {
+  label: string
+  passed: number
+  total: number
+  word: string
+  levelName: LevelName | undefined
+}
+
+function StrengthMeter({ label, passed, total, word, levelName }: StrengthMeterProps) {
+  const fill = levelName && levelClass[levelName]
+  return (
+    <Meter
+      value={passed}
+      min={0}
+      max={total}
+      aria-label={label}
+      getAriaValueText={() => joinPresent([word, `${passed} of ${total} rules met`], ", ")}
+      className="gap-1.5"
+    >
+      <MeterTrack className="grid h-1 auto-cols-fr grid-flow-col gap-1 overflow-visible rounded-none bg-transparent">
+        {Array.from({ length: total }, (_, index) => (
+          <span
+            key={index}
+            className={cn(
+              "h-full rounded-full bg-secondary transition-colors duration-[var(--motion-duration-base,200ms)] motion-reduce:transition-none",
+              index < passed && fill
+            )}
+          />
+        ))}
+      </MeterTrack>
+      <span aria-hidden className="min-h-4 text-right text-xs font-medium leading-4 text-foreground">
+        {word}
+      </span>
+    </Meter>
+  )
+}
+
+function RuleList({ id, label, results }: { id: string; label: string; results: RuleResult[] }) {
+  return (
+    <ul id={id} aria-label={label} className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+      {results.map(({ rule, met }) => (
+        <li
+          key={rule.id}
+          data-met={met ? "" : undefined}
+          className="group flex items-center gap-2 text-muted-foreground transition-colors data-[met]:text-foreground motion-reduce:transition-none"
+        >
+          <span
+            aria-hidden
+            className="grid size-3.5 shrink-0 place-items-center rounded-full border border-input transition-colors group-data-[met]:border-success group-data-[met]:bg-success group-data-[met]:text-success-foreground motion-reduce:transition-none"
+          >
+            <Check
+              strokeWidth={3}
+              className="size-2.5 scale-50 opacity-0 transition-[transform,scale,opacity] duration-[var(--motion-duration-base,200ms)] ease-[var(--motion-ease-out,cubic-bezier(0.23,1,0.32,1))] group-data-[met]:scale-100 group-data-[met]:opacity-100 motion-reduce:transition-none"
+            />
+          </span>
+          <span className="sr-only">{met ? "Met: " : "Not met: "}</span>
+          {rule.label}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** A new-password field that checks the value against rules as it is typed. */
 const PasswordStrength = React.forwardRef<HTMLInputElement, PasswordStrengthProps>(
   (
@@ -78,42 +197,10 @@ const PasswordStrength = React.forwardRef<HTMLInputElement, PasswordStrengthProp
     },
     ref
   ) => {
-    const [uncontrolled, setUncontrolled] = React.useState(String(defaultValue ?? ""))
-    const value = valueProp !== undefined ? String(valueProp) : uncontrolled
+    const { value, setUncontrolled, setRef } = useStrengthValue(ref, valueProp, defaultValue)
     const listId = React.useId()
-
-    // A form reset puts the input back without a change event, so the count follows by hand.
-    const input = React.useRef<HTMLInputElement | null>(null)
-    const setRef = React.useCallback(
-      (node: HTMLInputElement | null) => {
-        input.current = node
-        if (typeof ref === "function") ref(node)
-        else if (ref) ref.current = node
-      },
-      [ref]
-    )
-    React.useEffect(() => {
-      const form = input.current?.form
-      if (!form) return
-      const onReset = () => setUncontrolled(String(defaultValue ?? ""))
-      form.addEventListener("reset", onReset)
-      return () => form.removeEventListener("reset", onReset)
-    }, [defaultValue])
-
-    const results = rules.map((rule) => ({ rule, met: rule.test(value) }))
-    const passed = results.filter((result) => result.met).length
-    const level = strengthLevel(value, passed, rules.length)
-    const levelName = level > 0 ? LEVELS[level - 1] : undefined
-    const word = level > 0 ? strengthLabels[level - 1] : ""
-
-    const metLabels = results.filter((r) => r.met).map((r) => r.rule.label)
-    const unmetLabels = results.filter((r) => !r.met).map((r) => r.rule.label)
-    const rulesHint = [
-      metLabels.length > 0 && `Rules met: ${metLabels.join(", ")}.`,
-      unmetLabels.length > 0 && `Rules not met: ${unmetLabels.join(", ")}.`,
-    ]
-      .filter(Boolean)
-      .join(" ")
+    const { results, passed, levelName, word } = assess(rules, value, strengthLabels)
+    const hasRules = rules.length > 0
 
     const handleValueChange: PasswordStrengthProps["onValueChange"] = (next, details) => {
       onValueChange?.(next, details)
@@ -131,61 +218,17 @@ const PasswordStrength = React.forwardRef<HTMLInputElement, PasswordStrengthProp
         <PasswordInput
           ref={setRef}
           {...props}
-          aria-describedby={rules.length > 0 ? [describedBy, listId].filter(Boolean).join(" ") : describedBy}
+          aria-describedby={hasRules ? joinPresent([describedBy, listId], " ") : describedBy}
           value={valueProp}
           defaultValue={valueProp === undefined ? defaultValue : undefined}
           onValueChange={handleValueChange}
           autoComplete={autoComplete}
-          agentHint={[agentHint, rulesHint].filter(Boolean).join(" ")}
+          agentHint={joinPresent([agentHint, describeRules(results)], " ")}
         />
-        {rules.length > 0 && (
+        {hasRules && (
           <>
-            <Meter
-              value={passed}
-              min={0}
-              max={rules.length}
-              aria-label={meterLabel}
-              getAriaValueText={() =>
-                [word, `${passed} of ${rules.length} rules met`].filter(Boolean).join(", ")
-              }
-              className="gap-1.5"
-            >
-              <MeterTrack className="grid h-1 auto-cols-fr grid-flow-col gap-1 overflow-visible rounded-none bg-transparent">
-                {results.map((_, index) => (
-                  <span
-                    key={index}
-                    className={cn(
-                      "h-full rounded-full bg-secondary transition-colors duration-[var(--motion-duration-base,200ms)] motion-reduce:transition-none",
-                      index < passed && levelName && levelClass[levelName]
-                    )}
-                  />
-                ))}
-              </MeterTrack>
-              <span aria-hidden className="min-h-4 text-right text-xs font-medium leading-4 text-foreground">
-                {word}
-              </span>
-            </Meter>
-            <ul id={listId} aria-label={rulesLabel} className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-              {results.map(({ rule, met }) => (
-                <li
-                  key={rule.id}
-                  data-met={met ? "" : undefined}
-                  className="group flex items-center gap-2 text-muted-foreground transition-colors data-[met]:text-foreground motion-reduce:transition-none"
-                >
-                  <span
-                    aria-hidden
-                    className="grid size-3.5 shrink-0 place-items-center rounded-full border border-input transition-colors group-data-[met]:border-success group-data-[met]:bg-success group-data-[met]:text-success-foreground motion-reduce:transition-none"
-                  >
-                    <Check
-                      strokeWidth={3}
-                      className="size-2.5 scale-50 opacity-0 transition-[transform,scale,opacity] duration-[var(--motion-duration-base,200ms)] ease-[var(--motion-ease-out,cubic-bezier(0.23,1,0.32,1))] group-data-[met]:scale-100 group-data-[met]:opacity-100 motion-reduce:transition-none"
-                    />
-                  </span>
-                  <span className="sr-only">{met ? "Met: " : "Not met: "}</span>
-                  {rule.label}
-                </li>
-              ))}
-            </ul>
+            <StrengthMeter label={meterLabel} passed={passed} total={rules.length} word={word} levelName={levelName} />
+            <RuleList id={listId} label={rulesLabel} results={results} />
           </>
         )}
       </div>
