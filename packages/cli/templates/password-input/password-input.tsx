@@ -93,7 +93,10 @@ const fieldClass = cn(
 )
 
 const inputClass = cn(
-  "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground h-full min-w-0 flex-1 bg-transparent px-3 py-1 text-base outline-none disabled:pointer-events-none disabled:cursor-not-allowed md:text-sm"
+  "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground h-full min-w-0 flex-1 bg-transparent px-3 py-1 text-base outline-none disabled:pointer-events-none disabled:cursor-not-allowed md:text-sm",
+  // The input is a square inside the rounded field, so the browser's autofill fill
+  // would show as a hard-edged block. Hold the fill off and keep the field's own text color.
+  "[&:-webkit-autofill]:[transition:background-color_9999s_ease-out] [&:-webkit-autofill]:[-webkit-text-fill-color:currentColor]"
 )
 
 const toggleClass = cn(
