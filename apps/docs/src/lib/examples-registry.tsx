@@ -95,6 +95,7 @@ import {
   MultipleCalendarExample,
 } from '@/components/examples/calendar-examples';
 import { DefaultDatePickerExample, WeekdaysDatePickerExample } from '@/components/examples/date-picker-examples';
+import { DefaultTimezonePickerExample, OfficesTimezonePickerExample } from '@/components/examples/timezone-picker-examples';
 import { DefaultDateRangePickerExample, FutureDateRangePickerExample } from '@/components/examples/date-range-picker-examples';
 import { DefaultMonthPickerExample, RangeMonthPickerExample } from '@/components/examples/month-picker-examples';
 import { DefaultWeekStripExample, BookingsWeekStripExample } from '@/components/examples/week-strip-examples';
@@ -2037,6 +2038,40 @@ export function Example() {
       min={new Date()}
       isDateDisabled={(d) => d.getDay() === 0 || d.getDay() === 6}
       placeholder="mon or 24 nov"
+    />
+  );
+}`
+  }
+];
+
+export const timezonePickerExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "Starts on your own zone.",
+    componentId: "timezone-picker-default",
+    code: `import { useState } from 'react';
+import { TimezonePicker } from '@/components/ui/timezone-picker';
+
+export function Example() {
+  const [zone, setZone] = useState<string | null>(null);
+  return <TimezonePicker label="Timezone" value={zone} onValueChange={setZone} />;
+}`
+  },
+  {
+    name: "Own list",
+    description: "A few offices, with extra names to search by.",
+    componentId: "timezone-picker-offices",
+    code: `import { TimezonePicker } from '@/components/ui/timezone-picker';
+
+const offices = ["America/New_York", "America/Sao_Paulo", "Europe/London", "Africa/Lagos", "Asia/Singapore", "Australia/Sydney"];
+
+export function Example() {
+  return (
+    <TimezonePicker
+      label="Office"
+      timeZones={offices}
+      defaultValue="Europe/London"
+      aliases={{ "Africa/Lagos": ["Abuja"], "Australia/Sydney": ["Melbourne"] }}
     />
   );
 }`
@@ -8247,6 +8282,8 @@ export const exampleComponents = {
   'date-picker-default': DefaultDatePickerExample,
   'date-picker-weekdays': WeekdaysDatePickerExample,
   'date-range-picker-default': DefaultDateRangePickerExample,
+  'timezone-picker-default': DefaultTimezonePickerExample,
+  'timezone-picker-offices': OfficesTimezonePickerExample,
   'date-range-picker-future': FutureDateRangePickerExample,
   'month-picker-default': DefaultMonthPickerExample,
   'month-picker-range': RangeMonthPickerExample,
@@ -8470,6 +8507,7 @@ export const examplesRegistry = {
   calendar: calendarExamples,
   datePicker: datePickerExamples,
   dateRangePicker: dateRangePickerExamples,
+  timezonePicker: timezonePickerExamples,
   monthPicker: monthPickerExamples,
   weekStrip: weekStripExamples,
   table: tableExamples,

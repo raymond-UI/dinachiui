@@ -86,8 +86,10 @@ for (const slug of marked) {
     failures.push(`${slug}: marked \`agent: true\` but has no ${slug}.tsx.`)
     continue
   }
-  if (!/useAgent(Control|Open)\(/.test(fs.readFileSync(file, "utf8"))) {
-    failures.push(`${slug}: marked \`agent: true\` but never calls useAgentControl or useAgentOpen.`)
+  const source = fs.readFileSync(file, "utf8")
+  const delegates = [...marked].some((other) => other !== slug && new RegExp(`from\\s+["']\\.\\./${other}["']`).test(source))
+  if (!/useAgent(Control|Open)\(/.test(source) && !delegates) {
+    failures.push(`${slug}: marked \`agent: true\` but never calls useAgentControl or useAgentOpen, or renders a component that does.`)
   }
   if (!fs.existsSync(test) || !fs.readFileSync(test, "utf8").includes("agentConformance(")) {
     failures.push(`${slug}: does not run agentConformance in ${slug}.test.tsx.`)

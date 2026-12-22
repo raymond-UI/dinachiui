@@ -493,7 +493,7 @@ const SelectItem = React.forwardRef<
         </SelectPrimitive.ItemIndicator>
       </span>
     )}
-    <SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemText className="min-w-0 flex-1">
       {typeof children === "string" ? <SelectHighlight text={children} /> : children}
     </SelectPrimitive.ItemText>
   </SelectPrimitive.Item>

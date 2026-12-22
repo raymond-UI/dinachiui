@@ -518,6 +518,13 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent', 'button', 'calendar', 'drawer', 'popover'],
       utilityDependencies: ['cn']
     },
+    'timezone-picker': {
+      name: 'timezone-picker',
+      description: 'A searchable select of IANA timezones by region, showing each offset and local time.',
+      files: [{ name: 'timezone-picker.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react'],
+      componentDependencies: ['agent', 'select']
+    },
     'date-range-picker': {
       name: 'date-range-picker',
       description: 'A trigger naming a range, opening presets beside a calendar, applied on Apply.',
