@@ -141,6 +141,25 @@ describe("CommandPalette", () => {
     expect(screen.getByText("Nothing matches “zzz”")).toBeInTheDocument()
   })
 
+  it("shows a custom search's matches in its order, under the groups it gives", async () => {
+    const user = userEvent.setup()
+    const search = vi.fn((list: CommandItem[], query: string) =>
+      query === "go"
+        ? [
+            { ...list[1], group: "Best" },
+            { ...list[0], group: "Also" },
+            { ...list[3], group: "Best" },
+          ]
+        : []
+    )
+    render(<Palette defaultOpen search={search} />)
+    await user.type(screen.getByRole("combobox"), "go")
+    expect(search).toHaveBeenLastCalledWith(items, "go")
+    expect(options()).toEqual(["Reports", "Ada LovelaceCustomer", "InboxG I"])
+    const labels = [...document.querySelectorAll('[data-slot="command-palette-group-label"]')].map((l) => l.textContent)
+    expect(labels).toEqual(["Best", "Also"])
+  })
+
   it("lists recent items first while the search is empty", () => {
     render(<Palette defaultOpen recent={["ada", "reports"]} />)
     expect(screen.getByText("Recent")).toBeInTheDocument()
@@ -305,7 +324,7 @@ describe("CommandPalette", () => {
     expect(screen.getByRole("button", { name: /Email/ })).toBeInTheDocument()
   })
 
-  it("drills into a sub-list, and Escape and Backspace step back out", async () => {
+  it("drills into a sub-list, and Escape and Backspace step back to the search it left", async () => {
     const user = userEvent.setup()
     render(<Palette defaultOpen />)
     await user.type(screen.getByRole("combobox"), "theme")
@@ -314,11 +333,12 @@ describe("CommandPalette", () => {
     expect(screen.getByRole("combobox")).toHaveValue("")
     await user.keyboard("{Escape}")
     expect(screen.getByRole("dialog")).toBeInTheDocument()
-    expect(options()).toContain("Reports")
+    expect(screen.getByRole("combobox")).toHaveValue("theme")
 
-    await user.type(screen.getByRole("combobox"), "theme")
     await user.keyboard("{Enter}")
     await user.keyboard("{Backspace}")
+    expect(screen.getByRole("combobox")).toHaveValue("theme")
+    await user.clear(screen.getByRole("combobox"))
     expect(options()).toContain("Reports")
   })
 
@@ -463,7 +483,7 @@ describe("CommandPalette", () => {
       expect(settled).toBeLessThan(10)
       await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
       expect(commits).toBe(settled)
-      expect(options()).toContain("Reports")
+      expect(screen.getByRole("combobox")).toHaveValue("theme")
       expect(screen.getByRole("dialog")).toBeInTheDocument()
     })
   })

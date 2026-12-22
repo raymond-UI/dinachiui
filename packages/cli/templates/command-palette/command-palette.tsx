@@ -163,6 +163,11 @@ export interface CommandPaletteProps {
   /** Names the dialog and the search field, and is what an agent finds it by. */
   label?: string
   filter?: (item: CommandItem, query: string) => boolean
+  /**
+   * Ranks the matches itself, in place of `filter`: returns them best first, each under
+   * the `group` it should show in for this search. Groups list in the order they first appear.
+   */
+  search?: (items: CommandItem[], query: string) => CommandItem[]
   disabled?: boolean
   children?: React.ReactNode
 }
@@ -188,12 +193,15 @@ function CommandPalette({
   shortcut: shortcutProp = "k",
   label = "Command palette",
   filter = filterCommands,
+  search,
   disabled = false,
   children,
 }: CommandPaletteProps) {
   const [openInner, setOpenInner] = React.useState(defaultOpen)
   const [queryInner, setQueryInner] = React.useState(defaultValue)
   const [pages, setPages] = React.useState<CommandItem[]>([])
+  // The search each open sub-list was opened from, so going back brings it back.
+  const left = React.useRef<string[]>([])
   const [detail, setDetail] = React.useState<CommandItem | undefined>()
   const [highlighted, setHighlighted] = React.useState<CommandItem | undefined>()
   const open = openProp ?? openInner
@@ -234,6 +242,7 @@ function CommandPalette({
   React.useEffect(() => {
     const closed = wasOpenRef.current && !open
     wasOpenRef.current = open
+    if (closed) left.current = []
     if (!closed || !latest.current.query) return
     const details = isAgentChange(closedBy.current) ? createAgentChangeDetails<ValueDetails>("none") : personDetails<ValueDetails>("none")
     latest.current.setQuery("", details)
@@ -242,7 +251,7 @@ function CommandPalette({
   const [shown, total = 0] = React.useMemo((): [Group[], number?] => {
     const list = page?.items ?? items
     if (query.trim()) {
-      const matches = list.filter((item) => filter(item, query))
+      const matches = search ? search(list, query) : list.filter((item) => filter(item, query))
       return [groupsOf(matches.slice(0, limit)), matches.length]
     }
     if (page || (!recent?.length && !suggested)) return [groupsOf(list.slice(0, limit)), list.length]
@@ -250,7 +259,7 @@ function CommandPalette({
     const first = byId(recent ?? []).slice(0, idleLimit)
     const rest = (suggested ? byId(suggested) : list).filter((item) => !first.includes(item)).slice(0, idleLimit - first.length)
     return [[{ key: RECENT, label: recentLabel, items: first }, ...groupsOf(rest)].filter((g) => g.items.length)]
-  }, [items, page, query, recent, recentLabel, suggested, idleLimit, limit, filter])
+  }, [items, page, query, recent, recentLabel, suggested, idleLimit, limit, filter, search])
 
   const pattern = React.useMemo(() => {
     const words = query.split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
@@ -270,6 +279,7 @@ function CommandPalette({
   }
 
   const push = (item: CommandItem) => {
+    left.current.push(query)
     setPages((p) => [...p, item])
     setDetail(undefined)
     resetQuery()
@@ -280,7 +290,7 @@ function CommandPalette({
   const pop = () => {
     if (detail) return setDetail(undefined)
     setPages((p) => p.slice(0, -1))
-    resetQuery()
+    setQuery(left.current.pop() ?? "", personDetails("none"))
   }
 
   const pick = (item: CommandItem) => {
