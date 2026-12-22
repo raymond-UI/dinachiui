@@ -37,6 +37,7 @@ import pg_fieldset from "./fieldset";
 import pg_form from "./form";
 import pg_heat_table from "./heat-table";
 import pg_hold_to_confirm from "./hold-to-confirm";
+import pg_hold_to_reveal from "./hold-to-reveal";
 import pg_input from "./input";
 import pg_label from "./label";
 import pg_link from "./link";
@@ -54,6 +55,9 @@ import pg_omnibar from "./omnibar";
 import pg_option_cards from "./option-cards";
 import pg_otp_field from "./otp-field";
 import pg_pagination from "./pagination";
+import pg_password_confirm from "./password-confirm";
+import pg_password_input from "./password-input";
+import pg_password_strength from "./password-strength";
 import pg_popover from "./popover";
 import pg_preview_card from "./preview-card";
 import pg_progress from "./progress";
@@ -78,6 +82,7 @@ import pg_text_morph from "./text-morph";
 import pg_text_shimmer from "./text-shimmer";
 import pg_textarea from "./textarea";
 import pg_time_slots from "./time-slots";
+import pg_timezone_picker from "./timezone-picker";
 import pg_toast from "./toast";
 import pg_toggle from "./toggle";
 import pg_toggle_group from "./toggle-group";
@@ -123,6 +128,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "form": pg_form,
   "heat-table": pg_heat_table,
   "hold-to-confirm": pg_hold_to_confirm,
+  "hold-to-reveal": pg_hold_to_reveal,
   "input": pg_input,
   "label": pg_label,
   "link": pg_link,
@@ -140,6 +146,9 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "option-cards": pg_option_cards,
   "otp-field": pg_otp_field,
   "pagination": pg_pagination,
+  "password-confirm": pg_password_confirm,
+  "password-input": pg_password_input,
+  "password-strength": pg_password_strength,
   "popover": pg_popover,
   "preview-card": pg_preview_card,
   "progress": pg_progress,
@@ -164,6 +173,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "text-shimmer": pg_text_shimmer,
   "textarea": pg_textarea,
   "time-slots": pg_time_slots,
+  "timezone-picker": pg_timezone_picker,
   "toast": pg_toast,
   "toggle": pg_toggle,
   "toggle-group": pg_toggle_group,
