@@ -122,7 +122,7 @@ export function Permissions() {
   notes: [
     {
       title: "Selection",
-      body: "Each list is an opt-in multiple Listbox: a click selects one item, Ctrl or Cmd + click toggles one, and Shift extends a range. Moved items arrive deselected, so the next move starts clean.",
+      body: "Each list is an opt-in multiple Listbox: a click selects one item, Ctrl or Cmd + click toggles one, and Shift extends a range. Clicking an item's check box toggles it, and on a touch screen a tap toggles. Moved items arrive deselected, so the next move starts clean.",
     },
     {
       title: "Disabled items",
@@ -130,7 +130,7 @@ export function Permissions() {
     },
     {
       title: "Focus",
-      body: "Move buttons stay focusable while disabled, so focus stays on the button after a move. Moving the last item out of a list with Enter hands focus to the item in the other list.",
+      body: "Move buttons stay focusable while disabled, so focus stays on the button after a move. Moving the last item out of a list with Enter or a double-click hands focus to the item in the other list.",
     },
     {
       title: "Small screens",
@@ -154,7 +154,7 @@ export function Permissions() {
     ],
     actions: [
       { call: 'select("Publish themes")', does: "Moves one item into the target, by label then value. A miss lists the items." },
-      { call: 'setValue(["View projects", "Manage tokens"])', does: "Sets the whole target, moving items both ways." },
+      { call: 'setValue(["View projects", "Publish themes"])', does: "Sets the whole target, moving items both ways." },
     ],
     refusal:
       "An agent's move runs through onValueChange. isAgentChange(details) is true for it, and details.cancel() refuses it; the agent is told the app refused. Naming a disabled item, or leaving out a disabled item already in the target, fails, as does any action while disabled.",
@@ -173,7 +173,7 @@ export function Permissions() {
   ],
 
   accessibility: [
-    "The root is a group. Each list is a multiselectable listbox named by its column's label.",
+    "The root is a group named by both column labels, unless given aria-label or aria-labelledby. Each list is a multiselectable listbox named by its column's label.",
     "Move buttons are named after the column they point at, such as \"Move selected to Granted to Design team\". Pass aria-label or children to change it.",
     "Disabled move buttons keep focus and announce as disabled with aria-disabled.",
     "The empty message describes its list through aria-describedby.",

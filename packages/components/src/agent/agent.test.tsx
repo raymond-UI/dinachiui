@@ -1047,6 +1047,33 @@ describe("select refit", () => {
   })
 })
 
+describe("AgentProvider agent={null}", () => {
+  function Region({ label }: { label: string }) {
+    const ref = useRef<HTMLDivElement>(null)
+    useAgentControl(() => ({ kind: "select", element: ref.current, label, value: "eu", items: ["us", "eu"], actions: { select: () => undefined } }))
+    return <div ref={ref} />
+  }
+
+  it("stops components inside from registering, still reads their elements, and an inner provider restores it", () => {
+    const agent = createAgent()
+    render(
+      <AgentProvider agent={agent}>
+        <AgentProvider agent={null}>
+          <Region label="Cut off" />
+          <button>Still on the page</button>
+          <AgentProvider agent={agent}>
+            <Region label="Restored" />
+          </AgentProvider>
+        </AgentProvider>
+      </AgentProvider>
+    )
+    const labels = agent.snapshot().map((c) => c.label)
+    expect(labels).not.toContain("Cut off")
+    expect(labels).toContain("Still on the page")
+    expect(labels).toContain("Restored")
+  })
+})
+
 describe("hardening", () => {
   it("skips an element marked as a part, but not the controls inside it", () => {
     const agent = createAgent()

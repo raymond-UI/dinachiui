@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, it, expect, vi } from "vitest"
+import { afterEach, describe, it, expect, vi } from "vitest"
 import {
   TransferList,
   TransferListColumn,
@@ -12,7 +12,7 @@ import {
   TransferListMoves,
   type TransferListProps,
 } from "./transfer-list"
-import { AgentProvider, createAgent, isAgentChange } from "../agent"
+import { AgentProvider, createAgent, isAgentChange, useAgentAction } from "../agent"
 import { agentConformance } from "../test/agent-conformance"
 
 const PERMISSIONS = [
@@ -322,6 +322,77 @@ describe("TransferList", () => {
     expect(onValueChange).toHaveBeenCalled()
   })
 
+  it("names the group after both column labels", () => {
+    render(<Permissions />)
+    expect(screen.getByRole("group", { name: "Available Granted" })).toHaveAttribute("data-slot", "transfer-list")
+  })
+
+  it("toggles a row from its check box rather than replacing the selection", async () => {
+    const user = userEvent.setup()
+    render(<Permissions />)
+    const box = (name: string) => option(source(), name).querySelector("[aria-hidden]") as HTMLElement
+    await user.click(option(source(), "View projects"))
+    await user.click(box("Edit components"))
+    expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "true")
+    expect(option(source(), "Edit components")).toHaveAttribute("aria-selected", "true")
+    await user.click(box("View projects"))
+    expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "false")
+    await user.click(box("View billing"))
+    expect(option(source(), "View billing")).toHaveAttribute("aria-selected", "false")
+  })
+
+  describe("on a coarse pointer", () => {
+    const original = window.matchMedia
+    afterEach(() => {
+      window.matchMedia = original
+    })
+
+    it("toggles items on a tap", async () => {
+      window.matchMedia = ((query: string) => ({
+        ...original(query),
+        matches: query === "(pointer: coarse)",
+      })) as typeof window.matchMedia
+      const user = userEvent.setup()
+      render(<Permissions />)
+      await user.click(option(source(), "View projects"))
+      await user.click(option(source(), "Edit components"))
+      expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "true")
+      expect(option(source(), "Edit components")).toHaveAttribute("aria-selected", "true")
+      await user.click(option(source(), "View projects"))
+      expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "false")
+    })
+  })
+
+  it("drops a selection whose item left the column some other way", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Permissions value={[]} />)
+    await user.click(option(source(), "View projects"))
+    rerender(<Permissions value={["view"]} />)
+    rerender(<Permissions value={[]} />)
+    expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "false")
+    expect(button("Move selected to Granted")).toHaveAttribute("data-disabled")
+  })
+
+  it("hands focus to the other list when a double-click empties its own", async () => {
+    const user = userEvent.setup()
+    render(<Permissions defaultValue={["edit"]} />)
+    await user.dblClick(option(target(), "Edit components"))
+    expect(option(source(), "Edit components")).toHaveFocus()
+  })
+
+  it("adds the empty message to a description the list already has", () => {
+    render(
+      <TransferList items={PERMISSIONS}>
+        <TransferListColumn side="target">
+          <TransferListLabel>Granted</TransferListLabel>
+          <TransferListList empty="Nothing granted yet" aria-describedby="hint" />
+        </TransferListColumn>
+        <p id="hint">Pick from the left</p>
+      </TransferList>
+    )
+    expect(target().getAttribute("aria-describedby")).toBe(`hint ${screen.getByText("Nothing granted yet").id}`)
+  })
+
   it("throws a clear error outside TransferList", () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
     expect(() => render(<TransferListMove to="target" />)).toThrow(/inside <TransferList>/)
@@ -398,6 +469,55 @@ describe("TransferList: agent", () => {
     const result = await act("setValue", ["Delete projects"])
     expect(result.ok).toBe(false)
     expect(result.error?.message).toContain("Invite members")
+  })
+
+  it("keeps values no item has through setValue", async () => {
+    const { act, onValueChange } = agentPermissions({ defaultValue: ["later", "view"] })
+    expect((await act("setValue", ["Edit components"])).ok).toBe(true)
+    expect(onValueChange).toHaveBeenLastCalledWith(["edit", "later"], expect.anything())
+  })
+
+  it("is named by the list's aria-label when there is no label", () => {
+    const agent = createAgent()
+    render(
+      <AgentProvider agent={agent}>
+        <TransferList items={PERMISSIONS}>
+          <TransferListColumn side="source">
+            <TransferListList aria-label="Available" />
+          </TransferListColumn>
+          <TransferListColumn side="target">
+            <TransferListList aria-label="Granted" />
+          </TransferListColumn>
+        </TransferList>
+      </AgentProvider>
+    )
+    expect(agent.snapshot().find((c) => c.component === "select")).toMatchObject({
+      label: "Granted",
+      hint: expect.stringContaining("Available"),
+    })
+  })
+
+  it("leaves an action registered in a column header to the bridge", async () => {
+    const run = vi.fn(() => "sorted")
+    function SortAction() {
+      useAgentAction({ name: "sortGranted", description: "Sort the granted list.", run })
+      return null
+    }
+    const agent = createAgent()
+    render(
+      <AgentProvider agent={agent}>
+        <TransferList items={PERMISSIONS}>
+          <TransferListColumn side="target">
+            <TransferListHeader>
+              <TransferListLabel>Granted</TransferListLabel>
+              <SortAction />
+            </TransferListHeader>
+            <TransferListList />
+          </TransferListColumn>
+        </TransferList>
+      </AgentProvider>
+    )
+    expect(agent.actions().map((a) => a.name)).toContain("sortGranted")
   })
 
   it("renders no agent markup on the move buttons outside AgentProvider", () => {

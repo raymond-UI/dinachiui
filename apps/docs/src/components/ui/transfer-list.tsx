@@ -62,6 +62,20 @@ const other = (side: TransferListSide): TransferListSide => (side === "source" ?
 const labelIdOf = (id: string, side: TransferListSide) => `${id}-${side}-label`
 const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : value == null ? [] : [value])
 
+const COARSE = "(pointer: coarse)"
+const subscribeCoarse = (onChange: () => void) => {
+  const query = window.matchMedia?.(COARSE)
+  query?.addEventListener?.("change", onChange)
+  return () => query?.removeEventListener?.("change", onChange)
+}
+/** Touch has no modifier keys, so there a tap toggles an item instead of replacing the selection. */
+const useCoarsePointer = () =>
+  React.useSyncExternalStore(
+    subscribeCoarse,
+    () => window.matchMedia?.(COARSE).matches ?? false,
+    () => false
+  )
+
 function changeDetails(reason: TransferListChangeDetails["reason"], event: Event | undefined): TransferListChangeDetails {
   const details: TransferListChangeDetails = {
     reason,
@@ -142,6 +156,15 @@ const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
       },
     }
 
+    // A value change from outside a move (a parent, an agent) leaves no stale selection behind.
+    React.useEffect(() => {
+      setSelection((s) => {
+        const keep = (side: TransferListSide) => s[side].filter((v) => columns[side].some((i) => i.value === v))
+        const next = { source: keep("source"), target: keep("target") }
+        return next.source.length === s.source.length && next.target.length === s.target.length ? s : next
+      })
+    }, [columns])
+
     React.useEffect(() => {
       const pending = pendingFocus.current
       pendingFocus.current = null
@@ -152,7 +175,9 @@ const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
 
     useAgentControl(() => {
       const nameOf = (side: TransferListSide) =>
-        root.current?.ownerDocument.getElementById(labelIdOf(id, side))?.textContent?.trim() ?? ""
+        root.current?.ownerDocument.getElementById(labelIdOf(id, side))?.textContent?.trim() ||
+        lists[side].current?.getAttribute("aria-label") ||
+        ""
       const target = nameOf("target")
       // A disabled item already in the target may be named again; it stays where it is.
       const choices = items.map((i) => ({ ...i, disabled: i.disabled && !inTarget.has(i.value) }))
@@ -197,6 +222,7 @@ const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
         <div
           ref={mergedRef}
           role="group"
+          aria-labelledby={props["aria-label"] ? undefined : `${labelIdOf(id, "source")} ${labelIdOf(id, "target")}`}
           data-slot="transfer-list"
           data-disabled={disabled ? "" : undefined}
           className={cn(
@@ -217,30 +243,17 @@ interface TransferListColumnProps extends React.ComponentPropsWithoutRef<"div"> 
 
 /** One column: its header and list. `source` holds what is not in the value, `target` what is. */
 const TransferListColumn = React.forwardRef<HTMLDivElement, TransferListColumnProps>(
-  ({ side, className, ...props }, ref) => {
-    const context = useTransferList()
-    return (
-      <TransferListSideContext.Provider value={side}>
-        {/* The columns' listboxes are this control's parts, so the agent sees the one control. */}
-        <AgentProvider agent={null}>
-          <Listbox<string, "opt-in">
-            multiple="opt-in"
-            disabled={context.disabled}
-            value={context.selectionOf(side)}
-            onValueChange={(next) => context.select(side, next)}
-          >
-            <div
-              ref={ref}
-              data-slot="transfer-list-column"
-              data-side={side}
-              className={cn("flex min-w-0 flex-col gap-1.5", className)}
-              {...props}
-            />
-          </Listbox>
-        </AgentProvider>
-      </TransferListSideContext.Provider>
-    )
-  }
+  ({ side, className, ...props }, ref) => (
+    <TransferListSideContext.Provider value={side}>
+      <div
+        ref={ref}
+        data-slot="transfer-list-column"
+        data-side={side}
+        className={cn("flex min-w-0 flex-col gap-1.5", className)}
+        {...props}
+      />
+    </TransferListSideContext.Provider>
+  )
 )
 TransferListColumn.displayName = "TransferListColumn"
 
@@ -306,8 +319,9 @@ interface TransferListListProps extends Omit<React.ComponentPropsWithoutRef<type
 
 /** The column's items as a listbox. Enter or a double-click moves the selection across. */
 const TransferListList = React.forwardRef<HTMLDivElement, TransferListListProps>(
-  ({ className, renderItem, empty, onKeyDownCapture, onDoubleClick, ...props }, ref) => {
+  ({ className, renderItem, empty, onKeyDownCapture, onDoubleClick, "aria-describedby": describedBy, ...props }, ref) => {
     const context = useTransferList()
+    const coarse = useCoarsePointer()
     const side = React.useContext(TransferListSideContext)
     const items = context.itemsOf(side)
     const mergedRef = useMergedRef(ref, context.lists[side])
@@ -322,66 +336,87 @@ const TransferListList = React.forwardRef<HTMLDivElement, TransferListListProps>
       const selected = context.selectionOf(side)
       context.move(side, selected.length ? [...selected, item.value] : [item.value], "move", event, true)
     }
+    // The check box toggles its row, as Ctrl or Cmd + click does, so it means what it shows.
+    const toggle = (item: TransferListItem, event: React.MouseEvent) => {
+      if (item.disabled || context.disabled) return
+      event.stopPropagation()
+      const selected = context.selectionOf(side)
+      context.select(
+        side,
+        selected.includes(item.value) ? selected.filter((v) => v !== item.value) : [...selected, item.value]
+      )
+    }
 
     return (
-      <div className="relative">
-        <ListboxList
-          ref={mergedRef}
-          data-slot="transfer-list-list"
-          aria-labelledby={props["aria-label"] ? undefined : labelIdOf(context.id, side)}
-          aria-describedby={showEmpty ? emptyId : undefined}
-          className={cn("h-60 overflow-y-auto", className)}
-          onKeyDownCapture={(event) => {
-            onKeyDownCapture?.(event)
-            if (event.key !== "Enter" || event.defaultPrevented || event.nativeEvent.isComposing) return
-            const item = itemAt(event.target, event.currentTarget)
-            if (!item) return
-            // Enter moves rather than selects; Space still selects.
-            event.preventDefault()
-            event.stopPropagation()
-            const selected = context.selectionOf(side)
-            if (selected.length) context.move(side, selected, "move", event.nativeEvent, true)
-            else moveWith(item, event.nativeEvent)
-          }}
-          onDoubleClick={(event) => {
-            onDoubleClick?.(event)
-            const item = itemAt(event.target, event.currentTarget)
-            if (item && !item.disabled) moveWith(item, event.nativeEvent)
-          }}
-          {...props}
+      // The listbox is a part of this control, so the agent sees the one control.
+      <AgentProvider agent={null}>
+        <Listbox<string, true | "opt-in">
+          multiple={coarse || "opt-in"}
+          disabled={context.disabled}
+          value={context.selectionOf(side)}
+          onValueChange={(next) => context.select(side, next)}
         >
-          {items.map((item) => (
-            <ListboxItem
-              key={item.value}
-              value={item.value}
-              label={item.label}
-              disabled={item.disabled}
-              showIndicator={false}
-              className="group"
+          <div className="relative">
+            <ListboxList
+              ref={mergedRef}
+              data-slot="transfer-list-list"
+              aria-labelledby={props["aria-label"] ? undefined : labelIdOf(context.id, side)}
+              aria-describedby={[describedBy, showEmpty && emptyId].filter(Boolean).join(" ") || undefined}
+              className={cn("h-60 overflow-y-auto", className)}
+              onKeyDownCapture={(event) => {
+                onKeyDownCapture?.(event)
+                if (event.key !== "Enter" || event.defaultPrevented || event.nativeEvent.isComposing) return
+                const item = itemAt(event.target, event.currentTarget)
+                if (!item) return
+                // Enter moves rather than selects; Space still selects.
+                event.preventDefault()
+                event.stopPropagation()
+                const selected = context.selectionOf(side)
+                if (selected.length) context.move(side, selected, "move", event.nativeEvent, true)
+                else moveWith(item, event.nativeEvent)
+              }}
+              onDoubleClick={(event) => {
+                onDoubleClick?.(event)
+                const item = itemAt(event.target, event.currentTarget)
+                if (item && !item.disabled) moveWith(item, event.nativeEvent)
+              }}
+              {...props}
             >
-              <span
-                aria-hidden
-                className={cn(
-                  "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border border-input text-primary-foreground",
-                  "group-data-[selected]:border-primary group-data-[selected]:bg-primary"
-                )}
+              {items.map((item) => (
+                <ListboxItem
+                  key={item.value}
+                  value={item.value}
+                  label={item.label}
+                  disabled={item.disabled}
+                  showIndicator={false}
+                  className="group"
+                >
+                  <span
+                    aria-hidden
+                    onClick={(event) => toggle(item, event)}
+                    className={cn(
+                      "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border border-input text-primary-foreground",
+                      "group-data-[selected]:border-primary group-data-[selected]:bg-primary"
+                    )}
+                  >
+                    <Check className="h-2.5 w-2.5 opacity-0 group-data-[selected]:opacity-100" strokeWidth={3} />
+                  </span>
+                  {renderItem ? renderItem(item) : item.label}
+                </ListboxItem>
+              ))}
+            </ListboxList>
+            {showEmpty && (
+              <div
+                id={emptyId}
+                data-slot="transfer-list-empty"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-muted-foreground"
               >
-                <Check className="h-2.5 w-2.5 opacity-0 group-data-[selected]:opacity-100" strokeWidth={3} />
-              </span>
-              {renderItem ? renderItem(item) : item.label}
-            </ListboxItem>
-          ))}
-        </ListboxList>
-        {showEmpty && (
-          <div
-            id={emptyId}
-            data-slot="transfer-list-empty"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-muted-foreground"
-          >
-            {empty}
+                {empty}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </Listbox>
+      </AgentProvider>
     )
   }
 )
@@ -450,7 +485,11 @@ const TransferListMove = React.forwardRef<HTMLElement, TransferListMoveProps>(
         aria-labelledby={named ? undefined : `${id} ${labelIdOf(context.id, to)}`}
         disabled={!movable.length}
         focusableWhenDisabled
-        className={cn("h-8 w-9 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50", className)}
+        className={cn(
+          "h-10 w-10 sm:h-8 sm:w-9",
+          "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:bg-background data-[disabled]:active:scale-100",
+          className
+        )}
         onClick={(event) => {
           onClick?.(event)
           if (!event.defaultPrevented) context.move(from, movable, all ? "move-all" : "move", event.nativeEvent)

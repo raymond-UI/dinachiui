@@ -6076,7 +6076,7 @@ export function Example() {
   },
   {
     name: "Custom items and buttons",
-    description: "Render rows with renderItem, name the buttons, and count against a limit.",
+    description: "Render rows with renderItem, name the buttons, and cancel a move past a limit.",
     componentId: "transfer-list-custom",
     code: `import { TransferList, TransferListColumn, TransferListCount, TransferListHeader, TransferListLabel, TransferListList, TransferListMove, TransferListMoves } from "@/components/ui/transfer-list"
 
@@ -6092,7 +6092,13 @@ const roles = Object.fromEntries(members.map((m) => [m.value, m.role]))
 export function Example() {
   return (
     <div className="w-full max-w-[520px]">
-      <TransferList items={members} defaultValue={["femi"]}>
+      <TransferList
+        items={members}
+        defaultValue={["femi"]}
+        onValueChange={(next, details) => {
+          if (next.length > 3) details.cancel()
+        }}
+      >
         <TransferListColumn side="source">
           <TransferListHeader>
             <TransferListLabel>Workspace</TransferListLabel>

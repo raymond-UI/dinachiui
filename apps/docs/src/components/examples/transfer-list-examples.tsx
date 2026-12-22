@@ -62,7 +62,13 @@ const roles = Object.fromEntries(members.map((m) => [m.value, m.role]))
 export function TransferListCustomExample() {
   return (
     <div className="w-full max-w-[520px]">
-      <TransferList items={members} defaultValue={["femi"]}>
+      <TransferList
+        items={members}
+        defaultValue={["femi"]}
+        onValueChange={(next, details) => {
+          if (next.length > 3) details.cancel()
+        }}
+      >
         <TransferListColumn side="source">
           <TransferListHeader>
             <TransferListLabel>Workspace</TransferListLabel>

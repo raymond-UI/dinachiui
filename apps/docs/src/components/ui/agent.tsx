@@ -622,8 +622,9 @@ type ReadControl = () => AgentControl | null
 const AgentContext = React.createContext<Agent | null>(null)
 
 /**
- * Makes `agent` the bridge every Dinachi component inside registers with. `null` cuts a
- * subtree off, for parts a component already registers as one control.
+ * Makes `agent` the bridge every Dinachi component inside registers with. `null` stops
+ * Dinachi components inside from registering; their elements are still read off the page.
+ * To hide a region, use `data-agent-hidden`.
  */
 export function AgentProvider({ agent, children }: { agent: Agent | null; children?: React.ReactNode }) {
   return <AgentContext.Provider value={agent}>{children}</AgentContext.Provider>

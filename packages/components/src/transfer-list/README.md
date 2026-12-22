@@ -1,6 +1,6 @@
 # Transfer List
 
-Two lists side by side, with buttons that move selected items between them. The value is the set of items in the right-hand list. Each column is a Listbox, so selection and keyboard navigation work the same way.
+Two lists side by side, with buttons that move selected items between them. The value is the set of items in the target list. Each column is a Listbox, so selection and keyboard navigation work the same way.
 
 ## Installation
 
@@ -61,7 +61,7 @@ import {
 | `onValueChange` | `(value, details) => void` | -- | Called before a move. `details.cancel()` keeps it from happening |
 | `disabled` | `boolean` | `false` | Blocks both lists and every button |
 
-A click selects one item, Ctrl or Cmd + click toggles one, and Shift extends a range. Enter or a double-click moves the selection across. Moved items arrive deselected. Disabled items cannot be selected or moved, so they stay on their side through move all.
+A click selects one item, Ctrl or Cmd + click toggles one, and Shift extends a range. A click on the check box toggles its row, and on a touch screen a tap toggles. Enter or a double-click moves the selection across. Moved items arrive deselected. Disabled items cannot be selected or moved, so they stay on their side through move all.
 
 The default button names read "Move selected to" and "Move all to" followed by the label of the side they point at. Pass children or `aria-label` to `TransferListMove` to change them.
 
