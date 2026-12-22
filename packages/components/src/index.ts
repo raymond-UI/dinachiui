@@ -70,6 +70,7 @@ export * from './toggle'
 export * from './toggle-group'
 export * from './toolbar'
 export * from './tooltip'
+export * from './transfer-list'
 
 // Motion tier — opt-in, depends on `motion`
 export * from './animated-icon'

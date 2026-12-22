@@ -40,6 +40,7 @@ component's page as markdown: parts, props, examples and accessibility.
 - `timezone-picker` (agent): A searchable select of IANA timezones by region, showing each offset and local time. [docs](https://www.dinachi.dev/docs/components/timezone-picker.md)
 - `toggle` (agent): A two-state button that can be on or off. [docs](https://www.dinachi.dev/docs/components/toggle.md)
 - `toggle-group` (agent): A grouped set of toggles supporting single or multiple pressed states. [docs](https://www.dinachi.dev/docs/components/toggle-group.md)
+- `transfer-list` (agent): Two lists side by side, with buttons that move selected items between them. [docs](https://www.dinachi.dev/docs/components/transfer-list.md)
 - `week-strip` (agent): Days in a row that snap a week at a time, with a dot for each booking. [docs](https://www.dinachi.dev/docs/components/week-strip.md)
 
 ## Display

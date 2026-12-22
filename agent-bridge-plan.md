@@ -54,6 +54,7 @@ not which component it is, so a model learns a dozen of them rather than forty c
 | Listbox | `select` | value, items, multiple | `select`, `setValue` (multiple) |
 | OptionCards | `select` | value, items (card titles), disabled | `select` |
 | SplitView | `select`, plus a `region` for the open item | value, items; the region's label is the item's title and its value the detail text | `select` |
+| TransferList | `select` | value (the target list), items (both lists), multiple, hint | `select` (moves one into the target), `setValue` |
 | Combobox | `combobox` | value, input text, items, multiple, open | `select`, `setValue` (multiple), `search`, `open`, `close` |
 | Autocomplete | `combobox` | input text, items | `setValue`, `search` |
 | Checkbox | `checkbox` | checked, indeterminate | `toggle`, `setChecked` |

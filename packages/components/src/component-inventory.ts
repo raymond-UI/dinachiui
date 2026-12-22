@@ -114,6 +114,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Toggle Group", slug: "toggle-group", category: "Form", documented: true, agent: true },
   { name: "Toolbar", slug: "toolbar", category: "Layout", documented: true },
   { name: "Tooltip", slug: "tooltip", category: "Overlay", documented: true },
+  { name: "Transfer List", slug: "transfer-list", category: "Form", documented: true, added: "2026-12-22", agent: true },
   { name: "Week Strip", slug: "week-strip", category: "Form", documented: true, added: "2026-11-17", agent: true },
   { name: "Year View", slug: "year-view", category: "Display", documented: true, added: "2026-11-17", agent: true },
 
