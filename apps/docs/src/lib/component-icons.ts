@@ -19,8 +19,12 @@ export const componentIconPaths: Record<string, string> = {
     '<rect x="1.5" y="1.5" width="13" height="5" rx="1.5"/><path d="M4 3v2"/><rect class="f" x="1.5" y="8.5" width="13" height="6" rx="1.5"/><path class="q" d="M4 11.5h6"/>',
   input:
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path class="q" d="M4 8h4"/><path d="M9.75 6.25v3.5"/>',
+  listbox:
+    '<rect x="1.5" y="1.5" width="13" height="13" rx="2"/><rect class="f" x="3.25" y="6" width="9.5" height="4" rx="1"/><path d="M4.75 8h3"/><path d="M9.5 8.1l.75.75 1.25-1.5"/><path class="q" d="M4.75 3.75h6M4.75 12.25h4.5"/>',
   "number-field":
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path class="q" d="M5.5 4.5v7M10.5 4.5v7"/><path d="M2.75 8h1.5M11.75 8h1.5M12.5 7.25v1.5M7.25 8h1.5"/>',
+  "option-cards":
+    '<rect class="f" x="1.5" y="3" width="6" height="10" rx="1.5"/><circle cx="5.5" cy="5.25" r="1" fill="currentColor" stroke="none"/><path d="M3.25 10.75h2.5"/><rect class="q" x="8.5" y="3" width="6" height="10" rx="1.5"/><circle class="q" cx="12.5" cy="5.25" r="1"/><path class="q" d="M10.25 10.75h2.5"/>',
   "otp-field":
     '<rect x="1" y="4.5" width="3" height="7" rx="1"/><rect class="f" x="4.67" y="4.5" width="3" height="7" rx="1"/><rect class="q" x="8.33" y="4.5" width="3" height="7" rx="1"/><rect class="q" x="12" y="4.5" width="3" height="7" rx="1"/><path d="M2.5 8h.01" stroke-width="1.75"/><path d="M6.17 6.5v3"/>',
   "password-confirm":
@@ -39,6 +43,12 @@ export const componentIconPaths: Record<string, string> = {
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="3.5"/><circle cx="11" cy="8" r="2" fill="currentColor" stroke="none"/>',
   textarea:
     '<rect class="f" x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4 5.5h8"/><path class="q" d="M4 8h5.5"/><path class="q" d="M12.5 10.25l-2 2M12.5 11.75l-.5.5"/>',
+  "transfer-list":
+    '<rect class="f" x="1.5" y="2.5" width="4" height="11" rx="1.25"/><rect class="q" x="10.5" y="2.5" width="4" height="11" rx="1.25"/><path d="M2.75 5.25h1.5M2.75 7.5h1.5"/><path class="q" d="M11.75 5.25h1.5"/><path d="M6.75 6.25h2.5M8.25 5.25l1 1-1 1"/><path class="q" d="M9.25 9.75h-2.5M7.75 8.75l-1 1 1 1"/>',
+
+  // Dates & time
+  "timezone-picker":
+    '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><circle cx="5.25" cy="8" r="2"/><path d="M5.25 6.9V8l.8.6"/><path class="q" d="M8.5 8h1"/><path d="M11.25 7 12.25 5.75 13.25 7M11.25 9 12.25 10.25 13.25 9"/>',
 
   // Forms
   field:
@@ -141,6 +151,8 @@ export const componentIconPaths: Record<string, string> = {
     '<rect class="f" x="3.5" y="2" width="11" height="3.5" rx="1.2"/><path class="q" d="M1.25 3.75h1"/><rect class="q" x="1.5" y="7.25" width="13" height="2.75" rx="1"/><rect class="q" x="1.5" y="11.5" width="13" height="2.75" rx="1"/>',
   sortable:
     '<path class="q" d="M1.5 2.5h13M1.5 13.5h13"/><rect class="f" x="1.5" y="5.75" width="13" height="4.5" rx="1.25"/><path d="M4 7.25h.01M4 8.75h.01M5.5 7.25h.01M5.5 8.75h.01" stroke-width="1.5"/>',
+  "split-view":
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path class="f" d="M1.5 6h5v2.75h-5Z" stroke="none"/><path d="M6.5 2.5v11"/><path d="M3 7.4h2"/><path class="q" d="M3 4.4h2M3 10.75h2"/><path d="M8.5 5.25h4"/><path class="q" d="M8.5 7.75h4M8.5 10.25h2.5"/>',
   "stagger-list":
     '<rect x="1.5" y="2.25" width="9" height="2.75" rx="1"/><rect class="f" x="3.5" y="6.625" width="9" height="2.75" rx="1"/><rect class="q" x="5.5" y="11" width="9" height="2.75" rx="1"/>',
   "swipeable-row":
