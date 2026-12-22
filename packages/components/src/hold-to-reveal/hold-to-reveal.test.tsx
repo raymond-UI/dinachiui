@@ -106,21 +106,28 @@ describe('HoldToReveal', () => {
     expect(inputOf()).toHaveAttribute('type', 'password')
   })
 
-  it('draws a ring, and with reduced motion drops it and reveals on press', async () => {
-    const { unmount } = render(<HoldToReveal aria-label="Secret key" value={SECRET} />)
-    expect(toggleOf().querySelector('svg[viewBox="0 0 28 28"]')).not.toBeNull()
-    unmount()
-
+  it('keeps the full hold with reduced motion', async () => {
     render(
       <MotionConfig reducedMotion="always">
-        <HoldToReveal aria-label="Secret key" value={SECRET} duration={5000} />
+        <HoldToReveal aria-label="Secret key" value={SECRET} duration={HOLD * 3} />
       </MotionConfig>
     )
-    expect(toggleOf().querySelector('svg[viewBox="0 0 28 28"]')).toBeNull()
+    expect(toggleOf().querySelector('svg[viewBox="0 0 28 28"]')).not.toBeNull()
     press(toggleOf())
-    expect(inputOf()).toHaveAttribute('type', 'text')
+    await wait(HOLD)
+    expect(inputOf()).toHaveAttribute('type', 'password')
+    await waitFor(() => expect(inputOf()).toHaveAttribute('type', 'text'))
     release(toggleOf())
     expect(inputOf()).toHaveAttribute('type', 'password')
+  })
+
+  it('keeps focus visible on the box, and tells password managers to skip the input', () => {
+    render(<HoldToReveal aria-label="Secret key" value={SECRET} />)
+    expect(groupOf().className).toContain('has-[:focus-visible]:ring-[3px]')
+    expect(toggleOf().className).not.toContain('focus-visible:ring')
+    expect(inputOf()).toHaveAttribute('data-1p-ignore')
+    expect(inputOf()).toHaveAttribute('data-lpignore', 'true')
+    expect(inputOf()).toHaveAttribute('data-bwignore')
   })
 
   it('does nothing while disabled', async () => {
@@ -156,6 +163,21 @@ describe('HoldToReveal', () => {
       press(toggleOf())
       await waitFor(() => expect(inputOf()).toHaveAttribute('type', 'text'))
       expect(JSON.stringify(agent.snapshot())).not.toContain(SECRET)
+      release(toggleOf())
+    })
+
+    it('without a provider, redacts the secret during a hold, and a press reveals nothing', async () => {
+      const agent = createAgent()
+      render(<HoldToReveal aria-label="Secret key" value={SECRET} duration={HOLD} />)
+      const result = await act(() => agent.act({ steps: [{ ref: 'Hold to reveal', action: 'press' }] }))
+      expect(result.ok).toBe(true)
+      await wait(HOLD * 2)
+      expect(inputOf()).toHaveAttribute('type', 'password')
+
+      press(toggleOf())
+      await waitFor(() => expect(inputOf()).toHaveAttribute('type', 'text'))
+      expect(JSON.stringify(agent.snapshot())).not.toContain(SECRET)
+      expect(agent.snapshot().find((c) => c.label === 'Secret key')?.value).toBe('[redacted]')
       release(toggleOf())
     })
   })

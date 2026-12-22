@@ -39,11 +39,11 @@ export function CreatePassword() {
   notes: [
     {
       title: "Levels",
-      body: "The meter counts the rules that pass. Its four levels split that count into quarters: Weak in the destructive colour, Fair and Good in the warning colour, Strong in the success colour. Anything typed is at least Weak, and an empty field shows no word.",
+      body: "The meter fills one segment per rule that passes. It reads Strong, in the success colour, only when every rule passes. Otherwise the share passed maps onto Weak in the destructive colour, Fair in the warning colour and Good in a lighter success colour. Anything typed is at least Weak, an empty field shows no word, and with no rules the meter and checklist are left out.",
     },
     {
       title: "Rules",
-      body: "Spread `defaultPasswordRules` to keep the defaults and add your own. The rules guide the person; check the password again on the server.",
+      body: "Spread `defaultPasswordRules` to keep the defaults and add your own. The rules guide the person; check the password again on the server. Letters and digits in any script count as such, so `é` is not a symbol. Each rule's result reaches an agent through the hint, so never test the value against anything secret, such as the old password.",
     },
     {
       title: "Styling",
@@ -64,7 +64,7 @@ export function CreatePassword() {
       { call: "clear()", does: "Empties the field." },
     ],
     refusal:
-      "An agent's write runs through onValueChange first; details.cancel() refuses it and the agent is told the app refused. A disabled or readOnly field refuses on its own. The show and hide toggle is not offered to agents.",
+      "An agent's write runs through onValueChange first; details.cancel() refuses it and the agent is told the app refused. A disabled or readOnly field refuses on its own. Under `AgentProvider` the show and hide toggle is not offered. Without one an agent can press it, and the value still reads as `[redacted]`.",
     example: `await agent.act({
   steps: [{ ref: "Create password", action: "setValue", args: ["Saffron-river-82"] }],
 })`,
@@ -78,6 +78,7 @@ export function CreatePassword() {
   accessibility: [
     "The meter's value text says the level and how many rules pass, such as `Fair, 2 of 4 rules met`.",
     "Each checklist item says met or not met to screen readers, not just with a tick.",
+    "The checklist describes the input through `aria-describedby`, alongside a Field's description and errors.",
     "No placeholder repeats a rule; the checklist already shows them.",
   ],
 } satisfies ComponentDoc;

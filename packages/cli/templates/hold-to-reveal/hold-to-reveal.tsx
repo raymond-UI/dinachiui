@@ -79,10 +79,7 @@ function useHoldReveal({
     holding.current = true
     setIsHolding(true)
     animation.current?.stop()
-    if (reducedMotion) {
-      reveal(true)
-      return
-    }
+    // Reduced motion keeps the hold: the ring is the only sign of how long is left.
     // Resume from where the ring is, so a quick re-press is not sent back to zero.
     const remaining = (1 - progress.get()) * duration
     animation.current = animate(progress, 1, {
@@ -92,16 +89,17 @@ function useHoldReveal({
         if (holding.current) reveal(true)
       },
     })
-  }, [disabled, reducedMotion, duration, progress, reveal])
+  }, [disabled, duration, progress, reveal])
 
   const release = React.useCallback(() => {
     if (!holding.current) return
     holding.current = false
     setIsHolding(false)
     animation.current?.stop()
-    animation.current = animate(progress, 0, UNWIND)
+    if (reducedMotion) progress.set(0)
+    else animation.current = animate(progress, 0, UNWIND)
     reveal(false)
-  }, [progress, reveal])
+  }, [progress, reducedMotion, reveal])
 
   // A secret left showing because the field was disabled mid-hold is not a state anyone chose.
   React.useEffect(() => {
@@ -136,7 +134,7 @@ function holdHandlers(start: () => void, release: () => void) {
 
 const fieldClass = cn(
   "border-input dark:bg-input/30 flex h-9 w-full min-w-0 items-center rounded-md border bg-transparent shadow-xs transition-[color,background-color,box-shadow]",
-  "has-[button:focus-visible]:border-ring has-[button:focus-visible]:ring-[3px] has-[button:focus-visible]:ring-ring/50",
+  "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
   "data-[revealed]:bg-muted data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
   "motion-reduce:transition-none"
 )
@@ -170,8 +168,8 @@ function HoldRing({ progress }: { progress: ReturnType<typeof useMotionValue<num
 
 /**
  * A read-only secret, masked until the eye is pressed and held. The ring fills over
- * `duration`, the secret shows, and letting go hides it again. With reduced motion there
- * is no ring and pressing shows it at once.
+ * `duration`, the secret shows, and letting go hides it again. With reduced motion the
+ * hold is the same length and the ring snaps back on release instead of unwinding.
  */
 const HoldToReveal = React.forwardRef<HTMLInputElement, HoldToRevealProps>(
   (
@@ -201,25 +199,36 @@ const HoldToReveal = React.forwardRef<HTMLInputElement, HoldToRevealProps>(
     const hasAgent = useHasAgent()
     const hintId = React.useId()
 
-    // An agent learns the field holds a secret and that only a person can show it.
+    // An agent learns the field holds a secret. It is offered no action, and the value
+    // is redacted even while a person holds it shown.
     useAgentControl(() => ({
       kind: "input",
       element: element.current,
       value: element.current?.value,
       secret: true,
       disabled,
-      hint: "A secret only a person can reveal, by holding its toggle.",
+      hint: "A secret. Its value is never reported.",
       actions: {},
     }))
 
     return (
       <PasswordField.Root revealed={revealed} disabled={disabled}>
-        <PasswordField.Group data-slot="hold-to-reveal" className={cn(fieldClass, className)} style={style}>
+        {/* Marks the field secret without a provider too: while held, the input is plain text. */}
+        <PasswordField.Group
+          data-slot="hold-to-reveal"
+          data-agent-secret=""
+          className={cn(fieldClass, className)}
+          style={style}
+        >
           <PasswordField.Input
             ref={mergedRef}
             value={value}
             readOnly
             autoComplete="off"
+            // The value is in the DOM either way; this only stops password managers offering to save it.
+            data-1p-ignore=""
+            data-lpignore="true"
+            data-bwignore=""
             className={cn(
               "h-full min-w-0 flex-1 bg-transparent px-3 py-1 font-mono text-sm tracking-wide outline-none disabled:cursor-not-allowed",
               inputClassName
@@ -233,12 +242,12 @@ const HoldToReveal = React.forwardRef<HTMLInputElement, HoldToRevealProps>(
             data-holding={isHolding ? "" : undefined}
             className={cn(
               "relative mr-1 inline-grid size-7 shrink-0 touch-none select-none place-items-center rounded-full text-muted-foreground outline-none transition-colors",
-              "hover:text-foreground data-[holding]:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              "hover:text-foreground focus-visible:text-foreground data-[holding]:text-foreground",
               "disabled:pointer-events-none disabled:opacity-50"
             )}
             {...holdHandlers(start, release)}
           >
-            {!reducedMotion && <HoldRing progress={progress} />}
+            <HoldRing progress={progress} />
             <PasswordField.ToggleIndicator match="off" className={indicatorClass}>
               <Eye className="size-4" />
             </PasswordField.ToggleIndicator>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { isAgentChange, useAgentControl, useHasAgent } from "@/components/ui/agent"
+import { isAgentChange, useAgentControl, useHasAgent, useMergedRef } from "@/components/ui/agent"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { PasswordInput, type PasswordInputProps } from "@/components/ui/password-input"
 import { Switch, SwitchThumb } from "@/components/ui/switch"
@@ -29,6 +29,8 @@ export interface PasswordConfirmProps {
   revealLabel?: string
   /** Shown under the confirm field while the two differ. */
   mismatchMessage?: React.ReactNode
+  /** Blocks the form submitting while the two differ. Turn off to check the match yourself. */
+  requireMatch?: boolean
   name?: string
   confirmName?: string
   required?: boolean
@@ -43,8 +45,8 @@ function useControllable(prop: string | undefined, initial: string | undefined) 
 }
 
 /**
- * A new password and its confirmation, revealed together by one switch. A mismatch shows
- * once the confirm field has been left, then follows every keystroke.
+ * A new password and its confirmation, revealed together by one switch. A mismatch blocks
+ * the form, and shows once the confirm field has been left or the form submitted.
  */
 const PasswordConfirm = React.forwardRef<HTMLInputElement, PasswordConfirmProps>(
   (
@@ -62,6 +64,7 @@ const PasswordConfirm = React.forwardRef<HTMLInputElement, PasswordConfirmProps>
       confirmLabel = "Confirm password",
       revealLabel = "Show passwords",
       mismatchMessage = "Passwords don't match",
+      requireMatch = true,
       name,
       confirmName,
       required,
@@ -76,7 +79,50 @@ const PasswordConfirm = React.forwardRef<HTMLInputElement, PasswordConfirmProps>
     const [ownRevealed, setOwnRevealed] = React.useState(defaultRevealed)
     const revealed = revealedProp ?? ownRevealed
     const [touched, setTouched] = React.useState(false)
-    const mismatch = touched && confirm !== "" && confirm !== password
+    const [submitted, setSubmitted] = React.useState(false)
+    const differ = confirm !== password
+    // Without requireMatch nothing sets validity, so the component shows the error itself.
+    const mismatch = !requireMatch && differ && (submitted || (touched && confirm !== ""))
+
+    // An agent may only confirm a password it wrote. Otherwise the mismatch error would
+    // tell it whether a guess equals what a person typed, in either field.
+    const passwordByAgent = React.useRef(false)
+    const confirmByPerson = React.useRef(Boolean(defaultConfirmValue))
+
+    const input = React.useRef<HTMLInputElement>(null)
+    const mergedRef = useMergedRef(ref, input)
+    const confirmInput = React.useRef<HTMLInputElement>(null)
+    const confirmField = React.useRef<{ validate: () => void } | null>(null)
+
+    // The browser blocks the submit while the two differ. The Field reads the same validity
+    // on blur; once it has, or the form has tried to submit, it is refreshed on every change.
+    React.useEffect(() => {
+      const el = confirmInput.current
+      if (!el) return
+      const message = typeof mismatchMessage === "string" ? mismatchMessage : "Passwords don't match"
+      el.setCustomValidity(requireMatch && differ ? message : "")
+      if (touched || submitted || el.hasAttribute("aria-invalid")) confirmField.current?.validate()
+    })
+
+    React.useEffect(() => {
+      const form = input.current?.form
+      if (!form) return
+      const onSubmit = () => setSubmitted(true)
+      const onReset = () => {
+        setPassword?.(defaultValue ?? "")
+        setConfirm?.(defaultConfirmValue ?? "")
+        setTouched(false)
+        setSubmitted(false)
+        passwordByAgent.current = false
+        confirmByPerson.current = Boolean(defaultConfirmValue)
+      }
+      form.addEventListener("submit", onSubmit)
+      form.addEventListener("reset", onReset)
+      return () => {
+        form.removeEventListener("submit", onSubmit)
+        form.removeEventListener("reset", onReset)
+      }
+    }, [defaultValue, defaultConfirmValue, setPassword, setConfirm])
 
     const setRevealed = (next: boolean) => {
       if (next === revealed) return
@@ -85,16 +131,23 @@ const PasswordConfirm = React.forwardRef<HTMLInputElement, PasswordConfirmProps>
     }
 
     const handlePassword: ValueChange = (next, details) => {
+      const agent = isAgentChange(details)
+      if (agent && confirmByPerson.current) return details.cancel()
       onValueChange?.(next, details)
-      if (!details.isCanceled) setPassword?.(next)
+      if (details.isCanceled) return
+      passwordByAgent.current = agent
+      setPassword?.(next)
     }
 
     const handleConfirm: ValueChange = (next, details) => {
+      const agent = isAgentChange(details)
+      if (agent && next !== "" && password !== "" && !passwordByAgent.current) return details.cancel()
       onConfirmValueChange?.(next, details)
       if (details.isCanceled) return
+      confirmByPerson.current = !agent && next !== ""
       setConfirm?.(next)
       // An agent never leaves the field, so its write counts as finished.
-      if (isAgentChange(details)) setTouched(true)
+      if (agent) setTouched(true)
     }
 
     // The switch would let an agent show both passwords, so the agent sees its state
@@ -107,7 +160,7 @@ const PasswordConfirm = React.forwardRef<HTMLInputElement, PasswordConfirmProps>
       label: revealLabel,
       checked: revealed,
       disabled,
-      hint: "Only a person can show the passwords.",
+      hint: "Only a person can show the passwords. Their values are never reported.",
       actions: {},
     }))
 
@@ -118,8 +171,9 @@ const PasswordConfirm = React.forwardRef<HTMLInputElement, PasswordConfirmProps>
         <Field disabled={disabled}>
           <FieldLabel>{label}</FieldLabel>
           <PasswordInput
-            ref={ref}
+            ref={mergedRef}
             {...shared}
+            agentHint="Clear the confirmation before writing a new password."
             // Both fields hide on submit; the switch follows the first.
             onRevealedChange={setRevealed}
             name={name}
@@ -128,17 +182,20 @@ const PasswordConfirm = React.forwardRef<HTMLInputElement, PasswordConfirmProps>
             onValueChange={handlePassword}
           />
         </Field>
-        <Field disabled={disabled} invalid={mismatch}>
+        <Field disabled={disabled} invalid={mismatch || undefined} actionsRef={confirmField}>
           <FieldLabel>{confirmLabel}</FieldLabel>
           <PasswordInput
+            ref={confirmInput}
             {...shared}
+            agentHint="Repeat the new password you wrote. A password a person typed cannot be confirmed by an agent."
             name={confirmName}
             value={confirmProp}
             defaultValue={confirmProp === undefined ? defaultConfirmValue : undefined}
             onValueChange={handleConfirm}
             onBlur={() => setTouched(true)}
+            onInvalid={() => setSubmitted(true)}
           />
-          <FieldError match={mismatch}>{mismatchMessage}</FieldError>
+          <FieldError match={requireMatch ? "customError" : mismatch}>{mismatchMessage}</FieldError>
         </Field>
         <label
           ref={row}

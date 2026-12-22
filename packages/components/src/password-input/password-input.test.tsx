@@ -103,6 +103,16 @@ agentConformance({
 })
 
 describe('PasswordInput with an agent', () => {
+  it('without a provider, an agent that reveals the password still reads it redacted', async () => {
+    const agent = createAgent()
+    render(<PasswordInput aria-label="Password" defaultValue="hunter2" />)
+    const result = await agent.act({ steps: [{ ref: 'Show password', action: 'press' }] })
+    expect(result.ok).toBe(true)
+    expect(inputOf()).toHaveAttribute('type', 'text')
+    expect(JSON.stringify(agent.snapshot())).not.toContain('hunter2')
+    expect(agent.snapshot().find((c) => c.label === 'Password')?.value).toBe('[redacted]')
+  })
+
   it('never reports the value, even while it is revealed', async () => {
     const user = userEvent.setup()
     const agent = createAgent()

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import { PasswordConfirm } from './password-confirm'
@@ -68,6 +68,61 @@ describe('PasswordConfirm', () => {
     expect(confirmOf()).toHaveAttribute('type', 'text')
   })
 
+  it('blocks a submit while the two differ, and shows why', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault())
+    render(
+      <form onSubmit={onSubmit}>
+        <PasswordConfirm />
+        <button type="submit">Save</button>
+      </form>
+    )
+    await user.type(passwordOf(), 'abc')
+    await user.type(confirmOf(), 'abd{Enter}')
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(confirmOf().validity.customError).toBe(true)
+    expect(errorOf()).toBeInTheDocument()
+
+    await user.clear(confirmOf())
+    await user.type(confirmOf(), 'abc{Enter}')
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(errorOf()).toBeNull()
+  })
+
+  it('lets a mismatch through with requireMatch off', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault())
+    render(
+      <form onSubmit={onSubmit}>
+        <PasswordConfirm requireMatch={false} />
+        <button type="submit">Save</button>
+      </form>
+    )
+    await user.type(passwordOf(), 'abc')
+    await user.type(confirmOf(), 'abd{Enter}')
+    expect(confirmOf().validity.valid).toBe(true)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(errorOf()).toBeInTheDocument()
+  })
+
+  it('clears both values and the error when the form resets', async () => {
+    const user = userEvent.setup()
+    render(
+      <form data-testid="form">
+        <PasswordConfirm />
+      </form>
+    )
+    await user.type(passwordOf(), 'abc')
+    await user.type(confirmOf(), 'abd')
+    await user.tab()
+    expect(errorOf()).toBeInTheDocument()
+    act(() => (screen.getByTestId('form') as HTMLFormElement).reset())
+    expect(passwordOf()).toHaveValue('')
+    expect(confirmOf()).toHaveValue('')
+    expect(errorOf()).toBeNull()
+    expect(confirmOf().validity.valid).toBe(true)
+  })
+
   it('submits both values under their names', () => {
     render(
       <form data-testid="form">
@@ -128,6 +183,48 @@ describe('PasswordConfirm', () => {
 
       await agent.act({ steps: [{ ref: 'Confirm password', action: 'setValue', args: ['Saffron-river-82'] }] })
       expect(agent.snapshot().find((c) => c.label === 'Confirm password')!.invalid).toBeFalsy()
+    })
+
+    it("refuses to confirm a password a person typed, so a guess learns nothing", async () => {
+      const user = userEvent.setup()
+      const agent = createAgent()
+      render(
+        <AgentProvider agent={agent}>
+          <PasswordConfirm />
+        </AgentProvider>
+      )
+      await user.type(passwordOf(), 'Saffron-river-82')
+      const result = await agent.act({ steps: [{ ref: 'Confirm password', action: 'setValue', args: ['guess'] }] })
+      expect(result.ok).toBe(false)
+      expect(confirmOf()).toHaveValue('')
+      expect(agent.snapshot().find((c) => c.label === 'Confirm password')!.invalid).toBeFalsy()
+    })
+
+    it("refuses to rewrite the password against a confirmation a person typed", async () => {
+      const user = userEvent.setup()
+      const agent = createAgent()
+      render(
+        <AgentProvider agent={agent}>
+          <PasswordConfirm />
+        </AgentProvider>
+      )
+      await user.type(confirmOf(), 'Saffron-river-82')
+      const result = await agent.act({ steps: [{ ref: 'New password', action: 'setValue', args: ['guess'] }] })
+      expect(result.ok).toBe(false)
+      expect(passwordOf()).toHaveValue('')
+
+      await agent.act({ steps: [{ ref: 'Confirm password', action: 'clear' }] })
+      const retry = await agent.act({ steps: [{ ref: 'New password', action: 'setValue', args: ['guess'] }] })
+      expect(retry.ok).toBe(true)
+    })
+
+    it('without a provider, a pressed switch still reports both values redacted', async () => {
+      const agent = createAgent()
+      render(<PasswordConfirm defaultValue="hunter2" defaultConfirmValue="hunter2" />)
+      const result = await agent.act({ steps: [{ ref: 'Show passwords', action: 'toggle' }] })
+      expect(result.ok).toBe(true)
+      expect(passwordOf()).toHaveAttribute('type', 'text')
+      expect(JSON.stringify(agent.snapshot())).not.toContain('hunter2')
     })
 
     it('cannot show the passwords', async () => {

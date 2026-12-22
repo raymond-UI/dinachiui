@@ -38,7 +38,7 @@ function code(v: V, { refuse }: { refuse: boolean }): string {
   if (refuse) L.push(`import { isAgentChange } from "@/components/ui/agent"`);
   L.push("", "export function SetPassword() {");
   if (refuse) {
-    L.push("  const refuseAgent = (value: string, details: { cancel(): void }) => {", "    if (isAgentChange(details)) details.cancel()", "  }");
+    L.push("  const refuseAgent = (_value: string, details: { cancel(): void }) => {", "    if (isAgentChange(details)) details.cancel()", "  }");
   }
   L.push("  return (", "    <PasswordConfirm");
   props.forEach((p) => L.push(`      ${p}`));

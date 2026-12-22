@@ -49,5 +49,5 @@ Inside a `Field`, the box also takes the Field's `data-invalid`, `data-disabled`
 ## Agents
 
 The field registers as an `input` that is always secret: an agent sees whether it holds a
-value, never the value, even while it is revealed. It can `setValue` and `clear`. The
-toggle is not offered to an agent.
+value, never the value, even while it is revealed, with or without `AgentProvider`. It can
+`setValue` and `clear`. Under a provider the toggle is not offered to an agent.

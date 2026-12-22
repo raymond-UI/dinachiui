@@ -66,7 +66,7 @@ export function SignInPassword() {
       { call: "clear()", does: "Empties the field the same way." },
     ],
     refusal:
-      "An agent's write runs through onValueChange first. isAgentChange(details) is true for it; details.cancel() refuses it and the agent is told the app refused. A disabled or readOnly field refuses on its own. The show and hide toggle is not offered to agents, so no agent action reveals the password.",
+      "An agent's write runs through onValueChange first. isAgentChange(details) is true for it; details.cancel() refuses it and the agent is told the app refused. A disabled or readOnly field refuses on its own. Under `AgentProvider` the show and hide toggle is not offered. Without one, an agent can press it like any button, and the value still reads as `[redacted]`: the field is marked secret either way.",
     example: `await agent.act({
   steps: [{ ref: "Password", action: "setValue", args: ["correct-horse"] }],
 })`,
@@ -80,6 +80,6 @@ export function SignInPassword() {
   accessibility: [
     "The toggle is a button with `aria-pressed` and `aria-controls` pointing at the input.",
     "Keep `toggleLabel` constant. Screen readers announce pressed or not pressed for the state.",
-    "The password hides again when its form submits, so it is never left on screen.",
+    "The password hides again when its form submits or resets.",
   ],
 } satisfies ComponentDoc;

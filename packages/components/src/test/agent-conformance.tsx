@@ -53,6 +53,9 @@ export interface AgentConformance {
  */
 export function agentConformance(fixture: AgentConformance) {
   const { label } = fixture
+  if (fixture.confirm && !fixture.act) {
+    throw new Error(`${fixture.name}: a fixture with \`confirm\` needs an \`act\` to hold for approval.`)
+  }
 
   function mount(props: Partial<AgentFixtureProps> = {}, options: AgentOptions = {}) {
     const agent = createAgent(fixture.confirm ? { allow: () => true, ...options } : options)
@@ -76,8 +79,10 @@ export function agentConformance(fixture: AgentConformance) {
       it("offers no actions, and refuses any step", async () => {
         const { agent, onChange } = mount()
         expect(entryOf(agent)!.actions).toEqual([])
-        const result = await agent.act({ steps: [{ ref: label, action: "toggle" }] })
-        expect(result.ok).toBe(false)
+        for (const action of ["setValue", "clear", "press", "toggle"]) {
+          const result = await agent.act({ steps: [{ ref: label, action, args: ["x"] }] })
+          expect(result.ok, action).toBe(false)
+        }
         expect(onChange).not.toHaveBeenCalled()
       })
     }
@@ -133,15 +138,22 @@ export function agentConformance(fixture: AgentConformance) {
       expect(after?.open).toEqual(before?.open)
     })
 
-    it("refuses every action when disabled", async () => {
+    // Without an action there is nothing to refuse; the act-less check above covers it.
+    if (act) it("refuses every action when disabled", async () => {
       const { agent, onChange } = mount({ disabled: true })
       const entry = entryOf(agent)!
       expect(entry.disabled).toBe(true)
+      expect(entry.actions.length).toBeGreaterThan(0)
       for (const action of entry.actions) {
-        const result = await agent.act({ steps: [{ ref: label, action, args: act?.args }] })
+        const result = await agent.act({ steps: [{ ref: label, action, args: act.args }] })
         expect(result.error?.message).toMatch(/disabled/)
       }
       expect(onChange).not.toHaveBeenCalled()
+    })
+
+    if (!act) it("reports itself disabled", () => {
+      const { agent } = mount({ disabled: true })
+      expect(entryOf(agent)!.disabled).toBe(true)
     })
 
     if (act && fixture.confirm) {

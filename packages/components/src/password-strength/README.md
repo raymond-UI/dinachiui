@@ -23,14 +23,19 @@ import { PasswordStrength } from "@/components/ui/password-strength"
 </Field>
 ```
 
-The meter counts the rules that pass and reads as Weak, Fair, Good or Strong. Anything
-typed is at least Weak.
+The meter fills one segment per rule that passes. It reads Strong only when every rule
+passes; otherwise the share passed maps onto Weak, Fair and Good. Anything typed is at
+least Weak. With no rules, the meter and checklist are left out.
 
 ## Rules
 
 Each rule is `{ id, label, test(value) }`. The defaults, exported as
 `defaultPasswordRules`, ask for 12 or more characters, upper and lower case, a number and
-a symbol.
+a symbol. Letters and digits in any script count as letters and digits, so `é` is not a
+symbol.
+
+Each rule's result reaches an agent through the field's hint. Never test the value
+against anything secret, such as the person's old password.
 
 ```tsx
 import { PasswordStrength, defaultPasswordRules } from "@/components/ui/password-strength"
@@ -65,4 +70,5 @@ is typed. Each checklist item carries `data-met` while its rule passes.
 
 The input registers as a secret `input`, as `PasswordInput` does. Its hint lists the
 rules met and not met, so an agent can see what a password still needs without reading
-it. The meter is read as a `meter` with how many rules pass.
+it. The meter is read as a `meter` with how many rules pass. The checklist is linked to
+the input with `aria-describedby`.

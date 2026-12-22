@@ -64,8 +64,7 @@ function usePasswordAgent(
     }
   }
 
-  // The value is never reported: `secret` holds while the password is revealed, when the
-  // input is a plain text field the bridge would otherwise read.
+  // The value is never reported, even while revealed and the input is plain text.
   useAgentControl(() => ({
     kind: "input",
     element: element.current,
@@ -156,7 +155,13 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
         onRevealedChange={onRevealedChange}
         disabled={disabled}
       >
-        <PasswordField.Group data-slot="password-input" className={cn(fieldClass, className)} style={style}>
+        {/* Marks the field secret without a provider too: revealed, the input is plain text. */}
+        <PasswordField.Group
+          data-slot="password-input"
+          data-agent-secret=""
+          className={cn(fieldClass, className)}
+          style={style}
+        >
           <PasswordField.Input
             ref={mergedRef}
             className={cn(inputClass, inputClassName)}
