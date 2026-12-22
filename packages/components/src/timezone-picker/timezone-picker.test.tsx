@@ -130,6 +130,14 @@ describe("TimezonePicker", () => {
     }
   })
 
+  it("renders no options until the trigger is hovered, focused or opened", async () => {
+    const user = userEvent.setup()
+    render(<TimezonePicker aria-label="Timezone" timeZones={ZONES} />)
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(0)
+    await user.hover(trigger())
+    await waitFor(() => expect(document.querySelectorAll('[role="option"]').length).toBeGreaterThan(0))
+  })
+
   it("groups zones by region with the offset and time beside each", async () => {
     render(<TimezonePicker aria-label="Timezone" timeZones={ZONES} defaultValue="UTC" />)
     await search("")

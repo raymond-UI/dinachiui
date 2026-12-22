@@ -444,12 +444,25 @@ function TimezonePicker({
     [catalog, minute]
   )
   const shown = shownZone(value, catalog, mounted)
+  // The closed popup stays mounted, so its 400-odd options wait until the trigger is wanted.
+  const [wanted, setWanted] = React.useState(Boolean(props.open || props.defaultOpen))
+  const want = () => setWanted(true)
 
   return (
-    <Select<string> {...props} items={catalog.items} value={value} onValueChange={change} filter={filter}>
+    <Select<string>
+      {...props}
+      items={catalog.items}
+      value={value}
+      onValueChange={change}
+      filter={filter}
+      onOpenChange={(open, details) => {
+        if (open) want()
+        props.onOpenChange?.(open, details)
+      }}
+    >
       <div data-slot="timezone-picker">
         {label && <SelectFieldLabel className="mb-2">{label}</SelectFieldLabel>}
-        <SelectTrigger aria-label={ariaLabel} className={className}>
+        <SelectTrigger aria-label={ariaLabel} className={className} onPointerEnter={want} onFocus={want}>
           <SelectValue>
             {() => <ZoneValue shown={shown} minute={minute} value={value} placeholder={placeholder} />}
           </SelectValue>
@@ -461,6 +474,7 @@ function TimezonePicker({
           empty={<SelectEmpty>No timezones found</SelectEmpty>}
         >
           {minute !== null &&
+            (wanted || props.open) &&
             Array.from(catalog.regions, ([region, list]) => (
               <SelectGroup key={region}>
                 <SelectLabel className="px-2 pb-1 pt-2 text-xs text-muted-foreground">{region}</SelectLabel>
