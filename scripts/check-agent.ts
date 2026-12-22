@@ -87,9 +87,15 @@ for (const slug of marked) {
     continue
   }
   const source = fs.readFileSync(file, "utf8")
-  const delegates = [...marked].some((other) => other !== slug && new RegExp(`from\\s+["']\\.\\./${other}["']`).test(source))
-  if (!/useAgent(Control|Open)\(/.test(source) && !delegates) {
-    failures.push(`${slug}: marked \`agent: true\` but never calls useAgentControl or useAgentOpen, or renders a component that does.`)
+  const registers = /useAgent(Control|Open)\(/.test(source)
+  const via = publicComponents.find((c) => c.slug === slug)?.agentVia
+  if (via) {
+    if (!marked.has(via) || !new RegExp(`from\\s+["']\\.\\./${via}["']`).test(source)) {
+      failures.push(`${slug}: agentVia "${via}" must name a component marked \`agent: true\` that ${slug}.tsx imports.`)
+    }
+    if (registers) failures.push(`${slug}: has agentVia but registers a control itself. Drop one.`)
+  } else if (!registers) {
+    failures.push(`${slug}: marked \`agent: true\` but never calls useAgentControl or useAgentOpen.`)
   }
   if (!fs.existsSync(test) || !fs.readFileSync(test, "utf8").includes("agentConformance(")) {
     failures.push(`${slug}: does not run agentConformance in ${slug}.test.tsx.`)

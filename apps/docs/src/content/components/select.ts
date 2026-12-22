@@ -75,7 +75,7 @@ export function RegionPicker() {
         { name: "name", type: "string", description: "Submits the value with a form." },
         { name: "required", type: "boolean", default: "false", description: "Must have a value before the form submits." },
         { name: "modal", type: "boolean", default: "true", description: "Locks page scroll and outside clicks while open." },
-        { name: "filter", type: "boolean | (itemText, query) => boolean", description: "Adds a search field to the popup. true matches text containing the query, ignoring case and accents; a function decides itself." },
+        { name: "filter", type: "boolean | (itemText, query) => boolean", description: "Adds a search field to the popup. true matches text containing the query, ignoring case, accents and punctuation; a function decides itself." },
         { name: "query", type: "string", description: "Controlled search query. Resets to an empty string once the popup closes." },
         { name: "defaultQuery", type: "string", default: '""', description: "Starting query when uncontrolled." },
         { name: "onQueryChange", type: "(query, details) => void", description: "Runs as the person types or clears the search." },
@@ -168,7 +168,7 @@ export function RegionPicker() {
     {
       name: "SelectHighlight",
       summary: "Marks the matched part of a string. Plain text items get it already.",
-      props: [{ name: "text", type: "string", description: "The text to mark the query in, for a custom item layout." }],
+      props: [{ name: "text", type: "string", description: "The text to mark the query in, for a custom item layout. Case, accents and punctuation are ignored, as the default filter does." }],
     },
     {
       name: "SelectBackdrop",
@@ -189,7 +189,7 @@ export function RegionPicker() {
     },
     {
       title: "Searching",
-      body: "With `filter`, focus moves into the search field when the list opens and the arrow keys still move the highlight. The value is always one of the items; the query is not a value. Items whose children are not plain text match on their `label` prop, or on their rendered text.",
+      body: "With `filter`, focus moves into the search field when the list opens and the arrow keys still move the highlight. The value is always one of the items; the query is not a value. Items whose children are not plain text match on their `label` prop, or on their rendered text. In a custom layout, `SelectHighlight` marks the match and `useSelectQuery()` returns the query.",
     },
   ],
 

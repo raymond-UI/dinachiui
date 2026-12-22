@@ -27,7 +27,6 @@ function Demo({ values: v, anatomy, refuse }: DemoProps<V>) {
         timeZones={v.ownList ? OFFICES : undefined}
         placeholder={v.placeholder}
         disabled={v.disabled}
-        value={value}
         onValueChange={(next, details) => {
           if (refuse && isAgentChange(details)) return details.cancel();
           setValue(next);
@@ -46,18 +45,17 @@ function code(v: V, { refuse }: { refuse: boolean }): string {
   if (v.ownList) props.push("timeZones={offices}");
   if (v.placeholder !== "Select a timezone") props.push(`placeholder=${JSON.stringify(v.placeholder)}`);
   if (v.disabled) props.push("disabled");
-  props.push("value={zone}");
   const L = [`import { useState } from "react"`, `import { TimezonePicker } from "@/components/ui/timezone-picker"`];
   if (refuse) L.push(`import { isAgentChange } from "@/components/ui/agent"`);
   if (v.ownList) L.push("", `const offices = ${JSON.stringify(OFFICES)}`);
-  L.push("", "export function ZoneSetting() {", "  const [zone, setZone] = useState<string | null>(null)", "  return (", "    <TimezonePicker");
+  L.push("", "export function ZoneSetting() {", "  const [zone, setZone] = useState<string | null>(null)", "  return (", "    <>", "    <TimezonePicker");
   props.forEach((p) => L.push(`      ${p}`));
   if (refuse) {
     L.push("      onValueChange={(next, details) => {", "        if (isAgentChange(details)) return details.cancel()", "        setZone(next)", "      }}");
   } else {
     L.push("      onValueChange={setZone}");
   }
-  L.push("    />", "  )", "}");
+  L.push("    />", "    <p>{zone ?? \"Your own zone\"}</p>", "    </>", "  )", "}");
   return L.join("\n");
 }
 

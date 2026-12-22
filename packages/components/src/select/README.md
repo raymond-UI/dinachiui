@@ -75,7 +75,7 @@ Items with plain text children mark the matched part. Items with richer children
 
   | Prop | Type | Default | Description |
   |------|------|---------|-------------|
-  | `filter` | `boolean \| (itemText, query) => boolean` | | Adds the search field. `true` matches text containing the query, ignoring case and accents |
+  | `filter` | `boolean \| (itemText, query) => boolean` | | Adds the search field. `true` matches text containing the query, ignoring case, accents and punctuation |
   | `query` | `string` | | Controlled search query. Not the selected value |
   | `defaultQuery` | `string` | `""` | Starting query when uncontrolled |
   | `onQueryChange` | `(query, details) => void` | | Runs when the query changes |
@@ -112,4 +112,5 @@ Items with plain text children mark the matched part. Items with richer children
 - **SelectInput** -- The search input. Wraps `Select.Input`.
 - **SelectClear** -- Clears the query, rendered only while there is one. Wraps `Select.Clear`.
 - **SelectEmpty** -- "No results" by default, shown when nothing matches. Wraps `Select.Empty`.
-- **SelectHighlight** -- Marks the query inside `text`, for custom item layouts.
+- **SelectHighlight** -- Marks the query inside `text`, for custom item layouts. Ignores case, accents and punctuation, as the default filter does.
+- **useSelectQuery** -- The trimmed query of the filterable select around it, or `null`, for custom item layouts that show more than the matched text.

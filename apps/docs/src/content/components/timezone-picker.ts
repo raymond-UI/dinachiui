@@ -8,7 +8,12 @@ import { TimezonePicker } from "@/components/ui/timezone-picker"
 
 export function ZoneSetting() {
   const [zone, setZone] = useState<string | null>(null)
-  return <TimezonePicker label="Timezone" value={zone} onValueChange={setZone} />
+  return (
+    <>
+      <TimezonePicker label="Timezone" onValueChange={setZone} />
+      <p>{zone ?? "Your own zone"}</p>
+    </>
+  )
 }`,
 
   examples: ["timezone-picker-default", "timezone-picker-offices"],
@@ -18,10 +23,10 @@ export function ZoneSetting() {
       name: "TimezonePicker",
       summary: "A filterable Select of IANA zones, grouped by region.",
       props: [
-        { name: "value", type: "string | null", description: "Controlled IANA id, such as `Europe/Paris`.", agent: true },
+        { name: "value", type: "string | null", description: "Controlled IANA id, such as `Europe/Paris`. `null` means none, so leave it out to start on the person's zone.", agent: true },
         { name: "defaultValue", type: "string | null", default: "the person's zone", description: "Starting value when uncontrolled." },
-        { name: "onValueChange", type: "(value, details) => void", description: "Runs for people and agents with the IANA id. details.cancel() refuses it.", agent: true },
-        { name: "timeZones", type: "string[]", default: "every supported zone", description: "The zones to offer, as IANA ids." },
+        { name: "onValueChange", type: "(value, details) => void", description: "Runs for people and agents with the current IANA name, such as `Asia/Kolkata`, even when the value or list used an older one like `Asia/Calcutta`. details.cancel() refuses it.", agent: true },
+        { name: "timeZones", type: "string[]", default: "every supported zone", description: "The zones to offer, as IANA ids. Older names show under the current one." },
         { name: "aliases", type: "Record<string, string[]>", description: "More names a zone answers to in the search, by IANA id." },
         { name: "label", type: "ReactNode", description: "A visible label, also the name the agent reads. Without one, pass `aria-label`.", agent: true },
         { name: "placeholder", type: "ReactNode", default: '"Select a timezone"', description: "Shown while there is no value." },
@@ -39,8 +44,12 @@ export function ZoneSetting() {
       body: "The search matches a city (`new york`), an IANA id (`america/new`), an abbreviation (`pst`, `cet`) or an offset (`+9`, `-5`, `utc+5:30`). A zone found by its abbreviation shows it as a tag. Add your own names with `aliases`.",
     },
     {
+      title: "Zone list",
+      body: "By default the list is every zone `Intl.supportedValuesOf(\"timeZone\")` returns, under current IANA names. Where that is missing, it falls back to about 60 major zones plus `UTC`.",
+    },
+    {
       title: "Server rendering",
-      body: "The person's zone and the clock are only known in the browser. The server renders the placeholder and no times, and the browser fills them in after hydrating, so the two never disagree. Times move on each minute.",
+      body: "The person's zone and the clock are only known in the browser. The server renders the trigger alone, with the placeholder or a controlled zone's city, and no list, offsets or times. The browser fills them in after hydrating, so the two never disagree. Times move on each minute.",
     },
   ],
 
@@ -53,7 +62,7 @@ export function ZoneSetting() {
       { field: "disabled", means: "True when the picker is blocked." },
     ],
     actions: [
-      { call: 'select("Asia/Tokyo")', does: "Picks by IANA id or by city, including zones past the first 50. A miss lists the options." },
+      { call: 'select("Asia/Tokyo")', does: "Picks by IANA id or by city, including zones past the first 50. A miss names the first 50 options and counts the rest." },
       { call: "open() / close()", does: "Whichever fits the current state." },
     ],
     refusal:

@@ -42,7 +42,7 @@ type SelectFilterOptions = SelectPrimitive.FilterProvider.Props
 interface SelectFilterProps {
   /**
    * Adds a search field to the popup that narrows the items. `true` matches items whose
-   * text contains the query, ignoring case and accents; a function decides itself.
+   * text contains the query, ignoring case, accents and punctuation; a function decides itself.
    */
   filter?: boolean | ((itemText: string, query: string) => boolean)
   /** The controlled search query. Not the selected value. */
@@ -104,6 +104,13 @@ function Select<Value, Multiple extends boolean | undefined = false>({
   const filterable = Boolean(filter)
 
   const labels = React.useMemo(() => itemLabels(props.items as Props["items"]), [props.items])
+  const changeQuery = React.useCallback<NonNullable<SelectFilterOptions["onValueChange"]>>(
+    (next, details) => {
+      onQueryChange?.(next, details)
+      if (queryProp === undefined) setInnerQuery(next)
+    },
+    [onQueryChange, queryProp]
+  )
 
   const agent: SelectAgent = {
     trigger,
@@ -138,10 +145,7 @@ function Select<Value, Multiple extends boolean | undefined = false>({
             filter={typeof filter === "function" ? filter : undefined}
             autoHighlight={autoHighlight}
             value={query}
-            onValueChange={(next, details) => {
-              onQueryChange?.(next, details)
-              if (queryProp === undefined) setInnerQuery(next)
-            }}
+            onValueChange={changeQuery}
           >
             {root}
           </SelectPrimitive.FilterProvider>
@@ -325,7 +329,7 @@ const SelectContent = React.forwardRef<
         {filterable ? (
           <>
             {search}
-            <SelectPrimitive.List className="min-h-0 flex-1 overflow-y-auto p-1 empty:p-0">
+            <SelectPrimitive.List className="min-h-0 flex-1 overflow-y-auto p-1">
               {children}
             </SelectPrimitive.List>
             {empty}
@@ -501,13 +505,27 @@ const SelectItem = React.forwardRef<
 })
 SelectItem.displayName = "SelectItem"
 
+/** The trimmed query of the filterable select around it, or `null` outside one. */
+function useSelectQuery(): string | null {
+  return React.useContext(SelectQueryContext)
+}
+
+// Base UI's default filter compares with this collator, so a match it finds is marked here too.
+let collator: Intl.Collator | undefined
+const sameText = (a: string, b: string) =>
+  (collator ??= new Intl.Collator(undefined, { usage: "search", sensitivity: "base", ignorePunctuation: true })).compare(a, b) === 0
+
 /**
- * Marks the part of `text` that matches the query of a filterable select. Items with plain
- * text children get it already; use it in custom item layouts.
+ * Marks the first part of `text` that matches the query of a filterable select, ignoring
+ * case, accents and punctuation as the default filter does. Items with plain text children
+ * get it already; use it in custom item layouts.
  */
 function SelectHighlight({ text, className }: { text: string; className?: string }) {
-  const query = React.useContext(SelectQueryContext)
-  const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1
+  const query = useSelectQuery()
+  let at = -1
+  if (query) {
+    for (let i = 0; i + query.length <= text.length && at < 0; i++) if (sameText(text.slice(i, i + query.length), query)) at = i
+  }
   if (!query || at < 0) return <>{text}</>
   return (
     <>
@@ -570,7 +588,10 @@ const SelectSearch = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     data-slot="select-search"
-    className={cn("flex shrink-0 items-center gap-2 border-b pl-3 pr-1.5 text-muted-foreground", className)}
+    className={cn(
+      "flex shrink-0 items-center gap-2 border-b pl-3 pr-1.5 text-muted-foreground focus-within:border-ring focus-within:text-foreground",
+      className
+    )}
   >
     <Search className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
     <SelectInput ref={ref} {...props} />
@@ -655,6 +676,7 @@ export {
   SelectClear,
   SelectEmpty,
   SelectHighlight,
+  useSelectQuery,
 }
 
 export type { SelectFilterProps }

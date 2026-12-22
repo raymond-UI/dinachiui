@@ -2054,7 +2054,12 @@ import { TimezonePicker } from '@/components/ui/timezone-picker';
 
 export function Example() {
   const [zone, setZone] = useState<string | null>(null);
-  return <TimezonePicker label="Timezone" value={zone} onValueChange={setZone} />;
+  return (
+    <div className="grid w-80 gap-2">
+      <TimezonePicker label="Timezone" onValueChange={setZone} />
+      <p className="font-mono text-sm text-muted-foreground">{zone ?? "Your own zone"}</p>
+    </div>
+  );
 }`
   },
   {

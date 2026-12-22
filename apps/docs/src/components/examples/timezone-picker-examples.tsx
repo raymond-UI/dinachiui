@@ -7,7 +7,7 @@ export function DefaultTimezonePickerExample() {
   const [zone, setZone] = useState<string | null>(null);
   return (
     <div className="grid w-80 gap-2">
-      <TimezonePicker label="Timezone" value={zone} onValueChange={setZone} />
+      <TimezonePicker label="Timezone" onValueChange={setZone} />
       <p className="font-mono text-sm text-muted-foreground">{zone ?? "Your own zone"}</p>
     </div>
   );

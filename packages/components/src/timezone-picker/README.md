@@ -7,13 +7,16 @@ A searchable select of IANA timezones, grouped by region, with each zone's UTC o
 ```tsx
 import { TimezonePicker } from "@/components/ui/timezone-picker"
 
-export function Settings() {
-  const [zone, setZone] = React.useState<string | null>(null)
-  return <TimezonePicker label="Timezone" value={zone} onValueChange={setZone} />
+export function Settings({ onSave }: { onSave: (zone: string | null) => void }) {
+  return <TimezonePicker label="Timezone" onValueChange={onSave} />
 }
 ```
 
-Uncontrolled, it starts on the person's own zone. The value is always an IANA id such as `Europe/Paris`.
+Uncontrolled, it starts on the person's own zone. A controlled `value` of `null` stays empty instead.
+
+`onValueChange` always receives the current IANA name, such as `Asia/Kolkata`. `value`, `defaultValue` and `timeZones` also accept older names the runtime knows, such as `Asia/Calcutta` or `US/Pacific`, and show them under the current one.
+
+Where `Intl.supportedValuesOf` is missing, the list falls back to about 60 major zones plus `UTC`.
 
 ## Searching
 
@@ -34,7 +37,7 @@ Add names with `aliases`:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string \| null` | | Controlled IANA id. |
+| `value` | `string \| null` | | Controlled IANA id. `null` means none. |
 | `defaultValue` | `string \| null` | the person's zone | Starting value when uncontrolled. |
 | `onValueChange` | `(value, details) => void` | | Runs for people and agents. `details.cancel()` refuses it. |
 | `timeZones` | `string[]` | every supported zone | The zones to offer. |
@@ -49,8 +52,8 @@ Add names with `aliases`:
 
 ## Server rendering
 
-The person's zone and the times are only known in the browser. The server renders the placeholder and no times, and the browser fills them in after hydrating, so the two never disagree. Times update each minute.
+The person's zone and the times are only known in the browser. The server renders the trigger alone, with the placeholder or a controlled zone's city, and no list, offsets or times. The browser fills them in after hydrating, so the two never disagree. Times update each minute.
 
 ## Agents
 
-The picker reports as a `select`. Its value and items are city names; `select` takes a city or an IANA id, including zones past the first 50 listed.
+The picker reports as a `select`. Its value and items are city names; `select` takes a city or an IANA id, including zones past the first 50 listed. A miss names the first 50 and counts the rest.

@@ -15,6 +15,7 @@ import {
   SelectSearch,
   SelectTrigger,
   SelectValue,
+  useSelectQuery,
 } from "@/components/ui/select"
 
 type ChangeDetails = SelectPrimitive.Root.ChangeEventDetails
@@ -50,7 +51,6 @@ const ALIASES: Record<string, readonly string[]> = {
   "Europe/Athens": ["EET", "EEST"],
   "Europe/Helsinki": ["EET", "EEST"],
   "Europe/Kyiv": ["EET", "EEST"],
-  "Europe/Kiev": ["EET", "EEST", "Kyiv"],
   "Europe/Bucharest": ["EET", "EEST"],
   "Europe/Istanbul": ["TRT"],
   "Europe/Moscow": ["MSK"],
@@ -63,10 +63,8 @@ const ALIASES: Record<string, readonly string[]> = {
   "Asia/Dubai": ["GST"],
   "Asia/Karachi": ["PKT"],
   "Asia/Kolkata": ["IST"],
-  "Asia/Calcutta": ["IST", "Kolkata"],
-  "Asia/Saigon": ["ICT", "Ho Chi Minh"],
-  "Asia/Katmandu": ["Kathmandu"],
-  "Asia/Rangoon": ["Yangon"],
+  "Asia/Kathmandu": ["NPT"],
+  "Asia/Yangon": ["MMT"],
   "Asia/Jakarta": ["WIB"],
   "Asia/Bangkok": ["ICT"],
   "Asia/Ho_Chi_Minh": ["ICT"],
@@ -83,6 +81,47 @@ const ALIASES: Record<string, readonly string[]> = {
   "Australia/Sydney": ["AEST", "AEDT"],
   "Australia/Melbourne": ["AEST", "AEDT"],
   "Pacific/Auckland": ["NZST", "NZDT"],
+}
+
+/** Ids some engines still list or resolve to, by the name IANA uses now. */
+const CURRENT: Record<string, string> = {
+  "Africa/Asmera": "Africa/Asmara",
+  "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+  "America/Catamarca": "America/Argentina/Catamarca",
+  "America/Coral_Harbour": "America/Atikokan",
+  "America/Cordoba": "America/Argentina/Cordoba",
+  "America/Godthab": "America/Nuuk",
+  "America/Indianapolis": "America/Indiana/Indianapolis",
+  "America/Jujuy": "America/Argentina/Jujuy",
+  "America/Louisville": "America/Kentucky/Louisville",
+  "America/Mendoza": "America/Argentina/Mendoza",
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Atlantic/Faeroe": "Atlantic/Faroe",
+  "Europe/Kiev": "Europe/Kyiv",
+  "Pacific/Enderbury": "Pacific/Kanton",
+  "Pacific/Ponape": "Pacific/Pohnpei",
+  "Pacific/Truk": "Pacific/Chuuk",
+}
+
+const renamed = (id: string) => CURRENT[id] ?? id
+
+const canonicals = new Map<string, string>()
+
+/** The current IANA name for any id the runtime accepts, such as `US/Pacific` or `Asia/Calcutta`. */
+function canonical(id: string): string {
+  let found = canonicals.get(id)
+  if (found === undefined) {
+    try {
+      found = renamed(new Intl.DateTimeFormat("en-US", { timeZone: id }).resolvedOptions().timeZone)
+    } catch {
+      found = id
+    }
+    canonicals.set(id, found)
+  }
+  return found
 }
 
 interface Zone {
@@ -125,9 +164,10 @@ function toZone(id: string, extra: Record<string, readonly string[]> | undefined
   }
 }
 
+/** Every zone the runtime lists, or the zones with known abbreviations where it lists none. */
 function supportedZones(): string[] {
   const intl = Intl as { supportedValuesOf?: (key: "timeZone") => string[] }
-  return [...new Set([...(intl.supportedValuesOf?.("timeZone") ?? []), "UTC"])]
+  return [...(intl.supportedValuesOf?.("timeZone").map(renamed) ?? Object.keys(ALIASES)), "UTC"]
 }
 
 // One formatter per zone, reused, and each zone's reading kept for the minute it was taken in.
@@ -177,7 +217,7 @@ function readOffset(query: string): { hours: number; minutes?: number } | null {
 function matchesOffset(reading: ZoneTime | null, wanted: { hours: number; minutes?: number }): boolean {
   if (!reading) return false
   const hours = Math.trunc(reading.minutes / 60)
-  if (hours !== wanted.hours && !(wanted.hours === 0 && hours === 0)) return false
+  if (hours !== wanted.hours) return false
   return wanted.minutes === undefined || reading.minutes % 60 === wanted.minutes
 }
 
@@ -220,14 +260,9 @@ function useClock() {
   return { zone, minute }
 }
 
-interface ZoneOptionProps {
-  zone: Zone
-  minute: number | null
-  query: string
-}
-
-const ZoneOption = React.memo(function ZoneOption({ zone, minute, query }: ZoneOptionProps) {
-  const reading = minute === null ? null : zoneTime(zone.id, minute)
+const ZoneOption = React.memo(function ZoneOption({ zone, minute }: { zone: Zone; minute: number }) {
+  const query = useSelectQuery() ?? ""
+  const reading = zoneTime(zone.id, minute)
   const alias = readOffset(query) ? undefined : aliasMatch(zone, query)
   return (
     <SelectItem value={zone.id} label={zone.city} showIndicator>
@@ -264,10 +299,11 @@ type RootProps = Omit<
 >
 
 export interface TimezonePickerProps extends RootProps {
-  /** The chosen IANA zone id. */
+  /** The chosen zone. Any id the runtime accepts; legacy ids such as `Asia/Calcutta` resolve to `Asia/Kolkata`. */
   value?: string | null
   /** Defaults to the person's own zone, once known in the browser. */
   defaultValue?: string | null
+  /** Receives the current IANA name, such as `Asia/Kolkata`, whatever form the value or list used. */
   onValueChange?: (value: string | null, details: ChangeDetails) => void
   /** IANA zone ids to offer. Defaults to every zone the runtime supports, plus `UTC`. */
   timeZones?: readonly string[]
@@ -298,15 +334,21 @@ function TimezonePicker({
   portal,
   ...props
 }: TimezonePickerProps) {
-  const { zone: local, minute } = useClock()
+  const { zone: localZone, minute } = useClock()
+  // Nothing that depends on the runtime's zone data renders until the browser has taken over,
+  // so the server's list, sort order and clock never meet the browser's.
+  const mounted = minute !== null
+  const local = localZone && canonical(localZone)
 
   const zones = React.useMemo(() => {
-    const ids = timeZones ? [...timeZones] : supportedZones()
-    if (!timeZones && local && !ids.includes(local)) ids.push(local)
-    return ids
-      .map((id) => toZone(id, aliases))
-      .sort((a, b) => a.region.localeCompare(b.region) || a.city.localeCompare(b.city))
-  }, [timeZones, aliases, local])
+    if (!mounted) return []
+    const ids = new Set(timeZones ? timeZones.map(canonical) : supportedZones())
+    if (!timeZones && local) ids.add(local)
+    const extra = aliases && Object.fromEntries(Object.entries(aliases).map(([id, list]) => [canonical(id), list]))
+    return Array.from(ids, (id) => toZone(id, extra)).sort(
+      (a, b) => a.region.localeCompare(b.region) || a.city.localeCompare(b.city)
+    )
+  }, [mounted, timeZones, aliases, local])
 
   const lookup = React.useMemo(() => {
     const byId = new Map<string, Zone>()
@@ -326,9 +368,8 @@ function TimezonePicker({
     defaultValue,
     onValueChange as (value: string | null | undefined, details: ChangeDetails) => void
   )
-  const value = chosen !== undefined ? chosen : local && lookup.byId.has(local) ? local : null
-
-  const [query, setQuery] = React.useState("")
+  const wanted = chosen !== undefined ? chosen : local && lookup.byId.has(local) ? local : null
+  const value = wanted == null ? null : mounted ? canonical(wanted) : renamed(wanted)
 
   // Base UI hands the filter each item's label, the city, so it is looked up again here.
   const filter = React.useCallback(
@@ -336,8 +377,8 @@ function TimezonePicker({
     [lookup, minute]
   )
 
-  const shown = value ? lookup.byId.get(value) : undefined
-  const reading = shown && minute !== null ? zoneTime(shown.id, minute) : null
+  const shown = value ? (lookup.byId.get(value) ?? (mounted ? undefined : toZone(value, undefined))) : undefined
+  const reading = shown && mounted ? zoneTime(shown.id, minute) : null
 
   return (
     <Select<string>
@@ -346,39 +387,40 @@ function TimezonePicker({
       value={value}
       onValueChange={change as (value: string | null, details: ChangeDetails) => void}
       filter={filter}
-      query={query}
-      onQueryChange={setQuery}
     >
-      {label && <SelectFieldLabel className="mb-2">{label}</SelectFieldLabel>}
-      <SelectTrigger data-slot="timezone-picker" aria-label={ariaLabel} className={className}>
-        <SelectValue>
-          {() =>
-            shown ? (
-              <span className="flex min-w-0 items-center gap-2">
-                <span className="truncate">{shown.city}</span>
-                {reading && <span className="shrink-0 font-mono text-xs text-muted-foreground">{reading.offset}</span>}
-              </span>
-            ) : (
-              <span className="text-muted-foreground">{value ?? placeholder}</span>
-            )
-          }
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent
-        portal={portal}
-        className="w-[var(--anchor-width)] min-w-[18rem]"
-        search={<SelectSearch placeholder={searchPlaceholder} />}
-        empty={<SelectEmpty>No timezones found</SelectEmpty>}
-      >
-        {Array.from(lookup.regions, ([region, list]) => (
-          <SelectGroup key={region}>
-            <SelectLabel className="px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground">{region}</SelectLabel>
-            {list.map((zone) => (
-              <ZoneOption key={zone.id} zone={zone} minute={minute} query={query} />
+      <div data-slot="timezone-picker">
+        {label && <SelectFieldLabel className="mb-2">{label}</SelectFieldLabel>}
+        <SelectTrigger aria-label={ariaLabel} className={className}>
+          <SelectValue>
+            {() =>
+              shown ? (
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate">{shown.city}</span>
+                  {reading && <span className="shrink-0 font-mono text-xs text-muted-foreground">{reading.offset}</span>}
+                </span>
+              ) : (
+                <span className="text-muted-foreground">{value ?? placeholder}</span>
+              )
+            }
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent
+          portal={portal}
+          className="w-[var(--anchor-width)] min-w-[18rem]"
+          search={<SelectSearch placeholder={searchPlaceholder} />}
+          empty={<SelectEmpty>No timezones found</SelectEmpty>}
+        >
+          {mounted &&
+            Array.from(lookup.regions, ([region, list]) => (
+              <SelectGroup key={region}>
+                <SelectLabel className="px-2 pb-1 pt-2 text-xs text-muted-foreground">{region}</SelectLabel>
+                {list.map((zone) => (
+                  <ZoneOption key={zone.id} zone={zone} minute={minute} />
+                ))}
+              </SelectGroup>
             ))}
-          </SelectGroup>
-        ))}
-      </SelectContent>
+        </SelectContent>
+      </div>
     </Select>
   )
 }
