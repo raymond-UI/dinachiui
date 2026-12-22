@@ -40,7 +40,7 @@ function Demo({ values: v, refuse }: DemoProps<V>) {
   const multiple = multipleOf(v.multiple);
   const [value, setValue] = React.useState<string[]>(["mentions"]);
   const horizontal = v.orientation === "horizontal";
-  const grouped = v.groups && !horizontal;
+  const grouped = v.groups;
   const items = (list: typeof TOPICS) =>
     list.map((t) => (
       <ListboxItem key={t.value} value={t.value} showIndicator={v.showIndicator}>
@@ -83,7 +83,7 @@ function Demo({ values: v, refuse }: DemoProps<V>) {
 function code(v: V, { refuse }: { refuse: boolean }): string {
   const multiple = multipleOf(v.multiple);
   const horizontal = v.orientation === "horizontal";
-  const grouped = v.groups && !horizontal;
+  const grouped = v.groups;
   const parts = ["Listbox", "ListboxItem", "ListboxLabel", "ListboxList"];
   if (grouped) parts.push("ListboxGroup", "ListboxGroupLabel", "ListboxSeparator");
   parts.sort();

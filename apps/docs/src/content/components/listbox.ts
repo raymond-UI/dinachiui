@@ -40,7 +40,7 @@ export function Timezone() {
         { name: "value", type: "Value | Value[] | null", description: "Controlled value. An array when `multiple` is set." },
         { name: "defaultValue", type: "Value | Value[] | null", description: "Starting value when uncontrolled." },
         { name: "onValueChange", type: "(value, details) => void", description: "Runs for people and agents. details.cancel() refuses the change.", agent: true },
-        { name: "multiple", type: 'boolean | "opt-in"', default: "false", description: "`true` toggles each item. `\"opt-in\"` replaces on a plain click and adds with Shift, Ctrl or Cmd. Agents also get setValue.", agent: true },
+        { name: "multiple", type: 'boolean | "opt-in"', default: "false", description: "`true` toggles each item. `\"opt-in\"` replaces on a plain click or Space; Shift selects a range and Ctrl or Cmd toggles one. Agents also get setValue.", agent: true },
         { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "Which arrow keys move focus. Horizontal also lays the items in a row." },
         { name: "activateOnFocus", type: "boolean", default: "false", description: "Selects the item focus moves to, as a radio group does." },
         { name: "disabled", type: "boolean", default: "false", description: "Blocks people and agents.", agent: true },
@@ -64,8 +64,8 @@ export function Timezone() {
       summary: "One selectable item.",
       props: [
         { name: "value", type: "Value", description: "Identifies the item. Keep it stable across renders." },
-        { name: "showIndicator", type: "boolean", default: "true", description: "Renders a check at the start while selected. Turn off to style from `data-selected` instead." },
-        { name: "label", type: "string", description: "Text matched by typeahead. Defaults to the item's text." },
+        { name: "showIndicator", type: "boolean", default: "true", description: "Renders a check at the start while selected. Selected items are also tinted, so the state shows without it." },
+        { name: "label", type: "string", description: "Text matched by typeahead, and the name the agent uses. Defaults to the item's text.", agent: true },
         { name: "disabled", type: "boolean", default: "false", description: "Blocks this item, for agents too.", agent: true },
       ],
     },
@@ -96,7 +96,7 @@ export function Timezone() {
   notes: [
     {
       title: "Styling selection",
-      body: "Items carry `data-selected`, `data-highlighted` and `data-disabled`; the list carries `data-orientation` and `data-disabled`. With `showIndicator={false}`, style the selected state through `className`, for example `data-[selected]:bg-primary`.",
+      body: "Items carry `data-selected`, `data-highlighted` and `data-disabled`; the list carries `data-orientation` and `data-disabled`. Selected items take `bg-accent`; override it through `className`, for example `data-[selected]:bg-primary`. Keyboard focus shows as an inset ring.",
     },
     {
       title: "Disabled items",
@@ -105,6 +105,14 @@ export function Timezone() {
     {
       title: "Building on it",
       body: "Every part takes `className` and Base UI's `render` prop, so a card picker or a two-pane list can reuse the root, list and items and replace only the look.",
+    },
+    {
+      title: "Horizontal",
+      body: "With `orientation=\"horizontal\"`, groups lay their items in a row and `ListboxSeparator` becomes a vertical line.",
+    },
+    {
+      title: "Preview API",
+      body: "Built on Base UI's listbox, which Base UI still marks as a preview (`ListboxPreview` from `@base-ui/react/listbox`). Its API may change in a minor Base UI release.",
     },
   ],
 
@@ -131,9 +139,12 @@ export function Timezone() {
   keyboard: [
     { keys: ["↑", "↓"], does: "Moves focus between items, or ← → when horizontal" },
     { keys: ["Home", "End"], does: "Moves focus to the first or last item" },
-    { keys: ["Space", "Enter"], does: "Selects the focused item, or toggles it when multiple" },
-    { keys: ["Shift", "↓"], does: "Extends the selection when multiple" },
-    { keys: ["Ctrl", "A"], does: "Selects every item when multiple" },
+    { keys: ["Space", "Enter"], does: "Selects the focused item. Toggles it when `multiple`; replaces the selection when opt-in" },
+    { keys: ["Shift", "↓"], does: "Extends the selection from the anchor when multiple" },
+    { keys: ["Ctrl", "Shift", "Home"], does: "Selects from the focused item to the first, or to the last with End. Cmd on macOS" },
+    { keys: ["Ctrl", "A"], does: "Selects every item when multiple. Cmd+A on macOS" },
+    { keys: ["Ctrl", "↓"], does: "Moves focus without changing the selection, when opt-in or `activateOnFocus`. Option+arrow on macOS" },
+    { keys: ["Option", "Space"], does: "Toggles the focused item when multiple, on macOS" },
     { keys: ["A", "Z"], range: true, does: "Moves focus to the next item starting with that text" },
     { keys: ["Tab"], does: "Moves focus into and out of the list as one stop" },
   ],
@@ -143,5 +154,6 @@ export function Timezone() {
     "Name the list with ListboxLabel or aria-label. The agent finds it by that name.",
     "Groups have role group, named by their ListboxGroupLabel.",
     "The check indicator is aria-hidden, so an item's name is its text.",
+    "ListboxSeparator is aria-hidden, since a listbox may hold only options and groups.",
   ],
 } satisfies ComponentDoc;

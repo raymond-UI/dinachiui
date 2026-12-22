@@ -5840,7 +5840,7 @@ export function Example() {
   },
   {
     name: "Opt-in multiple",
-    description: "A click selects one; Shift or Ctrl adds more, as in a file list.",
+    description: "A click selects one; Shift selects a range and Ctrl or Cmd toggles one, as in a file list.",
     componentId: "listbox-opt-in",
     code: `import * as React from "react"
 import { Listbox, ListboxItem, ListboxLabel, ListboxList } from "@/components/ui/listbox"
@@ -5862,7 +5862,7 @@ export function Example() {
         </ListboxList>
       </Listbox>
       <p className="text-xs text-muted-foreground">
-        {selected.length} selected. Shift adds a range, Ctrl or Cmd adds one.
+        {selected.length} selected. Shift selects a range; Ctrl or Cmd toggles one.
       </p>
     </div>
   )
@@ -5883,7 +5883,7 @@ export function Example() {
         <ListboxLabel>Size</ListboxLabel>
         <ListboxList>
           {sizes.map((size) => (
-            <ListboxItem key={size} value={size} showIndicator={false} className="w-10 justify-center data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:data-[highlighted]:bg-primary/90">
+            <ListboxItem key={size} value={size} showIndicator={false} className="w-10 justify-center data-[selected]:bg-primary data-[selected]:text-primary-foreground">
               {size}
             </ListboxItem>
           ))}

@@ -1,6 +1,6 @@
 # Listbox
 
-An inline list to select one item or many from, with groups and keyboard navigation. No popup.
+An inline list to select one item or many from, with groups and keyboard navigation. No popup. Built on Base UI's preview listbox API (`ListboxPreview`), which may change in a minor Base UI release.
 
 ## Installation
 
@@ -42,12 +42,13 @@ import {
 - **ListboxItem** -- One option. Carries `data-selected`, `data-highlighted` and `data-disabled`.
 - **ListboxItemIndicator** -- Shows while its item is selected. Defaults to a check.
 - **ListboxGroup**, **ListboxGroupLabel** -- A labelled set of items.
-- **ListboxSeparator** -- A line between groups.
+- **ListboxSeparator** -- A line between groups, vertical in a horizontal list. Hidden from assistive tech.
 
 | Prop (ListboxItem) | Type | Default | Description |
 |------|------|---------|-------------|
 | `value` | `Value` | -- | Identifies the item |
-| `showIndicator` | `boolean` | `true` | Renders a check at the start while selected |
+| `showIndicator` | `boolean` | `true` | Renders a check at the start while selected. Selected items are also tinted |
+| `label` | `string` | -- | Typeahead text, and the name an agent uses |
 | `disabled` | `boolean` | `false` | Blocks the item |
 
-With `multiple="opt-in"`, a plain click replaces the selection; Shift adds a range and Ctrl or Cmd adds one item.
+With `multiple="opt-in"`, a plain click, Space or Enter replaces the selection; Shift selects a range and Ctrl or Cmd toggles one item. Ctrl or Cmd + A selects every item in either multiple mode.
