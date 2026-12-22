@@ -205,7 +205,10 @@ function OptionCards<Value>({
           <ListboxList
             {...(ariaLabel !== undefined && { "aria-label": ariaLabel })}
             {...(ariaLabelledBy !== undefined && { "aria-labelledby": ariaLabelledBy })}
-            className={cn("rounded-md border-0 bg-transparent p-0", listLayout[layout])}
+            className={cn(
+              "rounded-md border-0 bg-transparent p-0 data-[orientation=horizontal]:overflow-visible",
+              listLayout[layout]
+            )}
           >
             {children}
           </ListboxList>
