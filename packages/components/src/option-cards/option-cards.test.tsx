@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, it, expect, vi } from "vitest"
+import { afterEach, describe, it, expect, vi } from "vitest"
 import {
+  type OptionCardsLayout,
   OptionCard,
   OptionCardBadge,
   OptionCardDescription,
@@ -190,7 +191,8 @@ describe("OptionCards", () => {
     const user = userEvent.setup()
     render(<Plans defaultValue="pro" layout="spotlight" />)
     const panel = document.querySelector('[data-slot="option-cards-panel"]')!
-    expect(panel).toHaveAttribute("aria-live", "polite")
+    expect(panel).not.toHaveAttribute("aria-live")
+    expect(panel).toHaveAttribute("id")
     expect(panel).toHaveTextContent("$20 / month")
     expect(panel).toHaveTextContent("Recommended")
     expect(panel).toHaveTextContent("Agent access")
@@ -200,10 +202,14 @@ describe("OptionCards", () => {
     expect(document.querySelectorAll('[data-slot="option-card-description"]')).toHaveLength(0)
 
     const pro = option("Pro")
-    expect(pro).not.toHaveAttribute("aria-describedby")
+    expect(pro).toHaveAttribute("aria-describedby", panel.id)
+    expect(pro).toHaveAccessibleDescription(/^\$20 \/ month\s*Recommended\s*Unlimited projects\s*Agent access$/)
+    expect(option("Team")).not.toHaveAttribute("aria-describedby")
     expect(pro).toHaveTextContent(/^Pro$/)
 
     await user.click(option("Team"))
+    expect(option("Team")).toHaveAttribute("aria-describedby", panel.id)
+    expect(option("Pro")).not.toHaveAttribute("aria-describedby")
     expect(panel).toHaveTextContent("$48 / month")
     expect(panel).toHaveTextContent("Priority support")
     expect(panel).not.toHaveTextContent("Recommended")
@@ -291,6 +297,97 @@ describe("OptionCards", () => {
     expect(result.error?.message).toContain("Hobby")
   })
 
+  it("lands Tab on the selected card", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <button>Before</button>
+        <Plans defaultValue="team" />
+      </>
+    )
+    await user.click(screen.getByRole("button", { name: "Before" }))
+    await user.tab()
+    expect(option("Team")).toHaveFocus()
+  })
+
+  it("selects by typeahead on the card's text", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Plans defaultValue="hobby" onValueChange={onValueChange} />)
+    option("Hobby").focus()
+    await user.keyboard("t")
+    expect(option("Team")).toHaveFocus()
+    expect(onValueChange).toHaveBeenLastCalledWith("team", expect.anything())
+  })
+
+  it("names and describes each row in rows", () => {
+    render(<Plans layout="rows" defaultValue="pro" />)
+    expect(option("Pro")).toHaveAccessibleDescription("Recommended Unlimited projects $20 / month")
+    expect(option("Team")).toHaveAccessibleDescription("5 seats included $48 / month")
+  })
+
+  it("keeps the price's line height in every layout", () => {
+    for (const layout of ["contrast", "rows", "spotlight"] as const) {
+      const { unmount } = render(<Plans layout={layout} defaultValue="pro" />)
+      expect(document.querySelector('[data-slot="option-card-price"]')).toHaveClass("leading-none")
+      unmount()
+    }
+  })
+
+  it("orders the badge after the title in contrast", () => {
+    render(<Plans defaultValue="pro" />)
+    expect(document.querySelector('[data-slot="option-card-badge"]')).toHaveClass("order-1")
+  })
+
+  it("fades a disabled card once, not its parts again", () => {
+    render(<Plans defaultValue="hobby" disabledPlan="team" />)
+    const title = (name: string) => option(name).querySelector('[data-slot="option-card-title"]')
+    expect(title("Team")!.className).not.toMatch(/opacity-\[\.55\]/)
+    expect(title("Pro")!.className).toMatch(/opacity-\[\.55\]/)
+  })
+
+  it("caps rows and spotlight widths and truncates spotlight titles", () => {
+    const { rerender } = render(<Plans layout="rows" defaultValue="pro" />)
+    const root = () => document.querySelector('[data-slot="option-cards"]')
+    expect(root()).toHaveClass("max-w-[420px]")
+    rerender(<Plans layout="spotlight" defaultValue="pro" />)
+    expect(root()).toHaveClass("max-w-[360px]")
+    expect(document.querySelector('[data-slot="option-card-title"]')).toHaveClass("truncate")
+    rerender(<Plans defaultValue="pro" />)
+    expect(root()!.className).not.toMatch(/max-w-/)
+  })
+
+  describe("below sm", () => {
+    afterEach(() => vi.restoreAllMocks())
+    const narrow = () =>
+      vi.spyOn(window, "matchMedia").mockImplementation(
+        (query: string) =>
+          ({
+            matches: query.includes("max-width"),
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }) as unknown as MediaQueryList
+      )
+
+    it("stacks contrast vertically, so up and down move between cards", async () => {
+      narrow()
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      render(<Plans defaultValue="hobby" onValueChange={onValueChange} />)
+      expect(screen.getByRole("listbox")).toHaveAttribute("aria-orientation", "vertical")
+      option("Hobby").focus()
+      await user.keyboard("{ArrowDown}")
+      expect(onValueChange).toHaveBeenLastCalledWith("pro", expect.anything())
+    })
+
+    it("keeps spotlight horizontal", () => {
+      narrow()
+      render(<Plans layout="spotlight" defaultValue="hobby" />)
+      expect(screen.getByRole("listbox")).toHaveAttribute("aria-orientation", "horizontal")
+    })
+  })
+
   it("rejects an action it does not have", async () => {
     const { act } = agentPlans()
     const result = await act("setValue", ["Team"])
@@ -298,15 +395,19 @@ describe("OptionCards", () => {
   })
 })
 
-agentConformance({
-  name: "OptionCards",
-  label: "Plan",
-  render: ({ onChange, disabled }) => <Plans defaultValue="pro" disabled={disabled} onValueChange={onChange} />,
-  entry: { component: "select", value: "Pro", items: ["Hobby", "Pro", "Team"], actions: ["select"] },
-  act: { action: "select", args: ["Team"], result: { value: "Team" } },
-  invalid: { action: "select", args: ["Enterprise"], lists: ["Hobby", "Pro", "Team"] },
-  commits: 2,
-  person: async (user) => {
-    await user.click(screen.getByRole("option", { name: "Team" }))
-  },
-})
+for (const layout of ["contrast", "rows", "spotlight"] satisfies OptionCardsLayout[]) {
+  agentConformance({
+    name: `OptionCards (${layout})`,
+    label: "Plan",
+    render: ({ onChange, disabled }) => (
+      <Plans layout={layout} defaultValue="pro" disabled={disabled} onValueChange={onChange} />
+    ),
+    entry: { component: "select", value: "Pro", items: ["Hobby", "Pro", "Team"], actions: ["select"] },
+    act: { action: "select", args: ["Team"], result: { value: "Team" } },
+    invalid: { action: "select", args: ["Enterprise"], lists: ["Hobby", "Pro", "Team"] },
+    commits: 2,
+    person: async (user) => {
+      await user.click(screen.getByRole("option", { name: "Team" }))
+    },
+  })
+}

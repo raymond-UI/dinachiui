@@ -7,7 +7,7 @@ import { Listbox, ListboxItem, ListboxLabel, ListboxList, type ListboxProps } fr
 
 type OptionCardsLayout = "contrast" | "rows" | "spotlight"
 type OptionCardsChangeDetails = Parameters<NonNullable<ListboxProps<unknown>["onValueChange"]>>[1]
-type CardPart = "title" | "badge" | "description" | "price" | "detail"
+type CardPart = "title" | "badge" | "description" | "price"
 
 interface PanelSlots {
   price: HTMLElement | null
@@ -18,12 +18,15 @@ interface PanelSlots {
 interface OptionCardsContextValue {
   layout: OptionCardsLayout
   value: unknown
+  disabled: boolean
   panel: PanelSlots
+  panelId: string
 }
 
 interface OptionCardContextValue {
   id: string
   selected: boolean
+  disabled: boolean
   layout: OptionCardsLayout
   panel: PanelSlots
   register: (part: CardPart, mounted: boolean) => void
@@ -50,12 +53,34 @@ function usePart(card: OptionCardContextValue, part: CardPart, mounted: boolean)
   }, [register, part, mounted])
 }
 
+const NARROW = "(max-width: 639px)"
+
+/** Whether the viewport is below `sm`, where contrast cards stack. Wide on the server. */
+function useNarrow(): boolean {
+  return React.useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia?.(NARROW)
+      query?.addEventListener("change", onChange)
+      return () => query?.removeEventListener("change", onChange)
+    },
+    () => Boolean(window.matchMedia?.(NARROW).matches),
+    () => false
+  )
+}
+
 const motion = "duration-[var(--motion-duration-base,200ms)] ease-[var(--motion-ease-out,cubic-bezier(0.23,1,0.32,1))]"
 
 const listLayout: Record<OptionCardsLayout, string> = {
-  contrast: "grid gap-2.5 sm:auto-cols-fr sm:grid-flow-col",
+  contrast: "grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]",
   rows: "grid grid-cols-1 gap-0.5",
-  spotlight: "grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-muted p-[3px]",
+  spotlight: "grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-0.5 rounded-full bg-muted p-[3px]",
+}
+
+/** Widths past which a layout stops reading well. Override with `className`. */
+const rootLayout: Record<OptionCardsLayout, string> = {
+  contrast: "",
+  rows: "w-full max-w-[420px]",
+  spotlight: "w-full max-w-[360px]",
 }
 
 /** A selected card keeps its surface under the pointer, in light and dark. */
@@ -64,7 +89,7 @@ const raised =
 
 const cardLayout: Record<OptionCardsLayout, string> = {
   contrast: cn(
-    "flex flex-row flex-wrap content-start items-baseline gap-x-2 gap-y-1.5 bg-muted p-4 pr-10 hover:bg-muted",
+    "flex flex-row flex-wrap content-start items-baseline gap-x-2 gap-y-1.5 bg-muted p-4 hover:bg-muted",
     raised,
     "data-[selected]:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_12px_28px_-14px_rgb(0_0_0/0.3)]"
   ),
@@ -74,16 +99,17 @@ const cardLayout: Record<OptionCardsLayout, string> = {
     "data-[selected]:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_20px_-12px_rgb(0_0_0/0.25)]"
   ),
   spotlight: cn(
-    "justify-center rounded-full px-2.5 py-1.5 text-center text-muted-foreground hover:bg-transparent hover:text-foreground",
+    "min-w-0 justify-center rounded-full px-2.5 py-[7px] text-center text-muted-foreground hover:bg-transparent hover:text-foreground",
     raised,
     "data-[selected]:shadow-[0_1px_2px_rgb(0_0_0/0.1)]"
   ),
 }
 
-/** Unselected contrast cards fade their content, and lift it on hover. */
+/** Unselected contrast cards fade their content, and lift it on hover. Disabled cards fade as a whole instead. */
 const faded = (card: OptionCardContextValue) =>
   card.layout === "contrast" &&
   !card.selected &&
+  !card.disabled &&
   "opacity-[.55] group-hover/option-card:opacity-[.85]"
 
 interface OptionCardsProps<Value> extends Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange"> {
@@ -99,6 +125,38 @@ interface OptionCardsProps<Value> extends Omit<React.ComponentPropsWithoutRef<"d
   /** Names the cards. Without it, pass `aria-label`. */
   label?: React.ReactNode
   disabled?: boolean
+}
+
+/** Holds the value itself so a `null` from Listbox, a deselect, never reaches the caller. */
+function useHeldValue<Value>(
+  valueProp: Value | null | undefined,
+  defaultValue: Value | null | undefined,
+  onValueChange: OptionCardsProps<Value>["onValueChange"]
+) {
+  const controlled = valueProp !== undefined
+  const [inner, setInner] = React.useState<Value | null>(defaultValue ?? null)
+  const change = (next: Value | null, details: OptionCardsChangeDetails) => {
+    if (next == null) return
+    onValueChange?.(next, details)
+    if (!details.isCanceled && !controlled) setInner(next)
+  }
+  return [controlled ? valueProp : inner, change] as const
+}
+
+interface SpotlightPanelProps {
+  id: string
+  slots: Record<keyof PanelSlots, (node: HTMLElement | null) => void>
+}
+
+/** Fixed slots the selected card's price, badge and detail portal into, in that order. */
+function SpotlightPanel({ id, slots }: SpotlightPanelProps) {
+  return (
+    <div id={id} data-slot="option-cards-panel" className="flex flex-col items-center pt-7 text-center">
+      <div ref={slots.price} />
+      <div ref={slots.badge} className="mt-2 min-h-[18px] text-xs text-muted-foreground" />
+      <div ref={slots.detail} className="mt-3.5 text-[13px]" />
+    </div>
+  )
 }
 
 /**
@@ -119,21 +177,19 @@ function OptionCards<Value>({
   "aria-labelledby": ariaLabelledBy,
   ...props
 }: OptionCardsProps<Value>) {
-  const controlled = valueProp !== undefined
-  const [inner, setInner] = React.useState<Value | null>(defaultValue ?? null)
-  const value = controlled ? valueProp : inner
-
-  const change = (next: Value | null, details: OptionCardsChangeDetails) => {
-    if (next == null) return
-    onValueChange?.(next, details)
-    if (!details.isCanceled && !controlled) setInner(next)
-  }
-
+  const [value, change] = useHeldValue(valueProp, defaultValue, onValueChange)
   const [price, setPrice] = React.useState<HTMLElement | null>(null)
   const [badge, setBadge] = React.useState<HTMLElement | null>(null)
   const [detail, setDetail] = React.useState<HTMLElement | null>(null)
   const panel = React.useMemo(() => ({ price, badge, detail }), [price, badge, detail])
-  const context = React.useMemo(() => ({ layout, value, panel }), [layout, value, panel])
+  const slots = React.useMemo(() => ({ price: setPrice, badge: setBadge, detail: setDetail }), [])
+  const panelId = `${React.useId()}-panel`
+  const context = React.useMemo(
+    () => ({ layout, value, disabled: Boolean(disabled), panel, panelId }),
+    [layout, value, disabled, panel, panelId]
+  )
+  const narrow = useNarrow()
+  const vertical = layout === "rows" || (layout === "contrast" && narrow)
 
   return (
     <OptionCardsContext.Provider value={context}>
@@ -141,10 +197,10 @@ function OptionCards<Value>({
         value={value}
         onValueChange={change}
         activateOnFocus
-        orientation={layout === "rows" ? "vertical" : "horizontal"}
+        orientation={vertical ? "vertical" : "horizontal"}
         disabled={disabled}
       >
-        <div data-slot="option-cards" data-layout={layout} className={cn("flex flex-col", className)} {...props}>
+        <div data-slot="option-cards" data-layout={layout} className={cn("flex flex-col", rootLayout[layout], className)} {...props}>
           {label != null && <ListboxLabel className="mb-2 text-[13px]">{label}</ListboxLabel>}
           <ListboxList
             {...(ariaLabel !== undefined && { "aria-label": ariaLabel })}
@@ -153,18 +209,7 @@ function OptionCards<Value>({
           >
             {children}
           </ListboxList>
-          {layout === "spotlight" && (
-            <div
-              data-slot="option-cards-panel"
-              aria-live="polite"
-              aria-atomic="true"
-              className="flex flex-col items-center pt-7 text-center"
-            >
-              <div ref={setPrice} />
-              <div ref={setBadge} className="mt-2 min-h-[18px] text-xs text-muted-foreground" />
-              <div ref={setDetail} className="mt-3.5 text-[13px]" />
-            </div>
-          )}
+          {layout === "spotlight" && <SpotlightPanel id={panelId} slots={slots} />}
         </div>
       </Listbox>
     </OptionCardsContext.Provider>
@@ -184,7 +229,7 @@ const OptionCardIndicator = React.forwardRef<HTMLSpanElement, React.ComponentPro
         className={cn(
           "grid h-4 w-4 shrink-0 place-items-center rounded-full border border-input bg-background",
           "data-[selected]:border-foreground",
-          card.layout === "contrast" ? "absolute right-4 top-4" : "col-start-1 row-span-2 row-start-1 mr-3.5",
+          card.layout === "contrast" ? "order-2 ml-auto self-center" : "col-start-1 row-span-2 row-start-1 mr-3.5",
           className
         )}
         {...props}
@@ -211,11 +256,13 @@ const OptionCard = React.forwardRef<React.ComponentRef<typeof ListboxItem>, Opti
       setParts((prev) => (prev[part] === mounted ? prev : { ...prev, [part]: mounted }))
     }, [])
     const selected = root.value !== null && Object.is(root.value, props.value)
+    const disabled = root.disabled || Boolean(props.disabled)
     const card = React.useMemo(
-      () => ({ id, selected, layout: root.layout, panel: root.panel, register }),
-      [id, selected, root.layout, root.panel, register]
+      () => ({ id, selected, disabled, layout: root.layout, panel: root.panel, register }),
+      [id, selected, disabled, root.layout, root.panel, register]
     )
     const described = (["badge", "description", "price"] as const).filter((p) => parts[p]).map((p) => `${id}-${p}`)
+    if (root.layout === "spotlight" && selected) described.push(root.panelId)
 
     return (
       <OptionCardContext.Provider value={card}>
@@ -256,7 +303,7 @@ const OptionCardTitle = React.forwardRef<HTMLDivElement, React.ComponentPropsWit
         className={cn(
           "transition-opacity",
           motion,
-          card.layout === "spotlight" ? "text-[13px] font-medium" : "text-sm font-semibold",
+          card.layout === "spotlight" ? "truncate text-[13px] font-medium" : "text-sm font-semibold",
           card.layout === "rows" && "col-start-2 row-start-1",
           faded(card),
           className
@@ -282,7 +329,7 @@ const OptionCardDescription = React.forwardRef<HTMLDivElement, React.ComponentPr
         className={cn(
           "text-xs text-muted-foreground transition-opacity",
           motion,
-          card.layout === "contrast" ? "order-3 basis-full" : "col-span-2 col-start-2 row-start-2",
+          card.layout === "contrast" ? "order-4 basis-full" : "col-span-2 col-start-2 row-start-2",
           faded(card),
           className
         )}
@@ -297,12 +344,15 @@ OptionCardDescription.displayName = "OptionCardDescription"
  * A part the spotlight panel lifts out of the selected card. In the other layouts it
  * renders in place; in spotlight it renders in the panel for the selected card only.
  */
-function useLifted(part: "price" | "badge" | "detail", name: string) {
+function useLifted(part: "price" | "badge", name: string) {
   const card = useOptionCard(name)
   const spotlight = card.layout === "spotlight"
-  const target = spotlight && card.selected ? card.panel[part] : null
-  usePart(card, part, part !== "detail" && !spotlight)
-  return { card, spotlight, target }
+  usePart(card, part, !spotlight)
+  return { card, spotlight, target: panelTarget(card, part) }
+}
+
+function panelTarget(card: OptionCardContextValue, part: keyof PanelSlots): HTMLElement | null {
+  return card.layout === "spotlight" && card.selected ? card.panel[part] : null
 }
 
 const OptionCardPrice = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
@@ -314,12 +364,12 @@ const OptionCardPrice = React.forwardRef<HTMLDivElement, React.ComponentPropsWit
         id={spotlight ? undefined : `${card.id}-price`}
         data-slot="option-card-price"
         className={cn(
-          "font-serif leading-none [&_small]:font-sans [&_small]:text-xs [&_small]:text-muted-foreground",
+          "font-serif [&_small]:font-sans [&_small]:text-xs [&_small]:text-muted-foreground",
           !spotlight && "transition-opacity",
           !spotlight && motion,
-          spotlight && "text-[56px] [&_small]:text-[13px]",
-          card.layout === "contrast" && "order-2 mt-[18px] basis-full text-[32px]",
-          card.layout === "rows" && "col-start-4 row-span-2 row-start-1 ml-3.5 text-right text-[26px]",
+          spotlight && "text-[56px] leading-none [&_small]:text-[13px]",
+          card.layout === "contrast" && "order-3 mt-[18px] basis-full text-[32px] leading-none",
+          card.layout === "rows" && "col-start-4 row-span-2 row-start-1 ml-3.5 text-right text-[26px] leading-none",
           faded(card),
           className
         )}
@@ -344,6 +394,7 @@ const OptionCardBadge = React.forwardRef<HTMLSpanElement, React.ComponentPropsWi
           "text-xs font-normal text-muted-foreground",
           !spotlight && "transition-opacity",
           !spotlight && motion,
+          card.layout === "contrast" && "order-1",
           card.layout === "rows" && "col-start-3 row-start-1 ml-2 justify-self-start",
           faded(card),
           className
@@ -363,7 +414,7 @@ OptionCardBadge.displayName = "OptionCardBadge"
  */
 const OptionCardDetail = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
   ({ className, ...props }, ref) => {
-    const { target } = useLifted("detail", "OptionCardDetail")
+    const target = panelTarget(useOptionCard("OptionCardDetail"), "detail")
     if (!target) return null
     return createPortal(
       <div ref={ref} data-slot="option-card-detail" className={cn("grid gap-1", className)} {...props} />,

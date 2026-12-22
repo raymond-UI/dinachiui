@@ -21,25 +21,20 @@ const PLANS = [
   { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
 ];
 
-const WIDTH: Record<OptionCardsLayout, string> = {
-  contrast: "max-w-[560px]",
-  rows: "max-w-[420px]",
-  spotlight: "max-w-[360px]",
-};
+/** Contrast fills its container; rows and spotlight carry their own widths. */
+const CONTRAST_WIDTH = "w-full max-w-[560px]";
 
 type V = {
-  layout: string;
+  layout: OptionCardsLayout;
   showIndicator: boolean;
   disabled: boolean;
 };
 
-const layoutOf = (l: string) => l as OptionCardsLayout;
-
 function Demo({ values: v, refuse }: DemoProps<V>) {
-  const layout = layoutOf(v.layout);
+  const { layout } = v;
   const [value, setValue] = React.useState("pro");
   return (
-    <div className={`w-full ${WIDTH[layout]}`}>
+    <div className={layout === "contrast" ? CONTRAST_WIDTH : "flex w-full justify-center"}>
       <OptionCards
         label="Plan"
         layout={layout}
@@ -73,7 +68,7 @@ function Demo({ values: v, refuse }: DemoProps<V>) {
 }
 
 function code(v: V, { refuse }: { refuse: boolean }): string {
-  const layout = layoutOf(v.layout);
+  const { layout } = v;
   const spotlight = layout === "spotlight";
   const parts = ["OptionCard", "OptionCardBadge", "OptionCardDescription", "OptionCardPrice", "OptionCards", "OptionCardTitle"];
   if (spotlight) parts.push("OptionCardDetail");
@@ -88,7 +83,8 @@ function code(v: V, { refuse }: { refuse: boolean }): string {
     const features = spotlight ? `, features: [${p.features.map((f) => `"${f}"`).join(", ")}]` : "";
     L.push(`  { value: "${p.value}", name: "${p.name}", fact: "${p.fact}", price: "${p.price}"${rec}${features} },`);
   }
-  L.push("]", "", "export function PlanPicker() {", "  return (", `    <div className="w-full ${WIDTH[layout]}">`);
+  L.push("]", "", "export function PlanPicker() {", "  return (", `    <div className="${CONTRAST_WIDTH}">`);
+  const body = L.length;
 
   const rootProps = ['label="Plan"'];
   if (layout !== "contrast") rootProps.push(`layout="${layout}"`);
@@ -113,6 +109,11 @@ function code(v: V, { refuse }: { refuse: boolean }): string {
     L.push("              </ul>", "            </OptionCardDetail>");
   }
   L.push("          </OptionCard>", "        ))}", "      </OptionCards>", "    </div>", "  )", "}");
+  if (layout !== "contrast") {
+    L.splice(body - 1, 1);
+    L.splice(L.length - 3, 1);
+    for (let i = body - 1; i < L.length - 2; i++) L[i] = L[i].slice(2);
+  }
   return L.join("\n");
 }
 

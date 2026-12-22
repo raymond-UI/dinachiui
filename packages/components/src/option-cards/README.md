@@ -41,11 +41,11 @@ import {
 
 ## Layouts
 
-- `contrast` (default): equal cards side by side. The selected card is raised; the rest fade.
-- `rows`: full-width rows, moved with the up and down arrows.
-- `spotlight`: compact cards over a panel. The panel shows the selected card's price, badge and detail, and is `aria-live="polite"`.
+- `contrast` (default): equal cards side by side, stacked below `sm`. The selected card is raised; the rest fade.
+- `rows`: rows up to 420px wide, moved with the up and down arrows.
+- `spotlight`: compact cards over a panel, up to 360px wide. The panel shows the selected card's price, badge and detail, and describes the selected card.
 
-The root carries `data-layout`.
+The root carries `data-layout`. Widen rows or spotlight with `className`.
 
 ## API Reference
 

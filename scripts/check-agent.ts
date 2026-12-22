@@ -86,17 +86,14 @@ for (const slug of marked) {
     failures.push(`${slug}: marked \`agent: true\` but has no ${slug}.tsx.`)
     continue
   }
-  const source = fs.readFileSync(file, "utf8")
-  const composed = [...marked].filter((other) => other !== slug && new RegExp(`from\\s+["']\\.\\./${other}["']`).test(source))
-  if (!/useAgent(Control|Open)\(/.test(source) && !composed.length) {
-    failures.push(`${slug}: marked \`agent: true\` but neither calls useAgentControl or useAgentOpen nor composes a component that does.`)
+  if (!/useAgent(Control|Open)\(/.test(fs.readFileSync(file, "utf8"))) {
+    failures.push(`${slug}: marked \`agent: true\` but never calls useAgentControl or useAgentOpen.`)
   }
   if (!fs.existsSync(test) || !fs.readFileSync(test, "utf8").includes("agentConformance(")) {
     failures.push(`${slug}: does not run agentConformance in ${slug}.test.tsx.`)
   }
-  const installs = registry[slug]?.componentDependencies ?? []
-  if (!installs.includes("agent") && !composed.some((other) => installs.includes(other))) {
-    failures.push(`${slug}: its registry entry lists neither "agent" nor the agent component it composes in componentDependencies.`)
+  if (!registry[slug]?.componentDependencies?.includes("agent")) {
+    failures.push(`${slug}: its registry entry does not list "agent" in componentDependencies.`)
   }
 
   const grown = (await gzipped(file)) - (await gzipped(file, false))

@@ -5942,9 +5942,9 @@ export const optionCardsExamples: ComponentExample[] = [
     code: `import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
 
 const plans = [
-  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0", features: ["1 project", "Community support"] },
-  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true, features: ["Unlimited projects", "Agent access", "Email support"] },
-  { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0" },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48" },
 ]
 
 export function Example() {
@@ -5968,32 +5968,30 @@ export function Example() {
   },
   {
     name: "Rows",
-    description: "The same options as full-width rows, moved with the up and down arrows.",
+    description: "The same options as rows, moved with the up and down arrows.",
     componentId: "option-cards-rows",
     code: `import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
 
 const plans = [
-  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0", features: ["1 project", "Community support"] },
-  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true, features: ["Unlimited projects", "Agent access", "Email support"] },
-  { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0" },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48" },
 ]
 
 export function Example() {
   return (
-    <div className="w-full max-w-[420px]">
-      <OptionCards label="Plan" layout="rows" defaultValue="pro">
-        {plans.map((plan) => (
-          <OptionCard key={plan.value} value={plan.value}>
-            <OptionCardTitle>{plan.name}</OptionCardTitle>
-            {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
-            <OptionCardDescription>{plan.fact}</OptionCardDescription>
-            <OptionCardPrice>
-              {plan.price} <small>/ month</small>
-            </OptionCardPrice>
-          </OptionCard>
-        ))}
-      </OptionCards>
-    </div>
+    <OptionCards label="Plan" layout="rows" defaultValue="pro">
+      {plans.map((plan) => (
+        <OptionCard key={plan.value} value={plan.value}>
+          <OptionCardTitle>{plan.name}</OptionCardTitle>
+          {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+          <OptionCardDescription>{plan.fact}</OptionCardDescription>
+          <OptionCardPrice>
+            {plan.price} <small>/ month</small>
+          </OptionCardPrice>
+        </OptionCard>
+      ))}
+    </OptionCards>
   )
 }`
   },
@@ -6011,27 +6009,25 @@ const plans = [
 
 export function Example() {
   return (
-    <div className="w-full max-w-[360px]">
-      <OptionCards label="Plan" layout="spotlight" defaultValue="pro">
-        {plans.map((plan) => (
-          <OptionCard key={plan.value} value={plan.value}>
-            <OptionCardTitle>{plan.name}</OptionCardTitle>
-            {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
-            <OptionCardDescription>{plan.fact}</OptionCardDescription>
-            <OptionCardPrice>
-              {plan.price} <small>/ month</small>
-            </OptionCardPrice>
-            <OptionCardDetail>
-              <ul className="grid gap-1">
-                {plan.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-            </OptionCardDetail>
-          </OptionCard>
-        ))}
-      </OptionCards>
-    </div>
+    <OptionCards label="Plan" layout="spotlight" defaultValue="pro">
+      {plans.map((plan) => (
+        <OptionCard key={plan.value} value={plan.value}>
+          <OptionCardTitle>{plan.name}</OptionCardTitle>
+          {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+          <OptionCardDescription>{plan.fact}</OptionCardDescription>
+          <OptionCardPrice>
+            {plan.price} <small>/ month</small>
+          </OptionCardPrice>
+          <OptionCardDetail>
+            <ul className="grid gap-1">
+              {plan.features.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+          </OptionCardDetail>
+        </OptionCard>
+      ))}
+    </OptionCards>
   )
 }`
   },
@@ -6043,9 +6039,9 @@ export function Example() {
 import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
 
 const plans = [
-  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0", features: ["1 project", "Community support"] },
-  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true, features: ["Unlimited projects", "Agent access", "Email support"] },
-  { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0" },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48" },
 ]
 
 export function Example() {

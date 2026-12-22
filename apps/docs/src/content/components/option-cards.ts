@@ -53,7 +53,7 @@ export function PlanPicker() {
       props: [
         { name: "value", type: "Value", description: "Identifies the card. Keep it stable across renders." },
         { name: "showIndicator", type: "boolean", default: "true", description: "Renders the radio dot. Spotlight never shows it." },
-        { name: "label", type: "string", description: "Text matched by typeahead, and the name the agent uses. Defaults to the title.", agent: true },
+        { name: "label", type: "string", description: "Text matched by typeahead, and the name the agent uses. Without it, typeahead matches the card's text, which starts with the title when the title comes first, and the agent uses the title.", agent: true },
         { name: "disabled", type: "boolean", default: "false", description: "Blocks this card, for agents too.", agent: true },
       ],
     },
@@ -92,11 +92,11 @@ export function PlanPicker() {
   notes: [
     {
       title: "Layouts",
-      body: "`contrast` raises the selected card and fades the rest. `rows` stacks the options as full-width rows with the price on the right. `spotlight` turns the cards into a compact segmented row and shows the selected card's price, badge and detail in a panel below. The root carries `data-layout`, so you can style per layout.",
+      body: "`contrast` raises the selected card and fades the rest. Below the `sm` breakpoint contrast cards stack and move with the up and down arrows. `rows` stacks the options as rows with the price on the right, up to 420px wide. `spotlight` turns the cards into a compact segmented row, up to 360px wide, and shows the selected card's price, badge and detail in a panel below. Widen either with `className`. The root carries `data-layout`, so you can style per layout.",
     },
     {
       title: "The spotlight panel",
-      body: "In spotlight, `OptionCardPrice`, `OptionCardBadge` and `OptionCardDetail` render in the panel for the selected card only, in that order, so nothing is in the page twice. The panel is `aria-live=\"polite\"` and reads its new content as the selection changes. In the other layouts `OptionCardDetail` renders nothing.",
+      body: "In spotlight, `OptionCardPrice`, `OptionCardBadge` and `OptionCardDetail` render in the panel for the selected card only, in that order, so nothing is in the page twice. The selected card is described by the panel, so its content is read once, with the option. In the other layouts `OptionCardDetail` renders nothing.",
     },
     {
       title: "Always one selected",
@@ -131,17 +131,17 @@ export function PlanPicker() {
   },
 
   keyboard: [
-    { keys: ["←", "→"], does: "Selects the previous or next card, or ↑ ↓ in rows" },
+    { keys: ["←", "→"], does: "Selects the previous or next card, or ↑ ↓ in rows and in stacked contrast" },
     { keys: ["Home", "End"], does: "Selects the first or last card" },
-    { keys: ["A", "Z"], range: true, does: "Moves to the next card whose title starts with that text" },
+    { keys: ["A", "Z"], range: true, does: "Moves to the next card whose text starts with what you type" },
     { keys: ["Tab"], does: "Moves focus into and out of the cards as one stop" },
   ],
 
   accessibility: [
-    "The cards are a listbox with aria-orientation; each card is an option with aria-selected.",
+    "The cards are a listbox with aria-orientation, vertical whenever they stack; each card is an option with aria-selected.",
     "A card is named by OptionCardTitle and described by its badge, description and price, so its name stays short.",
     "The radio dot is aria-hidden; aria-selected carries the state.",
-    "In spotlight, the panel holds only the selected card's content and is aria-live=\"polite\".",
+    "In spotlight, the panel holds only the selected card's content and describes the selected card.",
     "Disabled cards stay focusable so they can be read, but are never selected.",
   ],
 } satisfies ComponentDoc;
