@@ -122,7 +122,7 @@ export function Permissions() {
   notes: [
     {
       title: "Selection",
-      body: "Each list is an opt-in multiple Listbox: a click selects one item, Ctrl or Cmd + click toggles one, and Shift extends a range. Clicking an item's check box toggles it, and on a touch screen a tap toggles. Moved items arrive deselected, so the next move starts clean.",
+      body: "Each list is a multiple Listbox: a click anywhere on a row toggles it, as the check box shows, and Shift + click selects a range. Moved items arrive deselected, so the next move starts clean.",
     },
     {
       title: "Disabled items",

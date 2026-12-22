@@ -62,20 +62,6 @@ const other = (side: TransferListSide): TransferListSide => (side === "source" ?
 const labelIdOf = (id: string, side: TransferListSide) => `${id}-${side}-label`
 const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : value == null ? [] : [value])
 
-const COARSE = "(pointer: coarse)"
-const subscribeCoarse = (onChange: () => void) => {
-  const query = window.matchMedia?.(COARSE)
-  query?.addEventListener?.("change", onChange)
-  return () => query?.removeEventListener?.("change", onChange)
-}
-/** Touch has no modifier keys, so there a tap toggles an item instead of replacing the selection. */
-const useCoarsePointer = () =>
-  React.useSyncExternalStore(
-    subscribeCoarse,
-    () => window.matchMedia?.(COARSE).matches ?? false,
-    () => false
-  )
-
 function changeDetails(reason: TransferListChangeDetails["reason"], event: Event | undefined): TransferListChangeDetails {
   const details: TransferListChangeDetails = {
     reason,
@@ -321,7 +307,6 @@ interface TransferListListProps extends Omit<React.ComponentPropsWithoutRef<type
 const TransferListList = React.forwardRef<HTMLDivElement, TransferListListProps>(
   ({ className, renderItem, empty, onKeyDownCapture, onDoubleClick, "aria-describedby": describedBy, ...props }, ref) => {
     const context = useTransferList()
-    const coarse = useCoarsePointer()
     const side = React.useContext(TransferListSideContext)
     const items = context.itemsOf(side)
     const mergedRef = useMergedRef(ref, context.lists[side])
@@ -336,22 +321,12 @@ const TransferListList = React.forwardRef<HTMLDivElement, TransferListListProps>
       const selected = context.selectionOf(side)
       context.move(side, selected.length ? [...selected, item.value] : [item.value], "move", event, true)
     }
-    // The check box toggles its row, as Ctrl or Cmd + click does, so it means what it shows.
-    const toggle = (item: TransferListItem, event: React.MouseEvent) => {
-      if (item.disabled || context.disabled) return
-      event.stopPropagation()
-      const selected = context.selectionOf(side)
-      context.select(
-        side,
-        selected.includes(item.value) ? selected.filter((v) => v !== item.value) : [...selected, item.value]
-      )
-    }
 
     return (
       // The listbox is a part of this control, so the agent sees the one control.
       <AgentProvider agent={null}>
-        <Listbox<string, true | "opt-in">
-          multiple={coarse || "opt-in"}
+        <Listbox<string, true>
+          multiple
           disabled={context.disabled}
           value={context.selectionOf(side)}
           onValueChange={(next) => context.select(side, next)}
@@ -393,7 +368,6 @@ const TransferListList = React.forwardRef<HTMLDivElement, TransferListListProps>
                 >
                   <span
                     aria-hidden
-                    onClick={(event) => toggle(item, event)}
                     className={cn(
                       "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border border-input text-primary-foreground",
                       "group-data-[selected]:border-primary group-data-[selected]:bg-primary"

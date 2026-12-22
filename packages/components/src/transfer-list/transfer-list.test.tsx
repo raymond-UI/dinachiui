@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import {
   TransferList,
   TransferListColumn,
@@ -87,17 +87,20 @@ describe("TransferList", () => {
     }
   })
 
-  it("takes a plain click as one item, Ctrl-click to toggle and Shift-click for a range", async () => {
+  it("toggles a row on a click, from its label or its check box, and takes Shift-click for a range", async () => {
     const user = userEvent.setup()
     render(<Permissions />)
+    const box = (name: string) => option(source(), name).querySelector("[aria-hidden]") as HTMLElement
     await user.click(option(source(), "View projects"))
-    await user.click(option(source(), "Edit components"))
-    expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "false")
-    await user.keyboard("{Control>}")
-    await user.click(option(source(), "View projects"))
-    await user.keyboard("{/Control}")
+    await user.click(box("Edit components"))
     expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "true")
     expect(option(source(), "Edit components")).toHaveAttribute("aria-selected", "true")
+    await user.click(option(source(), "View projects"))
+    expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "false")
+    await user.click(box("Edit components"))
+    expect(option(source(), "Edit components")).toHaveAttribute("aria-selected", "false")
+    await user.click(box("View billing"))
+    expect(option(source(), "View billing")).toHaveAttribute("aria-selected", "false")
 
     await user.click(option(source(), "View projects"))
     await user.keyboard("{Shift>}")
@@ -119,9 +122,7 @@ describe("TransferList", () => {
     expect(moveRight).toHaveAttribute("data-disabled")
 
     await user.click(option(source(), "Invite members"))
-    await user.keyboard("{Control>}")
     await user.click(option(source(), "View projects"))
-    await user.keyboard("{/Control}")
     expect(moveRight).not.toHaveAttribute("data-disabled")
     await user.click(moveRight)
 
@@ -325,42 +326,6 @@ describe("TransferList", () => {
   it("names the group after both column labels", () => {
     render(<Permissions />)
     expect(screen.getByRole("group", { name: "Available Granted" })).toHaveAttribute("data-slot", "transfer-list")
-  })
-
-  it("toggles a row from its check box rather than replacing the selection", async () => {
-    const user = userEvent.setup()
-    render(<Permissions />)
-    const box = (name: string) => option(source(), name).querySelector("[aria-hidden]") as HTMLElement
-    await user.click(option(source(), "View projects"))
-    await user.click(box("Edit components"))
-    expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "true")
-    expect(option(source(), "Edit components")).toHaveAttribute("aria-selected", "true")
-    await user.click(box("View projects"))
-    expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "false")
-    await user.click(box("View billing"))
-    expect(option(source(), "View billing")).toHaveAttribute("aria-selected", "false")
-  })
-
-  describe("on a coarse pointer", () => {
-    const original = window.matchMedia
-    afterEach(() => {
-      window.matchMedia = original
-    })
-
-    it("toggles items on a tap", async () => {
-      window.matchMedia = ((query: string) => ({
-        ...original(query),
-        matches: query === "(pointer: coarse)",
-      })) as typeof window.matchMedia
-      const user = userEvent.setup()
-      render(<Permissions />)
-      await user.click(option(source(), "View projects"))
-      await user.click(option(source(), "Edit components"))
-      expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "true")
-      expect(option(source(), "Edit components")).toHaveAttribute("aria-selected", "true")
-      await user.click(option(source(), "View projects"))
-      expect(option(source(), "View projects")).toHaveAttribute("aria-selected", "false")
-    })
   })
 
   it("drops a selection whose item left the column some other way", async () => {
