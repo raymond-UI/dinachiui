@@ -95,6 +95,6 @@ export function getComponentSummaries() {
   return getDocumentedPublicComponents().flatMap((entry) => {
     const doc = componentDocs[entry.slug];
     if (!doc) return [];
-    return [{ slug: entry.slug, title: entry.name, category: entry.category, description: doc.description }];
+    return [{ slug: entry.slug, title: entry.name, category: entry.category, description: doc.description, roles: doc.roles }];
   });
 }

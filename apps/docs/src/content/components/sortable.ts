@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "sortable",
   description: "A list reordered by drag, keyboard or agent.",
+  roles: ["reorder"],
   usage: `import { useState } from "react"
 import { Sortable, SortableHandle, SortableItem } from "@/components/ui/sortable"
 

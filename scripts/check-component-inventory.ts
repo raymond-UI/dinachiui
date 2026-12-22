@@ -206,6 +206,24 @@ for (const [label, has] of [
   }
 }
 
+// Search finds a component by what it does as well as its name. A page with no roles is
+// reachable only by name, and a role outside the vocabulary has no label to show.
+const rolesSource = fs.readFileSync(path.join(repoRoot, "apps/docs/src/lib/search/roles.ts"), "utf8")
+const roles = new Set([...rolesSource.matchAll(/^ {2}"?([a-z-]+)"?: \{ label/gm)].map((m) => m[1]))
+const roleProblems = readDocumentedSlugsFromContent().flatMap((slug) => {
+  const source = fs.readFileSync(path.join(docsContentDir, `${slug}.ts`), "utf8")
+  const listed = source.match(/^ {2}roles: \[([^\]]*)\]/m)
+  if (!listed) return [`${slug}: no roles`]
+  const keys = [...listed[1].matchAll(/"([^"]+)"/g)].map((m) => m[1])
+  if (keys.length === 0) return [`${slug}: no roles`]
+  return keys.filter((key) => !roles.has(key)).map((key) => `${slug}: unknown role "${key}"`)
+})
+if (roleProblems.length > 0) {
+  console.error("\nComponent pages need roles from apps/docs/src/lib/search/roles.ts:")
+  console.error(`  ${roleProblems.join("\n  ")}`)
+  process.exitCode = 1
+}
+
 if (process.exitCode !== 1) {
   const motionTier = Object.values(registry).filter(
     (component) => component.tier === "motion"

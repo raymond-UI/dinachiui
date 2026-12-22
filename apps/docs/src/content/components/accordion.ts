@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "accordion",
   description: "Stacked sections that open and close under their headings.",
+  roles: ["disclose"],
   usage: `import {
   Accordion,
   AccordionHeader,

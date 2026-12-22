@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "omnibar",
   description: "The header's search field, grown in place into scoped results with each row's actions inline. On a phone it becomes a full-screen search.",
+  roles: ["search", "text"],
   usage: `import { BedDouble, User } from "lucide-react"
 import {
   Omnibar,

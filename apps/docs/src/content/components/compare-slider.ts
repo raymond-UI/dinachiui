@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "compare-slider",
   description: "Two aligned layers split by a movable divider.",
+  roles: ["layout"],
   usage: `import { CompareSlider } from "@/components/ui/compare-slider"
 
 export function Retouch() {

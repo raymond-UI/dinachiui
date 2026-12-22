@@ -1,262 +1,198 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, FileText, Component, ArrowRight, Clock } from "lucide-react";
+import { FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
-
 import {
-  Dialog,
-  DialogPortal,
-  DialogBackdrop,
-  DialogPopup,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-
+  CommandPalette,
+  CommandPaletteBody,
+  CommandPaletteContent,
+  CommandPaletteInput,
+  CommandPaletteItem,
+  CommandPaletteList,
+  type CommandItem,
+} from "@/components/ui/command-palette";
+import { ComponentIcon } from "@/components/component-icon";
+import { nameAt, rank, type Match, type SearchEntry } from "@/lib/search/rank";
+import { roles } from "@/lib/search/roles";
 import { useSearch } from "./search-provider";
-import { useSearchIndex } from "@/hooks/use-search-index";
-import { useHotkey } from "@/hooks/use-hotkey";
-import type { SearchItem } from "@/lib/search-data";
 
 const RECENTS_KEY = "dinachi-recent-search";
-const MAX_RECENTS = 5;
+const SUGGESTED = ["/docs/installation", "/docs/cli", "/docs/theming", "/docs/agent"];
+/** Past this many matches by job, each job shows its first few and folds the rest. */
+const FOLD_PAST = 8;
+const FOLD_TO = 3;
 
-function getRecents(): SearchItem[] {
+function getRecents(): string[] {
   try {
-    const raw = localStorage.getItem(RECENTS_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const raw: unknown[] = JSON.parse(localStorage.getItem(RECENTS_KEY) ?? "[]");
+    // Older entries were whole items; the href is what they share with the new ones.
+    return raw.map((r) => (typeof r === "string" ? r : (r as { href?: string }).href ?? "")).filter(Boolean);
   } catch {
     return [];
   }
 }
 
-function saveRecent(item: SearchItem) {
-  const recents = getRecents().filter((r) => r.id !== item.id);
-  recents.unshift(item);
-  localStorage.setItem(RECENTS_KEY, JSON.stringify(recents.slice(0, MAX_RECENTS)));
+function saveRecent(href: string) {
+  localStorage.setItem(RECENTS_KEY, JSON.stringify([href, ...getRecents().filter((r) => r !== href)].slice(0, 5)));
 }
 
-export function SearchModal() {
-  const { isOpen, open, close } = useSearch();
-  const { search } = useSearchIndex();
-  const router = useRouter();
+let loading: Promise<SearchEntry[]> | undefined;
+const loadEntries = () =>
+  (loading ??= fetch("/search-index.json")
+    .then((r) => r.json() as Promise<SearchEntry[]>)
+    .catch(() => {
+      loading = undefined;
+      return [];
+    }));
 
-  const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [recents, setRecents] = useState<SearchItem[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
+/** Rows that matched by name get the larger, two-line row. */
+const byName = new WeakSet<CommandItem>();
 
-  // Cmd+K / Ctrl+K to toggle
-  useHotkey("k", useCallback(() => {
-    if (isOpen) close();
-    else open();
-  }, [isOpen, open, close]));
+function toItem(entry: SearchEntry): CommandItem {
+  return {
+    id: entry.id,
+    label: entry.title,
+    description: entry.summary,
+    group: entry.section,
+    icon: entry.slug ? <ComponentIcon slug={entry.slug} /> : <FileText aria-hidden />,
+  };
+}
 
-  // Load recents when the modal opens, clear the query when it closes.
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  if (isOpen !== wasOpen) {
-    setWasOpen(isOpen);
-    if (isOpen) {
-      setRecents(getRecents());
+/** The palette's `search`: ranks, then names each match's group for this query. */
+function arrange(matches: Match[], items: Map<string, CommandItem>, query: string): CommandItem[] {
+  const q = `“${query.trim()}”`;
+  const as = (m: Match, group: string, meta?: React.ReactNode) => ({ ...items.get(m.entry.id)!, group, ...(meta ? { meta } : {}) });
+
+  const named: CommandItem[] = [];
+  const jobs = new Map<string, CommandItem[]>();
+  const rest: CommandItem[] = [];
+  const guides: CommandItem[] = [];
+  for (const m of matches) {
+    if (m.by === "name") {
+      const item = as(m, m.corrected ? `Close to ${q}` : `Named ${q}`);
+      byName.add(item);
+      named.push(item);
+    } else if (!m.entry.slug) {
+      guides.push(as(m, "Guides"));
+    } else if (m.by === "text") {
+      rest.push(as(m, "Mentioned", m.mention && <span className="font-mono text-[11px]">{m.mention}</span>));
     } else {
-      setQuery("");
-      setActiveIndex(0);
+      const group = m.by === "role" ? roles[m.role].label : `In ${m.entry.section}`;
+      jobs.set(group, [...(jobs.get(group) ?? []), as(m, group)]);
     }
   }
 
-  const groupedResults = useMemo(() => search(query), [search, query]);
-
-  // Build flat list: recents (when no query) + search results
-  const showRecents = !query.trim() && recents.length > 0;
-  const flatResults = useMemo(
-    () => [
-      ...(showRecents ? recents : []),
-      ...groupedResults.flatMap((g) => g.items),
-    ],
-    [showRecents, recents, groupedResults],
+  const fold = [...jobs.values()].flat().length > FOLD_PAST;
+  const folded = [...jobs].flatMap(([group, list]) =>
+    fold && list.length > FOLD_TO + 1
+      ? [...list.slice(0, FOLD_TO), { id: `more:${group}`, label: group, group, items: list.slice(FOLD_TO) }]
+      : list,
   );
+  return [...named, ...folded, ...rest, ...guides];
+}
 
-  const navigateTo = useCallback(
-    (item: SearchItem) => {
-      saveRecent(item);
-      close();
-      router.push(item.href);
-    },
-    [close, router],
+function Title({ text, query }: { text: string; query: string }) {
+  const at = nameAt(text, query);
+  if (at < 0) return <>{text}</>;
+  const end = at + query.trim().length;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="bg-transparent text-foreground underline decoration-muted-foreground/60 underline-offset-[3px]">
+        {text.slice(at, end)}
+      </mark>
+      {text.slice(end)}
+    </>
   );
+}
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      switch (e.key) {
-        case "ArrowDown":
-          e.preventDefault();
-          setActiveIndex((prev) => Math.min(prev + 1, flatResults.length - 1));
-          break;
-        case "ArrowUp":
-          e.preventDefault();
-          setActiveIndex((prev) => Math.max(prev - 1, 0));
-          break;
-        case "Enter":
-          e.preventDefault();
-          if (flatResults[activeIndex]) {
-            navigateTo(flatResults[activeIndex]);
-          }
-          break;
-      }
-    },
-    [activeIndex, flatResults, navigateTo],
-  );
+const ICON = "grid size-[26px] flex-none place-items-center rounded-[7px] bg-muted text-muted-foreground group-data-[highlighted]:bg-background group-data-[highlighted]:text-foreground [&_svg]:size-4";
 
-  // Scroll active item into view
+export function SearchModal() {
+  const { isOpen, open, close } = useSearch();
+  const router = useRouter();
+  const [entries, setEntries] = useState<SearchEntry[] | null>(null);
+  const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
+
+  // Read on opening, never on the first render, so the server's HTML still matches
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setRecent(getRecents());
+  }
+
   useEffect(() => {
-    const el = document.querySelector(`[data-search-index="${activeIndex}"]`);
-    el?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex]);
+    if (isOpen && !entries) loadEntries().then(setEntries);
+  }, [isOpen, entries]);
 
-  let flatIndex = 0;
+  const byId = useMemo(() => new Map((entries ?? []).map((e) => [e.id, e])), [entries]);
+  const items = useMemo(() => new Map((entries ?? []).map((e) => [e.id, toItem(e)])), [entries]);
+  const list = useMemo(() => [...items.values()], [items]);
+
+  const search = useCallback(
+    (level: CommandItem[], q: string) =>
+      arrange(rank(level.flatMap((i) => byId.get(i.id) ?? []), q), items, q),
+    [byId, items],
+  );
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) close(); }}>
-      <DialogPortal>
-        <DialogBackdrop />
-        <DialogPopup
-          className="fixed left-[50%] top-[15%] z-50 w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-0 gap-0 border bg-background p-0 shadow-lg rounded-xl data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 transition-all duration-150 overflow-hidden"
-          onKeyDown={handleKeyDown}
-        >
-          <DialogTitle className="sr-only">Search documentation</DialogTitle>
-
-          {/* Search input */}
-          <div className="flex items-center px-3">
-            <Search className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
-            <Input
-              ref={inputRef}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActiveIndex(0);
-              }}
-              placeholder="Search components, pages..."
-              className="h-11 border-0 shadow-none ring-0 focus-visible:ring-0 focus-visible:border-0 bg-transparent px-0"
-              autoFocus
-            />
-            <Badge variant="outline" className="text-[10px] shrink-0">
-              ESC
-            </Badge>
-          </div>
-
-          <Separator />
-
-          {/* Results */}
-          <ScrollArea className="max-h-[300px]">
-                {/* Recent items */}
-                {showRecents && (
-                  <div>
-                    <div className="px-3 py-1.5">
-                      <Badge variant="outline" className="text-[10px] font-medium">
-                        Recent
-                      </Badge>
-                    </div>
-                    {recents.map((item) => {
-                      const idx = flatIndex++;
-                      return (
-                        <Button
-                          key={`recent-${item.id}`}
-                          variant="ghost"
-                          data-search-index={idx}
-                          className={cn(
-                            "relative flex w-full justify-start rounded-none h-auto px-3 py-2 text-sm font-normal",
-                            idx === activeIndex
-                              ? "bg-accent text-accent-foreground"
-                              : "text-foreground",
-                          )}
-                          onClick={() => navigateTo(item)}
-                          onMouseEnter={() => setActiveIndex(idx)}
-                        >
-                          <Clock className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
-                          <span className="flex-1 text-left text-base">{item.title}</span>
-                          {idx === activeIndex && (
-                            <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                          )}
-                        </Button>
-                      );
-                    })}
-                    <Separator />
-                  </div>
-                )}
-
-                {/* Search results */}
-                {groupedResults.length === 0 && query.trim() ? (
-                  <div className="py-6 text-center text-sm text-muted-foreground">
-                    No results found for &ldquo;{query}&rdquo;
-                  </div>
-                ) : (
-                  groupedResults.map((group, groupIdx) => (
-                    <div key={group.category}>
-                      {groupIdx > 0 && <Separator />}
-                      <div className="px-3 py-1.5">
-                        <Badge variant="outline" className="text-[10px] font-medium">
-                          {group.category}
-                        </Badge>
-                      </div>
-                      {group.items.map((item) => {
-                        const idx = flatIndex++;
-                        return (
-                          <Button
-                            key={item.id}
-                            variant="ghost"
-                            data-search-index={idx}
-                            className={cn(
-                              "relative flex w-full justify-start rounded-none h-auto px-3 py-2 text-sm font-normal",
-                              idx === activeIndex
-                                ? "bg-accent text-accent-foreground"
-                                : "text-foreground",
-                            )}
-                            onClick={() => navigateTo(item)}
-                            onMouseEnter={() => setActiveIndex(idx)}
-                          >
-                            {item.type === "page" ? (
-                              <FileText className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
-                            ) : (
-                              <Component className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
-                            )}
-                            <span className="flex-1 text-left text-base">{item.title}</span>
-                            {idx === activeIndex && (
-                              <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                            )}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  ))
-                )}
-          </ScrollArea>
-
-          <Separator />
-
-          {/* Footer hints */}
-          <div className="flex items-center px-3 py-2">
-            <div className="flex gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Badge variant="outline" className="text-[10px] px-1 py-0">&#8593;&#8595;</Badge>
-                Navigate
-              </span>
-              <span className="flex items-center gap-1">
-                <Badge variant="outline" className="text-[10px] px-1 py-0">&#8629;</Badge>
-                Open
-              </span>
-              <span className="flex items-center gap-1">
-                <Badge variant="outline" className="text-[10px] px-1 py-0">esc</Badge>
-                Close
-              </span>
-            </div>
-          </div>
-        </DialogPopup>
-      </DialogPortal>
-    </Dialog>
+    <CommandPalette
+      items={list}
+      search={search}
+      recent={recent}
+      suggested={SUGGESTED}
+      limit={60}
+      label="Search documentation"
+      open={isOpen}
+      onOpenChange={(next) => (next ? open() : close())}
+      value={query}
+      onValueChange={setQuery}
+      onRun={(item) => {
+        saveRecent(item.id);
+        router.push(item.id);
+      }}
+    >
+      <CommandPaletteContent className="sm:w-[640px]">
+        <CommandPaletteInput placeholder="Search by name, or by what it does" />
+        <CommandPaletteBody>
+          <CommandPaletteList className="[scrollbar-width:auto]" empty={(q) => (entries ? `Nothing matches “${q}”` : "Loading…")}>
+            {(item) => {
+              if (item.items) {
+                return (
+                  <CommandPaletteItem
+                    key={item.id}
+                    item={item}
+                    aria-label={`${item.items.length} more under ${item.label}`}
+                    className="min-h-11 pl-[46px] text-[13px] text-muted-foreground data-[highlighted]:text-foreground sm:min-h-0 sm:py-1.5 sm:text-[12.5px]"
+                  >
+                    {item.items.length} more
+                  </CommandPaletteItem>
+                );
+              }
+              const two = byName.has(item);
+              return (
+                <CommandPaletteItem key={item.id} item={item}>
+                  <span className={ICON}>{item.icon}</span>
+                  <span className={cn("flex min-w-0 flex-1", two ? "flex-col" : "items-baseline gap-2")}>
+                    <span className={cn("flex-none", two && "text-[14.5px] font-medium")}>
+                      {two ? <Title text={item.label} query={query} /> : item.label}
+                    </span>
+                    {item.description && (
+                      <span className={cn("truncate text-muted-foreground", two ? "text-[13px]" : "text-[12.5px]")}>
+                        {item.description}
+                      </span>
+                    )}
+                  </span>
+                  {item.meta && <span className="ml-auto flex-none text-muted-foreground">{item.meta}</span>}
+                </CommandPaletteItem>
+              );
+            }}
+          </CommandPaletteList>
+        </CommandPaletteBody>
+      </CommandPaletteContent>
+    </CommandPalette>
   );
 }

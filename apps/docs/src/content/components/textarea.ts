@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "textarea",
   description: "A multi-line text field.",
+  roles: ["text"],
   usage: `import { Textarea } from "@/components/ui/textarea"
 
 export function BioField() {

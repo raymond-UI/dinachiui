@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "toggle",
   description: "A button that stays pressed or unpressed.",
+  roles: ["on-off"],
   usage: `import { Toggle } from "@/components/ui/toggle"
 import { Bold } from "lucide-react"
 

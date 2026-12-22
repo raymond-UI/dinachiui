@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "split-view",
   description: "A list beside a pane that shows the selected item, following the keyboard as it moves.",
+  roles: ["pick-one", "layout"],
   usage: `import {
   SplitView,
   SplitViewBack,

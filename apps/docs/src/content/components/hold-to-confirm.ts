@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "hold-to-confirm",
   description: "A destructive button that fires only after a held press.",
+  roles: ["confirm"],
   usage: `import { HoldToConfirm } from "@/components/ui/hold-to-confirm"
 
 export function DeleteProject() {

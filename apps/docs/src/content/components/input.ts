@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "input",
   description: "A single line of text, typed by a person or agent.",
+  roles: ["text"],
   usage: `import { Input } from "@/components/ui/input"
 
 export function ProjectName() {

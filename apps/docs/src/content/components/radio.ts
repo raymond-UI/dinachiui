@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "radio",
   description: "One option from a short visible set, for people and agents.",
+  roles: ["pick-one"],
   usage: `import { Radio, RadioGroup } from "@/components/ui/radio"
 
 export function PlanPicker() {

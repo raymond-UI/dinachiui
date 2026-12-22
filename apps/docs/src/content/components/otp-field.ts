@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "otp-field",
   description: "A one-time code in separate slots.",
+  roles: ["secret", "text"],
   usage: `import { OTPField, OTPFieldGroup, OTPFieldInput } from "@/components/ui/otp-field"
 
 export function VerificationCode() {

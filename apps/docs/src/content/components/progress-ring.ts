@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "progress-ring",
   description: "A radial progress arc, determinate or indeterminate.",
+  roles: ["progress", "motion"],
   usage: `import { ProgressRing } from "@/components/ui/progress-ring"
 
 export function Upload() {

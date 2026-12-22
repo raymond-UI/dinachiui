@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "text-morph",
   description: "A short label that rearranges its letters into the next one.",
+  roles: ["motion"],
   usage: `import { TextMorph } from "@/components/ui/text-morph"
 
 export function DeployStatus({ done }: { done: boolean }) {

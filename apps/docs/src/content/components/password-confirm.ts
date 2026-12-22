@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "password-confirm",
   description: "A new password and its confirmation, revealed together by one switch, with a mismatch error.",
+  roles: ["secret"],
   usage: `import { PasswordConfirm } from "@/components/ui/password-confirm"
 
 export function SetPassword() {

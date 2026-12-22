@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "text",
   description: "Type styles for headings, body and inline text.",
+  roles: ["layout"],
   usage: `import { Text } from "@/components/ui/text"
 
 export function Intro() {

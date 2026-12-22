@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "button",
   description: "Starts an action, for people and agents.",
+  roles: ["actions"],
   usage: `import { Button } from "@/components/ui/button"
 
 export function SaveButton() {

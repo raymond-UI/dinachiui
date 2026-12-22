@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "autocomplete",
   description: "Free text with suggestions, filled in by a person or an agent.",
+  roles: ["text", "search"],
   usage: `import {
   Autocomplete,
   AutocompleteContent,

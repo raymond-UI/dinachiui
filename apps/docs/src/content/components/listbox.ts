@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "listbox",
   description: "An inline list to select one item or many from, by a person or an agent.",
+  roles: ["pick-one", "pick-many"],
   usage: `import { Listbox, ListboxItem, ListboxLabel, ListboxList } from "@/components/ui/listbox"
 
 export function Timezone() {

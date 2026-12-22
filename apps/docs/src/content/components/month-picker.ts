@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "month-picker",
   description: "Months a year at a time, for billing and reporting periods.",
+  roles: ["date"],
   usage: `import { useState } from "react"
 import { MonthPicker } from "@/components/ui/month-picker"
 

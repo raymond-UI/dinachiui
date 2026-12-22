@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "marquee",
   description: "A looping strip that moves only when content overflows.",
+  roles: ["motion"],
   usage: `import { Marquee } from "@/components/ui/marquee"
 
 const logos = ["Vercel", "Linear", "Supabase", "Resend"]

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "carousel",
   description: "A draggable strip of slides that snaps where the flick was aimed.",
+  roles: ["layout", "motion"],
   usage: `import {
   Carousel,
   CarouselDots,

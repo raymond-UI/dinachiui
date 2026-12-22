@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "meter",
   description: "A reading within a known range, such as storage used.",
+  roles: ["progress", "data"],
   usage: `import {
   Meter,
   MeterIndicator,

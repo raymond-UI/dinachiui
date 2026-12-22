@@ -7,6 +7,8 @@
  * Strings marked "inline markdown" may use `code`, **bold** and [links](/docs/...).
  */
 
+import type { Role } from "@/lib/search/roles";
+
 export interface PropDoc {
   name: string;
   type: string;
@@ -53,6 +55,8 @@ export interface ComponentDoc {
   slug: string;
   /** One line under the title. Also the meta description, the search hit and the llms.txt entry. */
   description: string;
+  /** What it does, most telling first. Search finds it by these as well as by name. */
+  roles: Role[];
   /** The smallest complete use: imports plus one component. */
   usage: string;
   /** The parts as a JSX tree, no props. Omit for single-element components. */

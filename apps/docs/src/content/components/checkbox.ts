@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "checkbox",
   description: "One yes or no, ticked by a person or an agent.",
+  roles: ["on-off"],
   usage: `import { Checkbox } from "@/components/ui/checkbox"
 
 export function TermsCheckbox() {

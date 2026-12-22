@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "popover",
   description: "A panel anchored to a trigger, opened by a person or an agent.",
+  roles: ["overlay"],
   usage: `import {
   Popover,
   PopoverContent,

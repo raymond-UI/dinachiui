@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "avatar",
   description: "A round profile picture with an initials fallback.",
+  roles: ["layout"],
   usage: `import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 export function UserAvatar() {

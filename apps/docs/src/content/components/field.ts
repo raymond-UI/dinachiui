@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "field",
   description: "A label, control, help text and error, wired and validated.",
+  roles: ["form"],
   usage: `import {
   Field,
   FieldControl,

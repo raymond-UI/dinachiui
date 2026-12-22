@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "scroll-progress",
   description: "A thin bar that fills as a page or container scrolls.",
+  roles: ["progress", "motion"],
   usage: `import { ScrollProgress } from "@/components/ui/scroll-progress"
 
 export function Article() {

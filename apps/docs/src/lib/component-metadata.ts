@@ -26,15 +26,6 @@ export const components: ComponentMeta[] = getDocumentedPublicComponents().map(
   }),
 );
 
-export type IntegrationMeta = {
-  name: string;
-  slug: string;
-};
-
-export const integrations: IntegrationMeta[] = [
-  { name: "JSON Render", slug: "json-render" },
-];
-
 /** Explicit ordering for sidebar and search results */
 export const categories: ComponentCategory[] = CATEGORY_ORDER.filter((cat) =>
   components.some((c) => c.category === cat),

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "menu",
   description: "A list of actions behind a button, for people and agents.",
+  roles: ["actions"],
   usage: `import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu"
 
 export function ProjectActions() {

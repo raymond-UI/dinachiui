@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "skeleton",
   description: "A pulsing placeholder in the shape of content that is still loading.",
+  roles: ["progress"],
   usage: `import { Skeleton } from "@/components/ui/skeleton"
 
 export function ProfileLoading() {

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "switch",
   description: "An on/off setting that applies at once.",
+  roles: ["on-off"],
   usage: `import { Switch, SwitchThumb } from "@/components/ui/switch"
 
 export function AirplaneMode() {

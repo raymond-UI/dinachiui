@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "hold-to-reveal",
   description: "A read-only secret that shows only while its eye toggle is pressed and held.",
+  roles: ["secret", "disclose"],
   usage: `import { Field, FieldLabel } from "@/components/ui/field"
 import { HoldToReveal } from "@/components/ui/hold-to-reveal"
 

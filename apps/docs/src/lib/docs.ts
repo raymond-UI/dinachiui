@@ -7,6 +7,8 @@ const docsDirectory = path.join(process.cwd(), "content", "docs");
 export type DocFrontmatter = {
   title: string;
   description: string;
+  /** A few words for the search palette. Falls back to the description. */
+  summary: string;
   slug: string;
 };
 
@@ -24,6 +26,7 @@ function normalizeFrontmatter(
   return {
     title: String(data.title ?? fallbackSlug),
     description: String(data.description ?? ""),
+    summary: String(data.summary ?? data.description ?? ""),
     slug: String(data.slug ?? fallbackSlug),
   };
 }

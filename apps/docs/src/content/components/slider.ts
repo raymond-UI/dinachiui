@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "slider",
   description: "A number or range on a track, set by drag, keyboard or agent.",
+  roles: ["number", "range"],
   usage: `import {
   Slider,
   SliderControl,

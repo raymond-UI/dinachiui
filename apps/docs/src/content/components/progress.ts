@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "progress",
   description: "How far a task has run, as an accessible bar.",
+  roles: ["progress"],
   usage: `import {
   Progress,
   ProgressIndicator,

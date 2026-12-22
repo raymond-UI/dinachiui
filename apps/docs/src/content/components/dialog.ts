@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "dialog",
   description: "A modal window over the page.",
+  roles: ["overlay"],
   usage: `import { Button } from "@/components/ui/button"
 import {
   Dialog,

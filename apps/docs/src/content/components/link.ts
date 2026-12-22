@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "link",
   description: "A styled anchor that can render a router link.",
+  roles: ["navigate"],
   usage: `import { Link } from "@/components/ui/link"
 
 export function DocsLink() {

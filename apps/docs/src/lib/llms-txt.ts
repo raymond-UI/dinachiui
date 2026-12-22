@@ -1,6 +1,7 @@
 import { publicComponents } from "@dinachi/components/component-inventory";
 import { getAllComponents } from "@/lib/components";
 import { getAllDocs } from "@/lib/docs";
+import { roles } from "@/lib/search/roles";
 
 /** The agent-facing rendering of this site, as served at `/llms.txt`. */
 export async function buildLlmsTxt(): Promise<string> {
@@ -10,7 +11,7 @@ export async function buildLlmsTxt(): Promise<string> {
   const componentList = components
     .map(
       (c) =>
-        `- [${c.title}](https://dinachi.dev/docs/components/${c.slug}): ${c.description}`
+        `- [${c.title}](https://dinachi.dev/docs/components/${c.slug}): ${c.description} Does: ${c.roles.map((r) => roles[r].label.toLowerCase()).join(", ")}.`
     )
     .join("\n");
 

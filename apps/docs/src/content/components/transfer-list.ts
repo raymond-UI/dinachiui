@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "transfer-list",
   description: "Two lists side by side, with buttons that move selected items between them, by a person or an agent.",
+  roles: ["pick-many"],
   usage: `import {
   TransferList,
   TransferListColumn,

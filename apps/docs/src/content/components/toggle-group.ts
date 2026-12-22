@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "toggle-group",
   description: "A row of toggles sharing one value, pressed by a person or an agent.",
+  roles: ["pick-one", "pick-many"],
   usage: `import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { AlignCenter, AlignLeft, AlignRight } from "lucide-react"
 

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "week-strip",
   description: "Days in a row that move a week at a time.",
+  roles: ["date"],
   usage: `import { useState } from "react"
 import { WeekStrip } from "@/components/ui/week-strip"
 
