@@ -32,43 +32,22 @@ type ListboxProps<Value, Multiple extends ListboxMultiple = false> = ListboxPrim
 
 const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : value == null ? [] : [value])
 
-/**
- * Base UI's root, holding its own value so an agent can select items the way a parent
- * would. Controlled use is unchanged, and `onValueChange` sees the agent's change first
- * and can cancel it. Renders no element of its own.
- */
-function Listbox<Value, Multiple extends ListboxMultiple = false>({
-  value: valueProp,
-  defaultValue,
-  onValueChange,
-  ...props
-}: ListboxProps<Value, Multiple>) {
-  type ValueChange = NonNullable<ListboxProps<Value, Multiple>["onValueChange"]>
-  type Current = Parameters<ValueChange>[0]
-  type Details = Parameters<ValueChange>[1]
+/** The same value in the shape `multiple` expects, as Base UI's uncontrolled root reshapes it. */
+const reshape = (value: unknown, multiple: boolean): unknown => {
+  if (multiple) return asList(value)
+  return Array.isArray(value) ? (value[0] ?? null) : value
+}
 
-  const multiple = Boolean(props.multiple)
-  const controlled = valueProp !== undefined
-  const [inner, setInner] = React.useState<unknown>(() => defaultValue ?? (multiple ? [] : null))
+type AgentChange = (next: never, details: never) => void
 
-  // An uncontrolled value changes shape with `multiple`, as Base UI's own does, without a change event.
-  const [prevMultiple, setPrevMultiple] = React.useState(multiple)
-  if (prevMultiple !== multiple) {
-    setPrevMultiple(multiple)
-    if (!controlled) setInner(multiple ? asList(inner) : Array.isArray(inner) ? (inner[0] ?? null) : inner)
-  }
-
-  const value = (controlled ? valueProp : inner) as Current
-  const onChange = useAgentLatest(onValueChange)
-  const change = React.useCallback(
-    (next: Current, details: Details) => {
-      onChange.current?.(next as never, details)
-      if (!details.isCanceled && !controlled) setInner(next)
-    },
-    [controlled]
-  )
-  const [agent] = React.useState<ListboxAgent>(() => ({ list: { current: null }, items: new Map() }))
-
+/** Registers the listbox with the agent bridge as a `select` control. */
+function useListboxAgentControl(
+  agent: ListboxAgent,
+  value: unknown,
+  multiple: boolean,
+  disabled: boolean | undefined,
+  change: AgentChange
+) {
   useAgentControl(() => {
     const current = asList(value)
     const isSelected = (v: unknown) => current.some((c) => sameAgentValue(c, v))
@@ -76,7 +55,7 @@ function Listbox<Value, Multiple extends ListboxMultiple = false>({
     // A selected disabled item may be named again; it stays as it is.
     const keepable = choices.map((c) => (c.disabled && isSelected(c.value) ? { ...c, disabled: false } : c))
     const labelOf = (v: unknown) => choices.find((c) => sameAgentValue(c.value, v))?.label ?? String(v)
-    const commit = (next: unknown) => changeAsAgent(change, next as Current)
+    const commit = (next: unknown) => changeAsAgent(change, next as never)
 
     const select = (wanted: unknown) => {
       const match = matchAgentChoice(choices, wanted)
@@ -103,10 +82,49 @@ function Listbox<Value, Multiple extends ListboxMultiple = false>({
       value: multiple ? current.map(labelOf) : current.length ? labelOf(current[0]) : "",
       items: choices.map((c) => c.label),
       multiple: multiple || undefined,
-      disabled: props.disabled,
+      disabled,
       actions,
     }
   })
+}
+
+/**
+ * Base UI's root, holding its own value so an agent can select items the way a parent
+ * would. Controlled use is unchanged, and `onValueChange` sees the agent's change first
+ * and can cancel it. Renders no element of its own.
+ */
+function Listbox<Value, Multiple extends ListboxMultiple = false>({
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  ...props
+}: ListboxProps<Value, Multiple>) {
+  type ValueChange = NonNullable<ListboxProps<Value, Multiple>["onValueChange"]>
+  type Current = Parameters<ValueChange>[0]
+  type Details = Parameters<ValueChange>[1]
+
+  const multiple = Boolean(props.multiple)
+  const controlled = valueProp !== undefined
+  const [inner, setInner] = React.useState<unknown>(() => defaultValue ?? reshape(null, multiple))
+
+  // An uncontrolled value changes shape with `multiple`, as Base UI's own does, without a change event.
+  const [prevMultiple, setPrevMultiple] = React.useState(multiple)
+  if (prevMultiple !== multiple) {
+    setPrevMultiple(multiple)
+    if (!controlled) setInner(reshape(inner, multiple))
+  }
+
+  const value = (controlled ? valueProp : inner) as Current
+  const onChange = useAgentLatest(onValueChange)
+  const change = React.useCallback(
+    (next: Current, details: Details) => {
+      onChange.current?.(next as never, details)
+      if (!details.isCanceled && !controlled) setInner(next)
+    },
+    [controlled]
+  )
+  const [agent] = React.useState<ListboxAgent>(() => ({ list: { current: null }, items: new Map() }))
+  useListboxAgentControl(agent, value, multiple, props.disabled, change)
 
   return (
     <ListboxAgentContext.Provider value={useHasAgent() ? agent : null}>
