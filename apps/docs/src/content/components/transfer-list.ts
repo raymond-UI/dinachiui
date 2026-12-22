@@ -97,7 +97,7 @@ export function Permissions() {
       name: "TransferListList",
       summary: "The list of items on its side, built on Listbox.",
       props: [
-        { name: "renderItem", type: "(item) => ReactNode", description: "Content for each row, after the check box. Defaults to the label." },
+        { name: "renderItem", type: "(item) => ReactNode", description: "Content for each row, after the check box. Defaults to the label. On long lists keep it stable, defined outside render or in useCallback, so rows skip renders." },
         { name: "empty", type: "ReactNode", description: "Shown over the list while it is empty, and wired to it with aria-describedby." },
         { name: "aria-label", type: "string", description: "Names the list instead of the column's label." },
       ],
