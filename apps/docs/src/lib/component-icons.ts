@@ -19,10 +19,20 @@ export const componentIconPaths: Record<string, string> = {
     '<rect x="1.5" y="1.5" width="13" height="5" rx="1.5"/><path d="M4 3v2"/><rect class="f" x="1.5" y="8.5" width="13" height="6" rx="1.5"/><path class="q" d="M4 11.5h6"/>',
   input:
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path class="q" d="M4 8h4"/><path d="M9.75 6.25v3.5"/>',
+  listbox:
+    '<rect x="1.5" y="1.5" width="13" height="13" rx="2"/><rect class="f" x="3.25" y="6" width="9.5" height="4" rx="1"/><path d="M4.75 8h3"/><path d="M9.5 8.1l.75.75 1.25-1.5"/><path class="q" d="M4.75 3.75h6M4.75 12.25h4.5"/>',
   "number-field":
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path class="q" d="M5.5 4.5v7M10.5 4.5v7"/><path d="M2.75 8h1.5M11.75 8h1.5M12.5 7.25v1.5M7.25 8h1.5"/>',
+  "option-cards":
+    '<rect class="f" x="1.5" y="3" width="6" height="10" rx="1.5"/><circle cx="5.5" cy="5.25" r="1" fill="currentColor" stroke="none"/><path d="M3.25 10.75h2.5"/><rect class="q" x="8.5" y="3" width="6" height="10" rx="1.5"/><circle class="q" cx="12.5" cy="5.25" r="1"/><path class="q" d="M10.25 10.75h2.5"/>',
   "otp-field":
     '<rect x="1" y="4.5" width="3" height="7" rx="1"/><rect class="f" x="4.67" y="4.5" width="3" height="7" rx="1"/><rect class="q" x="8.33" y="4.5" width="3" height="7" rx="1"/><rect class="q" x="12" y="4.5" width="3" height="7" rx="1"/><path d="M2.5 8h.01" stroke-width="1.75"/><path d="M6.17 6.5v3"/>',
+  "password-confirm":
+    '<rect class="f" x="1.5" y="1.5" width="13" height="5.5" rx="1.5"/><rect class="q" x="1.5" y="9" width="13" height="5.5" rx="1.5"/><path d="M4 4.25h.01M6.5 4.25h.01M9 4.25h.01M4 11.75h.01M6.5 11.75h.01M9 11.75h.01" stroke-width="1.75"/>',
+  "password-input":
+    '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path d="M4 8h.01M6.5 8h.01M9 8h.01" stroke-width="1.75"/><path class="q" d="M11 8c.5-.9 1.1-1.25 1.5-1.25S13.5 7.1 14 8"/>',
+  "password-strength":
+    '<rect class="f" x="1.5" y="2.5" width="13" height="6" rx="1.75"/><path d="M4 5.5h.01M6.5 5.5h.01M9 5.5h.01" stroke-width="1.75"/><path d="M1.5 12.5h3.5M6.25 12.5h3.5"/><path class="q" d="M11 12.5h3.5"/>',
   radio:
     '<circle class="f" cx="8" cy="8" r="5.75"/><circle cx="8" cy="8" r="2.25" fill="currentColor" stroke="none"/>',
   select:
@@ -33,6 +43,26 @@ export const componentIconPaths: Record<string, string> = {
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="3.5"/><circle cx="11" cy="8" r="2" fill="currentColor" stroke="none"/>',
   textarea:
     '<rect class="f" x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4 5.5h8"/><path class="q" d="M4 8h5.5"/><path class="q" d="M12.5 10.25l-2 2M12.5 11.75l-.5.5"/>',
+  "transfer-list":
+    '<rect class="f" x="1.5" y="2.5" width="4" height="11" rx="1.25"/><rect class="q" x="10.5" y="2.5" width="4" height="11" rx="1.25"/><path d="M2.75 5.25h1.5M2.75 7.5h1.5"/><path class="q" d="M11.75 5.25h1.5"/><path d="M6.75 6.25h2.5M8.25 5.25l1 1-1 1"/><path class="q" d="M9.25 9.75h-2.5M7.75 8.75l-1 1 1 1"/>',
+
+  // Dates & time
+  calendar:
+    '<rect class="f" x="1.5" y="2.5" width="13" height="12" rx="2"/><path d="M1.5 6h13M5 1.5v2M11 1.5v2"/><path class="q" d="M4.5 8.75h.01M8 8.75h.01M11.5 8.75h.01M4.5 11.75h.01M11.5 11.75h.01" stroke-width="1.5"/><circle cx="8" cy="11.75" r="1.1" fill="currentColor" stroke="none"/>',
+  "date-picker":
+    '<rect x="1.5" y="1.5" width="13" height="4.5" rx="1.5"/><path class="q" d="M4 3.75h4.5"/><rect class="f" x="1.5" y="8" width="13" height="6.5" rx="1.5"/><path class="q" d="M4.5 10.5h.01M8 10.5h.01M11.5 10.5h.01M4.5 12.5h.01" stroke-width="1.5"/><path d="M8 12.5h.01" stroke-width="2"/>',
+  "date-range-picker":
+    '<rect class="f" x="2.25" y="6.25" width="11.5" height="3.5" rx="1.75" stroke="none"/><circle cx="4" cy="8" r="1.75"/><circle cx="12" cy="8" r="1.75"/><path class="q" d="M2 3.25h12M2 12.75h12" stroke-dasharray=".01 2.995" stroke-width="1.5"/>',
+  "month-picker":
+    '<path class="q" d="M2.5 3.5h2M7 3.5h2M11.5 3.5h2M2.5 8h2M11.5 8h2M2.5 12.5h2M7 12.5h2M11.5 12.5h2"/><rect class="f" x="5.5" y="6" width="5" height="4" rx="1.25"/><path d="M7 8h2"/>',
+  "time-slots":
+    '<path class="q" d="M1.5 3h1.5M1.5 8h1.5M1.5 13h1.5"/><rect class="q" x="5" y="1.5" width="9.5" height="13" rx="2"/><rect class="f" x="5" y="5" width="9.5" height="5.5" rx="1.25"/><path d="M7.25 7.75h5"/>',
+  "timezone-picker":
+    '<circle class="f" cx="8" cy="8" r="6"/><path d="M2.25 8h11.5"/><path class="q" d="M8 2C6.2 3.7 5.4 5.7 5.4 8s.8 4.3 2.6 6M8 2c1.8 1.7 2.6 3.7 2.6 6s-.8 4.3-2.6 6"/>',
+  "week-strip":
+    '<path class="q" d="M1.75 5.25h12.5M1.75 10.75h12.5" stroke-dasharray=".01 2.08" stroke-width="1.5"/><rect class="f" x="6.25" y="2.75" width="3.5" height="10.5" rx="1.75"/><path d="M8 5.25h.01M8 10.75h.01" stroke-width="1.75"/>',
+  "year-view":
+    '<path class="q" d="M2 2.5h12M2 5.25h12M2 8h12M2 10.75h12M2 13.5h12" stroke-dasharray=".01 2.5" stroke-width="1.6"/><path d="M9.5 5.25h.01M12 8h.01M7 10.75h.01M12 10.75h.01M9.5 13.5h.01" stroke-width="2.1"/>',
 
   // Forms
   field:
@@ -49,6 +79,8 @@ export const componentIconPaths: Record<string, string> = {
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path d="M5.5 8h5"/>',
   "hold-to-confirm":
     '<rect x="1.5" y="4.5" width="13" height="7" rx="3.5"/><path class="f" d="M5 4.5h4.5v7H5a3.5 3.5 0 0 1 0-7Z" stroke="none"/><path d="M9.5 5.5v5"/>',
+  "hold-to-reveal":
+    '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path d="M4 8h.01M6.5 8h.01" stroke-width="1.75"/><circle class="q" cx="11.25" cy="8" r="2"/><path d="M11.25 6a2 2 0 0 1 2 2"/>',
   link:
     '<path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.75.75"/><path d="M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.75-.75"/><path class="q" d="M10.5 14h4"/>',
   toggle:
@@ -61,10 +93,14 @@ export const componentIconPaths: Record<string, string> = {
   // Overlays
   "alert-dialog":
     '<rect class="f" x="2" y="2.5" width="12" height="11" rx="2"/><path d="M8 5.25v3.25"/><path d="M8 10.75h.01" stroke-width="1.75"/>',
+  "command-palette":
+    '<rect class="f" x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M1.5 5.5h13M3.75 2.75l1 .75-1 .75"/><path class="q" d="M6.5 3.5h4"/><path d="M4 8.5h8"/><path class="q" d="M4 11.5h5.5"/>',
   dialog:
     '<rect class="q" x="1.5" y="1.5" width="13" height="13" rx="2" stroke-dasharray="1.5 1.5"/><rect class="f" x="3.5" y="4" width="9" height="8" rx="1.5"/><path d="M5.5 6.75h4"/>',
   drawer:
     '<rect class="q" x="1.5" y="2" width="13" height="12" rx="2"/><path class="f" d="M1.5 8.5h13V12a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2Z"/><path d="M6.75 10.5h2.5"/>',
+  omnibar:
+    '<rect x="1.5" y="1.5" width="13" height="4.5" rx="2.25"/><path class="q" d="M4 3.75h4.5"/><rect class="f" x="1.5" y="8" width="13" height="6.5" rx="1.5"/><path d="M4 11.25h4"/><rect class="q" x="10" y="9.75" width="2.75" height="3" rx=".75"/>',
   popover:
     '<path class="f" d="M4 1.5h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H9.5L8 11.25 6.5 9.5H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z"/><path class="q" d="M4.5 4.25h7M4.5 6.75h4.5"/><rect class="q" x="5.5" y="12.75" width="5" height="1.75" rx=".875"/>',
   "preview-card":
@@ -77,6 +113,10 @@ export const componentIconPaths: Record<string, string> = {
   // Menus & tabs
   "animated-tabs":
     '<rect x="1.5" y="4.5" width="13" height="7" rx="2"/><rect class="f" x="7" y="6" width="5.5" height="4" rx="1"/><path class="q" d="M3.25 7h2M3.75 9h1.5"/>',
+  "ask-bar":
+    '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="3.5"/><path d="M5 5.9c.2 1 .6 1.4 1.6 1.6-1 .2-1.4.6-1.6 1.6-.2-1-.6-1.4-1.6-1.6 1-.2 1.4-.6 1.6-1.6Z" transform="translate(0 .5)"/><path class="q" d="M8 8h1.5"/><path d="M12 9.5v-3M10.9 7.6 12 6.5l1.1 1.1"/>',
+  breadcrumb:
+    '<path class="q" d="M1.5 8h3M6 6.5 7.25 8 6 9.5"/><rect class="f" x="8.5" y="5.75" width="6" height="4.5" rx="1.25"/><path d="M10.25 8h2.5"/>',
   "context-menu":
     '<path d="M2 2l4 1.6-1.5.6-.6 1.5Z"/><rect class="f" x="6.5" y="5.5" width="8" height="9" rx="1.5"/><path class="q" d="M8.75 8.5h3.5M8.75 11.5h3.5"/>',
   menu:
@@ -89,6 +129,8 @@ export const componentIconPaths: Record<string, string> = {
     '<rect x="1.5" y="4.5" width="13" height="7" rx="2"/><rect class="f" x="3" y="6" width="5" height="4" rx="1"/><path class="q" d="M10 8h3"/>',
 
   // Status
+  alert:
+    '<rect class="f" x="1.5" y="3" width="13" height="10" rx="2"/><path d="M4.5 6v2.25"/><path d="M4.5 10.25h.01" stroke-width="1.75"/><path d="M7 6.5h5"/><path class="q" d="M7 9.5h3.5"/>',
   "load-transition":
     '<rect class="q" x="1.5" y="3" width="5.25" height="10" rx="1.5" stroke-dasharray="1.5 1.5"/><path d="M7.5 7l1 1-1 1"/><rect class="f" x="9.25" y="3" width="5.25" height="10" rx="1.5"/>',
   meter:
@@ -128,11 +170,27 @@ export const componentIconPaths: Record<string, string> = {
   text:
     '<rect class="f" x="1.5" y="5.25" width="8" height="2.5" rx=".6" stroke="none"/><path d="M2 3.5h12M2 6.5h12M2 9.5h12"/><path class="q" d="M2 12.5h7"/>',
 
+  // Tables
+  "comparison-table":
+    '<rect class="q" x="1.5" y="2.5" width="13" height="11" rx="2"/><rect class="f" x="9.25" y="1.5" width="4.5" height="13" rx="1.25"/><path class="q" d="M3.5 6h3.5M3.5 10h3.5"/><path d="M10.5 6.1l.7.7 1.3-1.5M10.5 10.1l.7.7 1.3-1.5"/>',
+  "data-table":
+    '<rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path class="f" d="M1.5 5.75V3.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.25Z"/><path d="M10.75 3.25l.9.9.9-.9"/><path class="q" d="M4 3.6h3.5M4 8.5h4M4 11.75h3M11 8.5h1.5M11 11.75h1.5"/>',
+  "detail-list":
+    '<rect class="f" x="1" y="6" width="14" height="4" rx="1.25" stroke="none"/><path class="q" d="M2 3.25h3.5M2 8h3.5M2 12.75h3.5"/><path d="M9 3.25h5M9 8h5M11 12.75h3"/>',
+  "heat-table":
+    '<rect x="1.5" y="1.5" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".7" stroke="none"/><rect x="6.25" y="1.5" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="11" y="1.5" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".13" stroke="none"/><rect x="1.5" y="6.25" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="6.25" y="6.25" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".7" stroke="none"/><rect x="11" y="6.25" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="1.5" y="11" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".13" stroke="none"/><rect x="6.25" y="11" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="11" y="11" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".7" stroke="none"/>',
+  pagination:
+    '<path class="q" d="M2.5 6.5 1.25 8l1.25 1.5M13.5 6.5 14.75 8l-1.25 1.5"/><rect class="f" x="3.75" y="4.75" width="4" height="6.5" rx="1.25"/><path d="M5.75 6.75v2.5"/><path class="q" d="M9.75 8h.01M12 8h.01" stroke-width="1.75"/>',
+  table:
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path class="f" d="M1.5 6.25V4.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1.75Z"/><path class="q" d="M1.5 9.875h13M6.25 6.25v7.25"/>',
+
   // Lists
   "animated-list":
     '<rect class="f" x="3.5" y="2" width="11" height="3.5" rx="1.2"/><path class="q" d="M1.25 3.75h1"/><rect class="q" x="1.5" y="7.25" width="13" height="2.75" rx="1"/><rect class="q" x="1.5" y="11.5" width="13" height="2.75" rx="1"/>',
   sortable:
     '<path class="q" d="M1.5 2.5h13M1.5 13.5h13"/><rect class="f" x="1.5" y="5.75" width="13" height="4.5" rx="1.25"/><path d="M4 7.25h.01M4 8.75h.01M5.5 7.25h.01M5.5 8.75h.01" stroke-width="1.5"/>',
+  "split-view":
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path class="f" d="M1.5 6h5v2.75h-5Z" stroke="none"/><path d="M6.5 2.5v11"/><path d="M3 7.4h2"/><path class="q" d="M3 4.4h2M3 10.75h2"/><path d="M8.5 5.25h4"/><path class="q" d="M8.5 7.75h4M8.5 10.25h2.5"/>',
   "stagger-list":
     '<rect x="1.5" y="2.25" width="9" height="2.75" rx="1"/><rect class="f" x="3.5" y="6.625" width="9" height="2.75" rx="1"/><rect class="q" x="5.5" y="11" width="9" height="2.75" rx="1"/>',
   "swipeable-row":

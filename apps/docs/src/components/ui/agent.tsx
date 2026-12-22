@@ -288,23 +288,23 @@ const TEXT_LIMIT = 500
 const SETTLE_MS = 1000
 
 const TEXT_INPUT =
-  'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]):not([type="image"])'
+  'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=file]):not([type=image])'
 
 const CANDIDATES = [
   TEXT_INPUT,
   "textarea",
-  '[role="combobox"]',
-  '[role="checkbox"]',
-  '[role="switch"]',
-  '[role="dialog"]',
-  '[role="alertdialog"]',
-  '[role="option"]',
-  '[role^="menuitem"]',
+  '[role=combobox]',
+  '[role=checkbox]',
+  '[role=switch]',
+  '[role=dialog]',
+  '[role=alertdialog]',
+  '[role=option]',
+  '[role^=menuitem]',
   "button",
-  '[role="button"]',
+  '[role=button]',
   "a[href]",
-  '[role="progressbar"]',
-  '[role="meter"]',
+  '[role=progressbar]',
+  '[role=meter]',
 ].join(",")
 
 /** Matched against each token, so `billing cc-number` and `section-a one-time-code` count. */
@@ -316,16 +316,16 @@ function isToast(el: Element): boolean {
 }
 
 function isHidden(el: Element): boolean {
-  if (el.closest("[data-agent-hidden], [hidden], [inert]")) return true
+  // A popup playing its exit animation, `data-ending-style`, is already closed.
+  if (el.closest("[data-agent-hidden],[hidden],[inert],[data-ending-style]")) return true
   // Base UI marks the page behind a modal dialog aria-hidden, which drops it from the
   // snapshot for the same reason a person cannot reach it.
   // Base UI also hides a high-priority toast until it is focused, though a person sees it.
-  const hidden = el.closest('[aria-hidden="true"]')
+  const hidden = el.closest('[aria-hidden=true]')
   if (hidden && !isToast(hidden)) return true
-  // A popup playing its exit animation is already closed.
-  if (el.closest("[data-ending-style]")) return true
-  if (el instanceof HTMLInputElement && el.type === "hidden") return true
-  return false
+  // Laid out with display: none, as a pane a breakpoint hides is.
+  if (el.checkVisibility?.() === false) return true
+  return el instanceof HTMLInputElement && el.type === "hidden"
 }
 
 const KIND_BY_ROLE = new Map<string, AgentComponentKind | "option">([
@@ -370,7 +370,10 @@ function fieldKindOf(el: Element): AgentComponentKind | undefined {
 }
 
 /** Left out of text the agent reads: secrets, and what assistive tech is told to skip. */
-const UNREAD = '[data-agent-secret], [aria-hidden="true"]'
+const UNREAD = '[data-agent-secret],[aria-hidden=true]'
+
+/** The text the agent reads from an element. Exported so a component's own values leave out the same parts. */
+export { textOf as agentText }
 
 function textOf(el: Element | null): string {
   if (!el || el.hasAttribute("data-agent-secret")) return ""
@@ -418,7 +421,7 @@ const hasOwnName = (el: Element) => NAME_ATTRIBUTES.some((name) => el.hasAttribu
 /** A card is named by its heading, not by all the text inside it. */
 function regionLabelOf(el: Element): string {
   if (hasOwnName(el)) return labelOf(el)
-  const heading = textOf(el.querySelector("h1, h2, h3, h4, h5, h6, [role=heading]"))
+  const heading = textOf(el.querySelector("h1,h2,h3,h4,h5,h6,[role=heading]"))
   return heading || textOf(el).slice(0, 60)
 }
 
@@ -436,19 +439,11 @@ function isDisabled(el: Element): boolean {
   return el.getAttribute("aria-disabled") === "true" || el.hasAttribute("data-disabled")
 }
 
-function listboxOf(trigger: Element): Element | null {
-  const id = trigger.getAttribute("aria-controls")
-  const byId = id ? trigger.ownerDocument.getElementById(id) : null
-  if (byId) return byId.matches('[role="listbox"]') ? byId : byId.querySelector('[role="listbox"]')
-  return null
-}
-
+/** Options under what the trigger controls: its listbox, or a popup holding one. */
 function optionsOf(trigger: Element): HTMLElement[] {
-  const listbox = listboxOf(trigger)
-  const scope = listbox ?? trigger.ownerDocument
-  return Array.from(scope.querySelectorAll<HTMLElement>('[role="option"]')).filter(
-    (o) => !isHidden(o)
-  )
+  const id = trigger.getAttribute("aria-controls")
+  const scope = (id && trigger.ownerDocument.getElementById(id)) || trigger.ownerDocument
+  return Array.from(scope.querySelectorAll<HTMLElement>('[role=option]')).filter((o) => !isHidden(o))
 }
 
 const ACTIONS_BY_KIND: Partial<Record<AgentComponentKind, string[]>> = {
@@ -492,7 +487,7 @@ function confirmOf(el: Element, fallback?: string): string | undefined {
   return fallback
 }
 
-const CONTAINERS = '[role="dialog"], [role="alertdialog"], fieldset, form, [role="menu"], [role="menubar"], [data-agent-in]'
+const CONTAINERS = '[role=dialog],[role=alertdialog],fieldset,form,[role=menu],[role=menubar],[data-agent-in]'
 
 /** The name of what holds the control: a dialog, a fieldset, a labelled form, a menu. */
 function containerOf(el: Element, regions: Map<Element, string>): string | undefined {
@@ -513,9 +508,9 @@ function containerNameOf(node: Element): string {
 
 /** Open dialogs come first, then popovers and menus, then the page. */
 function layerOf(el: Element, popovers: Set<Element>): number {
-  const dialog = el.closest('[role="dialog"], [role="alertdialog"]')
+  const dialog = el.closest('[role=dialog],[role=alertdialog]')
   if (dialog && !popovers.has(dialog)) return 0
-  if (dialog || el.closest('[role="menu"], [role="listbox"]')) return 1
+  if (dialog || el.closest('[role=menu],[role=listbox]')) return 1
   return 2
 }
 
@@ -578,16 +573,12 @@ function withTimeout(
       controller.abort()
       resolve(false)
     }, timeout)
-    Promise.resolve(allow(step, { signal: controller.signal })).then(
-      (ok) => {
+    Promise.resolve(allow(step, { signal: controller.signal }))
+      .catch(() => false)
+      .then((ok) => {
         clearTimeout(timer)
         resolve(ok)
-      },
-      () => {
-        clearTimeout(timer)
-        resolve(false)
-      }
-    )
+      })
   })
 }
 
@@ -634,8 +625,12 @@ type ReadControl = () => AgentControl | null
 
 const AgentContext = React.createContext<Agent | null>(null)
 
-/** Makes `agent` the bridge every Dinachi component inside registers with. */
-export function AgentProvider({ agent, children }: { agent: Agent; children?: React.ReactNode }) {
+/**
+ * Makes `agent` the bridge every Dinachi component inside registers with. `null` stops
+ * Dinachi components inside from registering; their elements are still read off the page.
+ * To hide a region, use `data-agent-hidden`.
+ */
+export function AgentProvider({ agent, children }: { agent: Agent | null; children?: React.ReactNode }) {
   return <AgentContext.Provider value={agent}>{children}</AgentContext.Provider>
 }
 
@@ -778,7 +773,9 @@ export function matchAgentChoice<Value>(choices: AgentChoice<Value>[], wanted: u
   const want = String(wanted ?? "").toLowerCase()
   const match =
     choices.find((c) => c.label.toLowerCase() === want) ?? choices.find((c) => String(c.value).toLowerCase() === want)
-  if (!match) return `No option "${String(wanted)}". Options: ${choices.map((c) => c.label).join(", ")}.`
+  const more = choices.length - ITEM_LIMIT
+  if (!match)
+    return `No option "${String(wanted)}". Options: ${choices.slice(0, ITEM_LIMIT).map((c) => c.label).join(", ")}${more > 0 ? ` and ${more} more` : ""}.`
   if (match.disabled) return `Option "${match.label}" is disabled.`
   return match
 }
@@ -1327,7 +1324,7 @@ export function createAgent(options: AgentOptions = {}): Agent {
     for (const el of Array.from(root().querySelectorAll(CANDIDATES))) {
       // A part belongs to a control that registered itself, so it is listed through that.
       if (claimed.has(el) || el.hasAttribute("data-agent-part")) continue
-      if (el.parentElement?.closest('[role="combobox"], [role="option"]')) continue
+      if (el.parentElement?.closest('[role=combobox],[role=option]')) continue
       const entry = fromElement(el)
       if (entry) entries.push(entry)
     }
@@ -1354,7 +1351,7 @@ export function createAgent(options: AgentOptions = {}): Agent {
   // Base UI already hides the page behind a modal dialog. This covers dialogs that only
   // say they are modal, leaving live regions such as toasts reachable, as a person has them.
   function modal(entries: Entry[]): Entry[] {
-    const open = Array.from(root().querySelectorAll('[aria-modal="true"]')).filter((el) => !isHidden(el))
+    const open = Array.from(root().querySelectorAll('[aria-modal=true]')).filter((el) => !isHidden(el))
     const top = open[open.length - 1]
     if (!top) return entries
     return entries.filter(
@@ -1582,29 +1579,18 @@ function pressOnce(el: Element): null {
   return null
 }
 
-function findOption(options: HTMLElement[], wanted: string): HTMLElement | undefined {
-  return (
-    options.find((o) => matches(textOf(o), wanted)) ??
-    options.find((o) => matches(o.getAttribute("data-value") ?? "", wanted))
-  )
-}
-
 async function selectOption(el: Element, entry: AgentComponent, args: unknown[]): Promise<string | null> {
-  const wanted = String(args[0] ?? "")
   if (!isExpanded(el)) press(el as HTMLElement)
   const options = await waitForAgent(() => {
     const found = optionsOf(el)
     return found.length ? found : null
   })
   if (!options) return `"${entry.label}" did not open.`
-  const option = findOption(options, wanted)
-  if (!option) {
-    pressEscape(el)
-    return `"${entry.label}" has no option "${wanted}". Options: ${options.map(textOf).join(", ")}.`
-  }
-  if (isDisabled(option)) return `Option "${wanted}" is disabled.`
-  press(option)
-  return null
+  const choices = options.map((o) => ({ value: o.getAttribute("data-value") ?? "", label: textOf(o), disabled: isDisabled(o) }))
+  const match = matchAgentChoice(choices, args[0])
+  if (typeof match !== "string") return pressOnce(options[choices.indexOf(match as never)])
+  if (!match.endsWith("disabled.")) pressEscape(el)
+  return match
 }
 
 const ELEMENT_ACTIONS = new Map<string, ElementAction>([

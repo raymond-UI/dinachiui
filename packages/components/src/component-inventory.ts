@@ -20,6 +20,11 @@ export interface PublicComponentDefinition {
   added?: string
   /** Registers with the agent bridge. `pnpm agent:check` holds it to the conformance suite. */
   agent?: true
+  /**
+   * The marked component this one renders to register, when it registers no control of its
+   * own. `pnpm agent:check` holds it to importing that component and calling no registration.
+   */
+  agentVia?: string
 }
 
 /** How long after `added` a component is still badged as new. */
@@ -72,6 +77,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Input", slug: "input", category: "Form", documented: true, agent: true },
   { name: "Label", slug: "label", category: "Form", documented: true },
   { name: "Link", slug: "link", category: "Navigation", documented: true },
+  { name: "Listbox", slug: "listbox", category: "Form", documented: true, added: "2026-12-22", agent: true },
   { name: "Menu", slug: "menu", category: "Overlay", documented: true, agent: true },
   { name: "Menubar", slug: "menubar", category: "Navigation", documented: true, agent: true },
   { name: "Meter", slug: "meter", category: "Feedback", documented: true },
@@ -79,8 +85,12 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Navigation Menu", slug: "navigation-menu", category: "Navigation", documented: true, agent: true },
   { name: "Number Field", slug: "number-field", category: "Form", documented: true, agent: true },
   { name: "Omnibar", slug: "omnibar", category: "Overlay", documented: true, added: "2026-11-19", agent: true },
+  { name: "Option Cards", slug: "option-cards", category: "Form", documented: true, added: "2026-12-22", agent: true, agentVia: "listbox" },
   { name: "OTP Field", slug: "otp-field", category: "Form", documented: true, agent: true },
   { name: "Pagination", slug: "pagination", category: "Navigation", documented: true, added: "2026-11-18", agent: true },
+  { name: "Password Confirm", slug: "password-confirm", category: "Form", documented: true, added: "2026-12-22", agent: true },
+  { name: "Password Input", slug: "password-input", category: "Form", documented: true, added: "2026-12-22", agent: true },
+  { name: "Password Strength", slug: "password-strength", category: "Form", documented: true, added: "2026-12-22" },
   { name: "Popover", slug: "popover", category: "Overlay", documented: true, agent: true },
   { name: "Preview Card", slug: "preview-card", category: "Overlay", documented: true, agent: true },
   { name: "Progress", slug: "progress", category: "Feedback", documented: true },
@@ -90,7 +100,9 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Separator", slug: "separator", category: "Layout", documented: true },
   { name: "Skeleton", slug: "skeleton", category: "Feedback", documented: true },
   { name: "Slider", slug: "slider", category: "Form", documented: true, agent: true },
+  { name: "Split View", slug: "split-view", category: "Layout", documented: true, added: "2026-12-22", agent: true },
   { name: "Switch", slug: "switch", category: "Form", documented: true, agent: true },
+  { name: "Timezone Picker", slug: "timezone-picker", category: "Form", documented: true, added: "2026-12-22", agent: true, agentVia: "select" },
   { name: "Data Table", slug: "data-table", category: "Display", documented: true, added: "2026-11-18", agent: true },
   { name: "Table", slug: "table", category: "Display", documented: true, added: "2026-11-18" },
   { name: "Tabs", slug: "tabs", category: "Navigation", documented: true, agent: true },
@@ -102,6 +114,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Toggle Group", slug: "toggle-group", category: "Form", documented: true, agent: true },
   { name: "Toolbar", slug: "toolbar", category: "Layout", documented: true },
   { name: "Tooltip", slug: "tooltip", category: "Overlay", documented: true },
+  { name: "Transfer List", slug: "transfer-list", category: "Form", documented: true, added: "2026-12-22", agent: true },
   { name: "Week Strip", slug: "week-strip", category: "Form", documented: true, added: "2026-11-17", agent: true },
   { name: "Year View", slug: "year-view", category: "Display", documented: true, added: "2026-11-17", agent: true },
 
@@ -115,6 +128,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Compare Slider", slug: "compare-slider", category: "Motion", documented: true, added: "2026-08-01", agent: true },
   { name: "Expandable Card", slug: "expandable-card", category: "Motion", documented: true, added: "2026-08-06", agent: true },
   { name: "Hold to Confirm", slug: "hold-to-confirm", category: "Motion", documented: true, added: "2026-08-01", agent: true },
+  { name: "Hold to Reveal", slug: "hold-to-reveal", category: "Motion", documented: true, added: "2026-12-22", agent: true },
   { name: "Load Transition", slug: "load-transition", category: "Motion", documented: true, added: "2026-08-06" },
   { name: "Marquee", slug: "marquee", category: "Motion", documented: true, added: "2026-08-01" },
   { name: "Number Ticker", slug: "number-ticker", category: "Motion", documented: true, added: "2026-08-01" },

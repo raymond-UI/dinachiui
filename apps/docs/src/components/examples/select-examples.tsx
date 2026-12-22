@@ -9,6 +9,7 @@ import {
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectSearch,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
@@ -137,5 +138,39 @@ export function FormSelectExample() {
         {sent !== null && <code className="font-mono text-xs text-muted-foreground">region = &quot;{sent}&quot;</code>}
       </div>
     </form>
+  )
+}
+
+const languages = [
+  { value: "en", label: "English" },
+  { value: "ig", label: "Igbo" },
+  { value: "yo", label: "Yorùbá" },
+  { value: "ha", label: "Hausa" },
+  { value: "sw", label: "Swahili" },
+  { value: "fr", label: "French" },
+  { value: "de", label: "German" },
+  { value: "es", label: "Spanish" },
+  { value: "pt", label: "Portuguese" },
+  { value: "ja", label: "Japanese" },
+  { value: "ko", label: "Korean" },
+  { value: "zh", label: "Mandarin Chinese" },
+]
+
+export function SearchableSelectExample() {
+  return (
+    <div className="w-full max-w-[300px]">
+      <Select items={languages} defaultValue="en" filter>
+        <SelectTrigger aria-label="Language">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent search={<SelectSearch placeholder="Search languages" />}>
+          {languages.map((l) => (
+            <SelectItem key={l.value} value={l.value} showIndicator>
+              {l.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 }

@@ -379,6 +379,14 @@ export function getComponentRegistry(): Record<string, Component> {
       dependencies: ['@base-ui/react', 'class-variance-authority'],
       utilityDependencies: ['cn']
     },
+    listbox: {
+      name: 'listbox',
+      description: 'An inline list to select one or more items from, with groups and keyboard navigation.',
+      files: [{ name: 'listbox.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react', 'lucide-react'],
+      componentDependencies: ['agent'],
+      utilityDependencies: ['cn']
+    },
     menu: {
       name: 'menu',
       description: 'A popup menu for actions and options triggered by a button.',
@@ -426,6 +434,14 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent', 'command-items', 'drawer'],
       utilityDependencies: ['cn']
     },
+    'option-cards': {
+      name: 'option-cards',
+      description: 'A row of rich cards to pick one option from, such as a plan, in three layouts.',
+      files: [{ name: 'option-cards.tsx' }, { name: 'index.ts' }],
+      dependencies: [],
+      componentDependencies: ['listbox'],
+      utilityDependencies: ['cn']
+    },
     'otp-field': {
       name: 'otp-field',
       description: 'A one-time password / verification code input with auto-focus, paste handling, and validation.',
@@ -440,6 +456,30 @@ export function getComponentRegistry(): Record<string, Component> {
       files: [{ name: 'pagination.tsx' }, { name: 'index.ts' }],
       dependencies: ['lucide-react'],
       componentDependencies: ['agent', 'button'],
+      utilityDependencies: ['cn']
+    },
+    'password-confirm': {
+      name: 'password-confirm',
+      description: 'A new password and its confirmation, revealed together by one switch, with a mismatch error.',
+      files: [{ name: 'password-confirm.tsx' }, { name: 'index.ts' }],
+      dependencies: [],
+      componentDependencies: ['agent', 'field', 'password-input', 'switch'],
+      utilityDependencies: ['cn']
+    },
+    'password-input': {
+      name: 'password-input',
+      description: 'A password field with a show and hide toggle that hides again when its form submits.',
+      files: [{ name: 'password-input.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react', 'lucide-react'],
+      componentDependencies: ['agent'],
+      utilityDependencies: ['cn']
+    },
+    'password-strength': {
+      name: 'password-strength',
+      description: 'A new-password field with a strength meter and a checklist of rules that tick off as the user types.',
+      files: [{ name: 'password-strength.tsx' }, { name: 'index.ts' }],
+      dependencies: ['lucide-react'],
+      componentDependencies: ['password-input', 'meter'],
       utilityDependencies: ['cn']
     },
     popover: {
@@ -518,6 +558,13 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent', 'button', 'calendar', 'drawer', 'popover'],
       utilityDependencies: ['cn']
     },
+    'timezone-picker': {
+      name: 'timezone-picker',
+      description: 'A searchable select of IANA timezones by region, showing each offset and local time.',
+      files: [{ name: 'timezone-picker.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react'],
+      componentDependencies: ['agent', 'select']
+    },
     'date-range-picker': {
       name: 'date-range-picker',
       description: 'A trigger naming a range, opening presets beside a calendar, applied on Apply.',
@@ -564,6 +611,14 @@ export function getComponentRegistry(): Record<string, Component> {
       files: [{ name: 'slider.tsx' }, { name: 'index.ts' }],
       dependencies: ['@base-ui/react'],
       componentDependencies: ['agent'],
+      utilityDependencies: ['cn']
+    },
+    'split-view': {
+      name: 'split-view',
+      description: 'A list beside a detail pane that follows the keyboard, with one pane at a time on narrow screens.',
+      files: [{ name: 'split-view.tsx' }, { name: 'index.ts' }],
+      dependencies: ['lucide-react'],
+      componentDependencies: ['agent', 'listbox'],
       utilityDependencies: ['cn']
     },
     switch: {
@@ -641,6 +696,14 @@ export function getComponentRegistry(): Record<string, Component> {
       dependencies: ['@base-ui/react'],
       utilityDependencies: ['cn']
     },
+    'transfer-list': {
+      name: 'transfer-list',
+      description: 'Two lists side by side, with buttons that move selected items between them.',
+      files: [{ name: 'transfer-list.tsx' }, { name: 'index.ts' }],
+      dependencies: ['lucide-react'],
+      componentDependencies: ['agent', 'button', 'listbox'],
+      utilityDependencies: ['cn']
+    },
     // ---- Motion tier ----------------------------------------------------
     // Opt-in. Nothing in the core tier depends on these, and installing a core
     // component never pulls in `motion`.
@@ -701,6 +764,15 @@ export function getComponentRegistry(): Record<string, Component> {
       description: 'A destructive action gated behind a deliberate press-and-hold.',
       files: [{ name: 'hold-to-confirm.tsx' }, { name: 'index.ts' }],
       dependencies: ['@base-ui/react', 'motion'],
+      componentDependencies: ['agent'],
+      utilityDependencies: ['cn'],
+      tier: 'motion'
+    },
+    'hold-to-reveal': {
+      name: 'hold-to-reveal',
+      description: 'A read-only secret that shows only while its eye toggle is pressed and held.',
+      files: [{ name: 'hold-to-reveal.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react', 'lucide-react', 'motion'],
       componentDependencies: ['agent'],
       utilityDependencies: ['cn'],
       tier: 'motion'

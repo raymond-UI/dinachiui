@@ -95,6 +95,7 @@ import {
   MultipleCalendarExample,
 } from '@/components/examples/calendar-examples';
 import { DefaultDatePickerExample, WeekdaysDatePickerExample } from '@/components/examples/date-picker-examples';
+import { DefaultTimezonePickerExample, OfficesTimezonePickerExample } from '@/components/examples/timezone-picker-examples';
 import { DefaultDateRangePickerExample, FutureDateRangePickerExample } from '@/components/examples/date-range-picker-examples';
 import { DefaultMonthPickerExample, RangeMonthPickerExample } from '@/components/examples/month-picker-examples';
 import { DefaultWeekStripExample, BookingsWeekStripExample } from '@/components/examples/week-strip-examples';
@@ -142,6 +143,7 @@ import {
   SelectWithGroupsExample,
   DisabledItemSelectExample,
   FormSelectExample,
+  SearchableSelectExample,
 } from '@/components/examples/select-examples';
 import {
   DefaultTooltipExample,
@@ -204,6 +206,28 @@ import {
   SingleToggleGroupExample,
   ToggleGroupSizesExample
 } from '@/components/examples/toggle-group-examples';
+import {
+  SplitViewInboxExample,
+  SplitViewOpenOnEnterExample,
+  SplitViewControlledExample,
+} from '@/components/examples/split-view-examples';
+import {
+  ListboxGroupsExample,
+  ListboxOptInExample,
+  ListboxHorizontalExample,
+  ListboxControlledExample,
+} from '@/components/examples/listbox-examples';
+import {
+  OptionCardsContrastExample,
+  OptionCardsRowsExample,
+  OptionCardsSpotlightExample,
+  OptionCardsControlledExample,
+} from '@/components/examples/option-cards-examples';
+import {
+  TransferListPermissionsExample,
+  TransferListCustomExample,
+  TransferListControlledExample,
+} from '@/components/examples/transfer-list-examples';
 import {
   DefaultProgressExample,
   ProgressWithLabelExample,
@@ -372,6 +396,23 @@ import {
   HoldToConfirmVariantsExample,
   HoldToConfirmTuningExample,
 } from '@/components/examples/hold-to-confirm-examples';
+import {
+  DefaultHoldToRevealExample,
+  SlowHoldToRevealExample,
+} from '@/components/examples/hold-to-reveal-examples';
+import {
+  DefaultPasswordConfirmExample,
+  ControlledPasswordConfirmExample,
+} from '@/components/examples/password-confirm-examples';
+import {
+  DefaultPasswordStrengthExample,
+  CustomRulesPasswordStrengthExample,
+} from '@/components/examples/password-strength-examples';
+import {
+  DefaultPasswordInputExample,
+  NewPasswordInputExample,
+  ControlledPasswordInputExample,
+} from '@/components/examples/password-input-examples';
 
 export const buttonExamples: ComponentExample[] = [
   {
@@ -2036,6 +2077,45 @@ export function Example() {
       min={new Date()}
       isDateDisabled={(d) => d.getDay() === 0 || d.getDay() === 6}
       placeholder="mon or 24 nov"
+    />
+  );
+}`
+  }
+];
+
+export const timezonePickerExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "Starts on your own zone.",
+    componentId: "timezone-picker-default",
+    code: `import { useState } from 'react';
+import { TimezonePicker } from '@/components/ui/timezone-picker';
+
+export function Example() {
+  const [zone, setZone] = useState<string | null>(null);
+  return (
+    <div className="grid w-80 gap-2">
+      <TimezonePicker label="Timezone" onValueChange={setZone} />
+      <p className="font-mono text-sm text-muted-foreground">{zone ?? "Your own zone"}</p>
+    </div>
+  );
+}`
+  },
+  {
+    name: "Own list",
+    description: "A few offices, with extra names to search by.",
+    componentId: "timezone-picker-offices",
+    code: `import { TimezonePicker } from '@/components/ui/timezone-picker';
+
+const offices = ["America/New_York", "America/Sao_Paulo", "Europe/London", "Africa/Lagos", "Asia/Singapore", "Australia/Sydney"];
+
+export function Example() {
+  return (
+    <TimezonePicker
+      label="Office"
+      timeZones={offices}
+      defaultValue="Europe/London"
+      aliases={{ "Africa/Lagos": ["Abuja"], "Australia/Sydney": ["Melbourne"] }}
     />
   );
 }`
@@ -4179,6 +4259,44 @@ export function Example() {
 }`
   },
   {
+    name: "Searchable",
+    description: "A search field narrows a long list. The value is still one of the options.",
+    componentId: "select-searchable",
+    code: `import { Select, SelectContent, SelectItem, SelectSearch, SelectTrigger, SelectValue } from "@/components/ui/select"
+
+const languages = [
+  { value: "en", label: "English" },
+  { value: "ig", label: "Igbo" },
+  { value: "yo", label: "Yorùbá" },
+  { value: "ha", label: "Hausa" },
+  { value: "sw", label: "Swahili" },
+  { value: "fr", label: "French" },
+  { value: "de", label: "German" },
+  { value: "es", label: "Spanish" },
+  { value: "pt", label: "Portuguese" },
+  { value: "ja", label: "Japanese" },
+  { value: "ko", label: "Korean" },
+  { value: "zh", label: "Mandarin Chinese" },
+]
+
+export function Example() {
+  return (
+    <Select items={languages} defaultValue="en" filter>
+      <SelectTrigger aria-label="Language">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent search={<SelectSearch placeholder="Search languages" />}>
+        {languages.map((l) => (
+          <SelectItem key={l.value} value={l.value} showIndicator>
+            {l.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}`
+  },
+  {
     name: "Multiple",
     description: "Pick several. The value is an array.",
     componentId: "select-multiple",
@@ -5790,6 +5908,649 @@ export function Example() {
   );
 }`
   }
+];
+
+export const splitViewExamples: ComponentExample[] = [
+  {
+    name: "Inbox",
+    description: "Unread marks clear as each message opens. Below md, a press opens the message and Back returns.",
+    componentId: "split-view-inbox",
+    code: `import * as React from "react"
+import { SplitView, SplitViewBack, SplitViewContent, SplitViewEmpty, SplitViewItem, SplitViewItemMeta, SplitViewItemPreview, SplitViewItemTitle, SplitViewList, SplitViewPanel } from "@/components/ui/split-view"
+
+const threads = [
+  {
+    id: "tokens",
+    from: "Adaeze Okafor",
+    initials: "AO",
+    time: "9:41",
+    subject: "Token review for the 1.10 bump",
+    body: [
+      "Ran the full suite against Base UI 1.10.0 this morning. Two failures, both in Slider, both on data-disabled.",
+      "The thumb now carries its own disabled state, so our track styling stopped dimming. A one-line fix, I think. Want me to take it?",
+    ],
+  },
+  {
+    id: "pricing",
+    from: "Marco Bellini",
+    initials: "MB",
+    time: "8:02",
+    subject: "Option Cards in the pricing page",
+    body: [
+      "We tried the cards on the pricing page prototype. Arrow keys selecting as you move felt right.",
+      "One ask: a way to mark a card as recommended without hardcoding the badge.",
+    ],
+  },
+  {
+    id: "rules",
+    from: "Priya Natarajan",
+    initials: "PN",
+    time: "Yesterday",
+    subject: "Agent can read password rules",
+    body: [
+      "The strength checklist exposes each rule to the agent bridge. The agent asked which rules failed and fixed the password on its own.",
+      "Screenshots in the thread.",
+    ],
+  },
+  {
+    id: "week-strip",
+    from: "Tomás Herrera",
+    initials: "TH",
+    time: "Yesterday",
+    subject: "Week Strip on Listbox",
+    body: ["Ported week-strip to the Listbox primitive. Deleted about 120 lines of roving focus code.", "Typeahead now works on day names for free."],
+  },
+  {
+    id: "timezones",
+    from: "Lena Fischer",
+    initials: "LF",
+    time: "Mon",
+    subject: "Timezone aliases",
+    body: ['Should the timezone picker match "CET" to Berlin as well as Paris? Today it only matches the first.'],
+  },
+]
+
+export function Example() {
+  const [value, setValue] = React.useState<string | null>("tokens")
+  const [unread, setUnread] = React.useState(() => new Set(["pricing", "rules"]))
+
+  const open = (id: string | null) => {
+    setValue(id)
+    if (id) setUnread((prev) => new Set([...prev].filter((u) => u !== id)))
+  }
+
+  return (
+    <SplitView value={value} onValueChange={open} className="w-full max-w-3xl">
+      <SplitViewList aria-label="Inbox">
+        {threads.map((t) => (
+          <SplitViewItem key={t.id} value={t.id}>
+            <SplitViewItemTitle>{t.from}</SplitViewItemTitle>
+            <SplitViewItemMeta>
+              {unread.has(t.id) && (
+                <>
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-foreground" />
+                  <span className="sr-only">Unread,</span>
+                </>
+              )}
+              {t.time}
+            </SplitViewItemMeta>
+            <SplitViewItemPreview>{t.subject}</SplitViewItemPreview>
+          </SplitViewItem>
+        ))}
+      </SplitViewList>
+      <SplitViewPanel>
+        <SplitViewBack />
+        {threads.map((t) => (
+          <SplitViewContent key={t.id} value={t.id}>
+            <h3 className="text-xl font-semibold tracking-tight">{t.subject}</h3>
+            <p className="mb-4 mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+              <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-secondary text-[10px] font-semibold text-secondary-foreground">
+                {t.initials}
+              </span>
+              {t.from} · {t.time}
+            </p>
+            {t.body.map((p) => (
+              <p key={p} className="mb-2.5 leading-relaxed">
+                {p}
+              </p>
+            ))}
+          </SplitViewContent>
+        ))}
+        <SplitViewEmpty>Select a message to read it.</SplitViewEmpty>
+      </SplitViewPanel>
+    </SplitView>
+  )
+}`
+  },
+  {
+    name: "Open on Enter",
+    description: "Without activateOnFocus the arrows only move focus; Enter or a click opens. Starts on the empty state.",
+    componentId: "split-view-open-on-enter",
+    code: `import { SplitView, SplitViewBack, SplitViewContent, SplitViewEmpty, SplitViewItem, SplitViewItemMeta, SplitViewItemPreview, SplitViewItemTitle, SplitViewList, SplitViewPanel } from "@/components/ui/split-view"
+
+const releases = [
+  { id: "2.4", title: "Orbit 2.4", date: "Dec 22", summary: "Saved views and a faster search.", notes: ["Save any filter as a view and pin it to the sidebar.", "Search returns in under 100 ms on workspaces of any size."] },
+  { id: "2.3", title: "Orbit 2.3", date: "Nov 30", summary: "Recurring tasks.", notes: ["Tasks can repeat daily, weekly or on chosen weekdays.", "A finished recurring task schedules the next one."] },
+  { id: "2.2", title: "Orbit 2.2", date: "Nov 2", summary: "Guest access for clients.", notes: ["Invite guests to a single project.", "Guests see only what is shared with them."] },
+]
+
+export function Example() {
+  return (
+    <SplitView activateOnFocus={false} className="h-72 w-full max-w-2xl">
+      <SplitViewList aria-label="Releases">
+        {releases.map((r) => (
+          <SplitViewItem key={r.id} value={r.id}>
+            <SplitViewItemTitle>{r.title}</SplitViewItemTitle>
+            <SplitViewItemMeta>{r.date}</SplitViewItemMeta>
+            <SplitViewItemPreview>{r.summary}</SplitViewItemPreview>
+          </SplitViewItem>
+        ))}
+      </SplitViewList>
+      <SplitViewPanel>
+        <SplitViewBack />
+        {releases.map((r) => (
+          <SplitViewContent key={r.id} value={r.id}>
+            <h3 className="mb-3 text-lg font-semibold">{r.title}</h3>
+            <ul className="list-disc space-y-1.5 pl-5">
+              {r.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </SplitViewContent>
+        ))}
+        <SplitViewEmpty>
+          <p className="font-medium text-foreground">No release open</p>
+          <p>Press Enter or click a release to read its notes.</p>
+        </SplitViewEmpty>
+      </SplitViewPanel>
+    </SplitView>
+  )
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Hold the value in state to drive it from outside. A disabled item is skipped.",
+    componentId: "split-view-controlled",
+    code: `import * as React from "react"
+import { Button } from "@/components/ui/button"
+import { SplitView, SplitViewBack, SplitViewContent, SplitViewEmpty, SplitViewItem, SplitViewItemMeta, SplitViewItemPreview, SplitViewItemTitle, SplitViewList, SplitViewPanel } from "@/components/ui/split-view"
+
+const people = [
+  { id: "ada", name: "Ada Obi", role: "Design", email: "ada@orbit.dev" },
+  { id: "sam", name: "Sam Okafor", role: "Engineering", email: "sam@orbit.dev" },
+  { id: "noor", name: "Noor Haddad", role: "Support", email: "noor@orbit.dev" },
+  { id: "jo", name: "Jo Lindqvist", role: "Engineering", email: "jo@orbit.dev", disabled: true },
+]
+
+export function Example() {
+  const [value, setValue] = React.useState<string | null>("sam")
+  const enabled = people.filter((p) => !p.disabled)
+  const index = enabled.findIndex((p) => p.id === value)
+  const step = (by: number) => setValue(enabled[(index + by + enabled.length) % enabled.length].id)
+
+  return (
+    <div className="flex w-full max-w-2xl flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={() => step(-1)}>
+          Previous
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => step(1)}>
+          Next
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setValue(null)}>
+          Clear
+        </Button>
+      </div>
+      <SplitView value={value} onValueChange={setValue} className="h-64">
+        <SplitViewList aria-label="Team">
+          {people.map((p) => (
+            <SplitViewItem key={p.id} value={p.id} disabled={p.disabled}>
+              <SplitViewItemTitle>{p.name}</SplitViewItemTitle>
+              <SplitViewItemMeta>{p.disabled ? "Invited" : null}</SplitViewItemMeta>
+              <SplitViewItemPreview>{p.role}</SplitViewItemPreview>
+            </SplitViewItem>
+          ))}
+        </SplitViewList>
+        <SplitViewPanel>
+          <SplitViewBack />
+          {people.map((p) => (
+            <SplitViewContent key={p.id} value={p.id}>
+              <h3 className="text-lg font-semibold">{p.name}</h3>
+              <p className="text-muted-foreground">{p.role}</p>
+              <p className="mt-4">{p.email}</p>
+            </SplitViewContent>
+          ))}
+          <SplitViewEmpty>Pick someone to see their details.</SplitViewEmpty>
+        </SplitViewPanel>
+      </SplitView>
+    </div>
+  )
+}`
+  },
+];
+
+export const listboxExamples: ComponentExample[] = [
+  {
+    name: "Groups",
+    description: "Several values at once, in labelled groups. A disabled item keeps its state.",
+    componentId: "listbox-groups",
+    code: `import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem, ListboxLabel, ListboxList, ListboxSeparator } from "@/components/ui/listbox"
+
+export function Example() {
+  return (
+    <Listbox multiple defaultValue={["mentions", "replies", "security"]}>
+      <div className="flex w-full max-w-[300px] flex-col gap-2">
+        <ListboxLabel>Notify me about</ListboxLabel>
+        <ListboxList>
+          <ListboxGroup>
+            <ListboxGroupLabel>Activity</ListboxGroupLabel>
+            <ListboxItem value="mentions">
+              Mentions
+              <span className="ml-auto text-xs text-muted-foreground">Instant</span>
+            </ListboxItem>
+            <ListboxItem value="replies">Replies to my comments</ListboxItem>
+            <ListboxItem value="followers">New followers</ListboxItem>
+          </ListboxGroup>
+          <ListboxSeparator />
+          <ListboxGroup>
+            <ListboxGroupLabel>Account</ListboxGroupLabel>
+            <ListboxItem value="digest">
+              Weekly digest
+              <span className="ml-auto text-xs text-muted-foreground">Mondays</span>
+            </ListboxItem>
+            <ListboxItem value="security" disabled>
+              Security alerts
+              <span className="ml-auto text-xs text-muted-foreground">Required</span>
+            </ListboxItem>
+          </ListboxGroup>
+        </ListboxList>
+      </div>
+    </Listbox>
+  )
+}`
+  },
+  {
+    name: "Opt-in multiple",
+    description: "A click selects one; Shift selects a range and Ctrl or Cmd toggles one, as in a file list.",
+    componentId: "listbox-opt-in",
+    code: `import * as React from "react"
+import { Listbox, ListboxItem, ListboxLabel, ListboxList } from "@/components/ui/listbox"
+
+const files = ["README.md", "package.json", "tsconfig.json", "src/index.ts", "src/app.tsx", "vite.config.ts"]
+
+export function Example() {
+  const [selected, setSelected] = React.useState<string[]>(["src/index.ts"])
+  return (
+    <div className="flex w-full max-w-[300px] flex-col gap-2">
+      <Listbox multiple="opt-in" value={selected} onValueChange={setSelected}>
+        <ListboxLabel>Files</ListboxLabel>
+        <ListboxList>
+          {files.map((file) => (
+            <ListboxItem key={file} value={file} className="font-mono text-xs">
+              {file}
+            </ListboxItem>
+          ))}
+        </ListboxList>
+      </Listbox>
+      <p className="text-xs text-muted-foreground">
+        {selected.length} selected. Shift selects a range; Ctrl or Cmd toggles one.
+      </p>
+    </div>
+  )
+}`
+  },
+  {
+    name: "Horizontal",
+    description: "A row that selects as focus moves, styled from data-selected.",
+    componentId: "listbox-horizontal",
+    code: `import { Listbox, ListboxItem, ListboxLabel, ListboxList } from "@/components/ui/listbox"
+
+const sizes = ["XS", "S", "M", "L", "XL"]
+
+export function Example() {
+  return (
+    <Listbox orientation="horizontal" activateOnFocus defaultValue="M">
+      <div className="flex flex-col gap-2">
+        <ListboxLabel>Size</ListboxLabel>
+        <ListboxList>
+          {sizes.map((size) => (
+            <ListboxItem key={size} value={size} showIndicator={false} className="w-10 justify-center data-[selected]:bg-primary data-[selected]:text-primary-foreground">
+              {size}
+            </ListboxItem>
+          ))}
+        </ListboxList>
+      </div>
+    </Listbox>
+  )
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Hold the value in state to read or reset it.",
+    componentId: "listbox-controlled",
+    code: `import * as React from "react"
+import { Listbox, ListboxItem, ListboxLabel, ListboxList } from "@/components/ui/listbox"
+
+const timezones = [
+  { value: "utc", label: "UTC" },
+  { value: "est", label: "Eastern (EST)" },
+  { value: "cet", label: "Central European (CET)" },
+  { value: "jst", label: "Japan (JST)" },
+]
+
+export function Example() {
+  const [value, setValue] = React.useState<string | null>("cet")
+  return (
+    <div className="flex w-full max-w-[300px] flex-col gap-2">
+      <Listbox value={value} onValueChange={setValue}>
+        <ListboxLabel>Timezone</ListboxLabel>
+        <ListboxList>
+          {timezones.map((tz) => (
+            <ListboxItem key={tz.value} value={tz.value}>
+              {tz.label}
+            </ListboxItem>
+          ))}
+        </ListboxList>
+      </Listbox>
+      <p className="text-xs text-muted-foreground">Value: {value ?? "none"}</p>
+    </div>
+  )
+}`
+  },
+];
+
+export const optionCardsExamples: ComponentExample[] = [
+  {
+    name: "Contrast",
+    description: "The default layout. Equal cards side by side; the selected one is raised and the rest fade.",
+    componentId: "option-cards-contrast",
+    code: `import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
+
+const plans = [
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0" },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48" },
+]
+
+export function Example() {
+  return (
+    <div className="w-full max-w-[560px]">
+      <OptionCards label="Plan" defaultValue="pro">
+        {plans.map((plan) => (
+          <OptionCard key={plan.value} value={plan.value}>
+            <OptionCardTitle>{plan.name}</OptionCardTitle>
+            {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+            <OptionCardDescription>{plan.fact}</OptionCardDescription>
+            <OptionCardPrice>
+              {plan.price} <small>/ month</small>
+            </OptionCardPrice>
+          </OptionCard>
+        ))}
+      </OptionCards>
+    </div>
+  )
+}`
+  },
+  {
+    name: "Rows",
+    description: "The same options as rows, moved with the up and down arrows.",
+    componentId: "option-cards-rows",
+    code: `import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
+
+const plans = [
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0" },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48" },
+]
+
+export function Example() {
+  return (
+    <OptionCards label="Plan" layout="rows" defaultValue="pro">
+      {plans.map((plan) => (
+        <OptionCard key={plan.value} value={plan.value}>
+          <OptionCardTitle>{plan.name}</OptionCardTitle>
+          {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+          <OptionCardDescription>{plan.fact}</OptionCardDescription>
+          <OptionCardPrice>
+            {plan.price} <small>/ month</small>
+          </OptionCardPrice>
+        </OptionCard>
+      ))}
+    </OptionCards>
+  )
+}`
+  },
+  {
+    name: "Spotlight",
+    description: "Compact cards with one panel below for the selected option's price and features.",
+    componentId: "option-cards-spotlight",
+    code: `import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardDetail, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
+
+const plans = [
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0", features: ["1 project", "Community support"] },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true, features: ["Unlimited projects", "Agent access", "Email support"] },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
+]
+
+export function Example() {
+  return (
+    <OptionCards label="Plan" layout="spotlight" defaultValue="pro">
+      {plans.map((plan) => (
+        <OptionCard key={plan.value} value={plan.value}>
+          <OptionCardTitle>{plan.name}</OptionCardTitle>
+          {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+          <OptionCardDescription>{plan.fact}</OptionCardDescription>
+          <OptionCardPrice>
+            {plan.price} <small>/ month</small>
+          </OptionCardPrice>
+          <OptionCardDetail>
+            <ul className="grid gap-1">
+              {plan.features.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+          </OptionCardDetail>
+        </OptionCard>
+      ))}
+    </OptionCards>
+  )
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Hold the value in state to show what was picked.",
+    componentId: "option-cards-controlled",
+    code: `import * as React from "react"
+import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
+
+const plans = [
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0" },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48" },
+]
+
+export function Example() {
+  const [plan, setPlan] = React.useState("hobby")
+  const chosen = plans.find((p) => p.value === plan)
+  return (
+    <div className="flex w-full max-w-[560px] flex-col gap-3">
+      <OptionCards label="Plan" value={plan} onValueChange={setPlan}>
+        {plans.map((plan) => (
+          <OptionCard key={plan.value} value={plan.value}>
+            <OptionCardTitle>{plan.name}</OptionCardTitle>
+            {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+            <OptionCardDescription>{plan.fact}</OptionCardDescription>
+            <OptionCardPrice>
+              {plan.price} <small>/ month</small>
+            </OptionCardPrice>
+          </OptionCard>
+        ))}
+      </OptionCards>
+      <p className="text-xs text-muted-foreground">
+        {chosen?.name}, {chosen?.price} a month.
+      </p>
+    </div>
+  )
+}`
+  },
+];
+
+export const transferListExamples: ComponentExample[] = [
+  {
+    name: "Permissions",
+    description: "Grant permissions by moving them across. A disabled item stays where it is.",
+    componentId: "transfer-list-permissions",
+    code: `import { TransferList, TransferListColumn, TransferListCount, TransferListHeader, TransferListLabel, TransferListList, TransferListMoves } from "@/components/ui/transfer-list"
+
+const permissions = [
+  { value: "view-projects", label: "View projects" },
+  { value: "edit-components", label: "Edit components" },
+  { value: "publish-themes", label: "Publish themes" },
+  { value: "manage-tokens", label: "Manage tokens" },
+  { value: "invite-members", label: "Invite members" },
+  { value: "remove-members", label: "Remove members" },
+  { value: "view-billing", label: "View billing", disabled: true },
+  { value: "export-figma", label: "Export Figma kit" },
+  { value: "run-agent", label: "Run agent actions" },
+  { value: "delete-projects", label: "Delete projects" },
+  { value: "manage-keys", label: "Manage API keys" },
+]
+
+export function Example() {
+  return (
+    <div className="w-full max-w-[560px]">
+      <TransferList items={permissions} defaultValue={["view-projects", "edit-components", "run-agent"]}>
+        <TransferListColumn side="source">
+          <TransferListHeader>
+            <TransferListLabel>Available permissions</TransferListLabel>
+            <TransferListCount />
+          </TransferListHeader>
+          <TransferListList empty="Everything is granted" />
+        </TransferListColumn>
+        <TransferListMoves />
+        <TransferListColumn side="target">
+          <TransferListHeader>
+            <TransferListLabel>Granted to Design team</TransferListLabel>
+            <TransferListCount />
+          </TransferListHeader>
+          <TransferListList empty="Nothing granted yet" />
+        </TransferListColumn>
+      </TransferList>
+    </div>
+  )
+}`
+  },
+  {
+    name: "Custom items and buttons",
+    description: "Render rows with renderItem, name the buttons, and cancel a move past a limit.",
+    componentId: "transfer-list-custom",
+    code: `import { TransferList, TransferListColumn, TransferListCount, TransferListHeader, TransferListLabel, TransferListList, TransferListMove, TransferListMoves } from "@/components/ui/transfer-list"
+
+const members = [
+  { value: "ada", label: "Ada Obi", role: "Designer" },
+  { value: "kemi", label: "Kemi Lawal", role: "Engineer" },
+  { value: "tunde", label: "Tunde Bello", role: "Engineer" },
+  { value: "ngozi", label: "Ngozi Eze", role: "Product" },
+  { value: "femi", label: "Femi Ade", role: "Owner", disabled: true },
+]
+const roles = Object.fromEntries(members.map((m) => [m.value, m.role]))
+
+export function Example() {
+  return (
+    <div className="w-full max-w-[520px]">
+      <TransferList
+        items={members}
+        defaultValue={["femi"]}
+        onValueChange={(next, details) => {
+          if (next.length > 3) details.cancel()
+        }}
+      >
+        <TransferListColumn side="source">
+          <TransferListHeader>
+            <TransferListLabel>Workspace</TransferListLabel>
+          </TransferListHeader>
+          <TransferListList
+            className="h-44"
+            renderItem={(item) => (
+              <span className="flex flex-1 justify-between gap-2">
+                {item.label}
+                <span className="text-xs text-muted-foreground">{roles[item.value]}</span>
+              </span>
+            )}
+          />
+        </TransferListColumn>
+        <TransferListMoves>
+          <TransferListMove to="target" aria-label="Add selected to the review" />
+          <TransferListMove to="source" aria-label="Remove selected from the review" />
+        </TransferListMoves>
+        <TransferListColumn side="target">
+          <TransferListHeader>
+            <TransferListLabel>Reviewers</TransferListLabel>
+            <TransferListCount>{(n) => \`\${n} of 3\`}</TransferListCount>
+          </TransferListHeader>
+          <TransferListList className="h-44" empty="Add up to 3 reviewers" />
+        </TransferListColumn>
+      </TransferList>
+    </div>
+  )
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Hold the value in state, and refuse a move with details.cancel().",
+    componentId: "transfer-list-controlled",
+    code: `import * as React from "react"
+import { TransferList, TransferListColumn, TransferListCount, TransferListHeader, TransferListLabel, TransferListList, TransferListMoves } from "@/components/ui/transfer-list"
+
+const permissions = [
+  { value: "view-projects", label: "View projects" },
+  { value: "edit-components", label: "Edit components" },
+  { value: "publish-themes", label: "Publish themes" },
+  { value: "manage-tokens", label: "Manage tokens" },
+  { value: "invite-members", label: "Invite members" },
+  { value: "remove-members", label: "Remove members" },
+  { value: "view-billing", label: "View billing", disabled: true },
+  { value: "export-figma", label: "Export Figma kit" },
+  { value: "run-agent", label: "Run agent actions" },
+  { value: "delete-projects", label: "Delete projects" },
+  { value: "manage-keys", label: "Manage API keys" },
+]
+
+export function Example() {
+  const [granted, setGranted] = React.useState<string[]>(["view-projects"])
+  return (
+    <div className="flex w-full max-w-[560px] flex-col gap-3">
+      <TransferList
+        items={permissions}
+        value={granted}
+        onValueChange={(next, details) => {
+          if (next.includes("delete-projects")) return details.cancel()
+          setGranted(next)
+        }}
+      >
+        <TransferListColumn side="source">
+          <TransferListHeader>
+            <TransferListLabel>Available</TransferListLabel>
+            <TransferListCount />
+          </TransferListHeader>
+          <TransferListList empty="Everything is granted" />
+        </TransferListColumn>
+        <TransferListMoves />
+        <TransferListColumn side="target">
+          <TransferListHeader>
+            <TransferListLabel>Granted</TransferListLabel>
+            <TransferListCount />
+          </TransferListHeader>
+          <TransferListList empty="Nothing granted yet" />
+        </TransferListColumn>
+      </TransferList>
+      <p className="text-xs text-muted-foreground">
+        Delete projects is refused by the app. Granted: {granted.join(", ") || "none"}
+      </p>
+    </div>
+  )
+}`
+  },
 ];
 
 export const toggleGroupExamples: ComponentExample[] = [
@@ -8147,6 +8908,197 @@ export function Example() {
   },
 ];
 
+export const passwordInputExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "A sign-in password with a show and hide toggle. It hides again on submit.",
+    componentId: "password-input-default",
+    code: `import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  return (
+    <form className="w-full max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput name="password" defaultValue="correct-horse-battery" />
+      </Field>
+      <Button type="submit" className="w-full">
+        Sign in
+      </Button>
+    </form>
+  );
+}`
+  },
+  {
+    name: "New password",
+    description: "A new-password field with a description and a length error.",
+    componentId: "password-input-new",
+    code: `import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>New password</FieldLabel>
+      <PasswordInput name="new-password" autoComplete="new-password" required minLength={12} />
+      <FieldDescription>Use 12 or more characters.</FieldDescription>
+      <FieldError match="tooShort">Use 12 or more characters.</FieldError>
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Controlled",
+    description: "The revealed state held by the app.",
+    componentId: "password-input-controlled",
+    code: `import * as React from 'react';
+import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  const [revealed, setRevealed] = React.useState(false);
+  return (
+    <div className="w-full max-w-sm space-y-2">
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput defaultValue="correct-horse-battery" revealed={revealed} onRevealedChange={setRevealed} />
+      </Field>
+      <p className="text-sm text-muted-foreground">{revealed ? "Shown" : "Hidden"}</p>
+    </div>
+  );
+}`
+  },
+];
+
+export const passwordStrengthExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "The default rules: length, case, a number and a symbol.",
+    componentId: "password-strength-default",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordStrength } from "@/components/ui/password-strength";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Create password</FieldLabel>
+      <PasswordStrength name="password" />
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Custom rules",
+    description: "The defaults plus a rule of your own.",
+    componentId: "password-strength-rules",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordStrength, defaultPasswordRules, type PasswordRule } from "@/components/ui/password-strength";
+
+export function Example() {
+  const rules: PasswordRule[] = [
+    ...defaultPasswordRules,
+    { id: "no-name", label: "Not your name", test: (value) => value.length > 0 && !/ada/i.test(value) },
+  ];
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Create password</FieldLabel>
+      <PasswordStrength name="password" rules={rules} />
+    </Field>
+  );
+}`
+  },
+];
+
+export const passwordConfirmExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "Both fields, one reveal switch, and a mismatch error once the confirm field is left.",
+    componentId: "password-confirm-default",
+    code: `import { Button } from "@/components/ui/button";
+import { PasswordConfirm } from "@/components/ui/password-confirm";
+
+export function Example() {
+  return (
+    <form className="w-full max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <PasswordConfirm name="password" confirmName="password-confirm" required />
+      <Button type="submit" className="w-full">
+        Set password
+      </Button>
+    </form>
+  );
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Both values held by the app, which enables Save once they match.",
+    componentId: "password-confirm-controlled",
+    code: `import * as React from 'react';
+import { Button } from "@/components/ui/button";
+import { PasswordConfirm } from "@/components/ui/password-confirm";
+
+export function Example() {
+  const [password, setPassword] = React.useState("");
+  const [confirm, setConfirm] = React.useState("");
+  const ready = password !== "" && password === confirm;
+  return (
+    <div className="w-full max-w-sm space-y-4">
+      <PasswordConfirm
+        value={password}
+        onValueChange={setPassword}
+        confirmValue={confirm}
+        onConfirmValueChange={setConfirm}
+        label="New passphrase"
+        confirmLabel="Repeat passphrase"
+        revealLabel="Show passphrases"
+        mismatchMessage="The passphrases differ"
+      />
+      <Button className="w-full" disabled={!ready}>
+        Save
+      </Button>
+    </div>
+  );
+}`
+  },
+];
+
+export const holdToRevealExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "An API key that shows after a 400ms hold and hides on release.",
+    componentId: "hold-to-reveal-default",
+    code: `import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { HoldToReveal } from "@/components/ui/hold-to-reveal";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Secret key</FieldLabel>
+      <HoldToReveal value="sk_live_51Hq8vT2eZvKYlo2C" />
+      <FieldDescription>Hold the eye, or focus it and hold Space.</FieldDescription>
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Longer hold",
+    description: "A recovery code behind a 1.2 second hold.",
+    componentId: "hold-to-reveal-slow",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { HoldToReveal } from "@/components/ui/hold-to-reveal";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Recovery code</FieldLabel>
+      <HoldToReveal value="7KQ2-M9XD-44PL-ZR8C" duration={1200} toggleLabel="Hold to reveal recovery code" />
+    </Field>
+  );
+}`
+  },
+];
+
 export const exampleComponents = {
   'button-default': DefaultButtonExample,
   'button-variants': ButtonVariantsExample,
@@ -8208,6 +9160,8 @@ export const exampleComponents = {
   'date-picker-default': DefaultDatePickerExample,
   'date-picker-weekdays': WeekdaysDatePickerExample,
   'date-range-picker-default': DefaultDateRangePickerExample,
+  'timezone-picker-default': DefaultTimezonePickerExample,
+  'timezone-picker-offices': OfficesTimezonePickerExample,
   'date-range-picker-future': FutureDateRangePickerExample,
   'month-picker-default': DefaultMonthPickerExample,
   'month-picker-range': RangeMonthPickerExample,
@@ -8261,7 +9215,22 @@ export const exampleComponents = {
   'tabs-controlled': ControlledTabsExample,
   'tabs-indicator': TabsWithIndicatorExample,
   'tabs-disabled': DisabledTabsExample,
+  'split-view-inbox': SplitViewInboxExample,
+  'split-view-open-on-enter': SplitViewOpenOnEnterExample,
+  'split-view-controlled': SplitViewControlledExample,
+  'listbox-groups': ListboxGroupsExample,
+  'listbox-opt-in': ListboxOptInExample,
+  'listbox-horizontal': ListboxHorizontalExample,
+  'listbox-controlled': ListboxControlledExample,
+  'option-cards-contrast': OptionCardsContrastExample,
+  'option-cards-rows': OptionCardsRowsExample,
+  'option-cards-spotlight': OptionCardsSpotlightExample,
+  'option-cards-controlled': OptionCardsControlledExample,
+  'transfer-list-permissions': TransferListPermissionsExample,
+  'transfer-list-custom': TransferListCustomExample,
+  'transfer-list-controlled': TransferListControlledExample,
   'select-controlled': ControlledSelectExample,
+  'select-searchable': SearchableSelectExample,
   'select-multiple': MultipleSelectExample,
   'select-groups': SelectWithGroupsExample,
   'select-disabled-item': DisabledItemSelectExample,
@@ -8410,6 +9379,15 @@ export const exampleComponents = {
   'hold-to-confirm-default': DefaultHoldToConfirmExample,
   'hold-to-confirm-variants': HoldToConfirmVariantsExample,
   'hold-to-confirm-tuning': HoldToConfirmTuningExample,
+  'password-input-default': DefaultPasswordInputExample,
+  'password-input-new': NewPasswordInputExample,
+  'password-input-controlled': ControlledPasswordInputExample,
+  'password-strength-default': DefaultPasswordStrengthExample,
+  'password-strength-rules': CustomRulesPasswordStrengthExample,
+  'password-confirm-default': DefaultPasswordConfirmExample,
+  'password-confirm-controlled': ControlledPasswordConfirmExample,
+  'hold-to-reveal-default': DefaultHoldToRevealExample,
+  'hold-to-reveal-slow': SlowHoldToRevealExample,
 };
 
 export const examplesRegistry = {
@@ -8430,6 +9408,7 @@ export const examplesRegistry = {
   calendar: calendarExamples,
   datePicker: datePickerExamples,
   dateRangePicker: dateRangePickerExamples,
+  timezonePicker: timezonePickerExamples,
   monthPicker: monthPickerExamples,
   weekStrip: weekStripExamples,
   table: tableExamples,
@@ -8449,6 +9428,10 @@ export const examplesRegistry = {
   card: cardExamples,
   dialog: dialogExamples,
   tabs: tabsExamples,
+  splitView: splitViewExamples,
+  listbox: listboxExamples,
+  optionCards: optionCardsExamples,
+  transferList: transferListExamples,
   select: selectExamples,
   tooltip: tooltipExamples,
   menu: menuExamples,
@@ -8495,4 +9478,8 @@ export const examplesRegistry = {
   animatedTabs: animatedTabsExamples,
   compareSlider: compareSliderExamples,
   holdToConfirm: holdToConfirmExamples,
+  passwordInput: passwordInputExamples,
+  passwordStrength: passwordStrengthExamples,
+  passwordConfirm: passwordConfirmExamples,
+  holdToReveal: holdToRevealExamples,
 };

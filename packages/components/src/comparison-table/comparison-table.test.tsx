@@ -283,8 +283,8 @@ agentConformance({
   person: async (user) => {
     await user.click(screen.getByRole('button', { name: 'Yearly' }));
   },
-  // The phone layout's two Base UI selects commit four times on mount on their own.
-  commits: 4,
+  // The phone layout's two Base UI selects commit three times on mount on their own.
+  commits: 3,
 });
 
 describe('ComparisonTable: agent', () => {

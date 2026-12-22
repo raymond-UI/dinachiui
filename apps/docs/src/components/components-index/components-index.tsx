@@ -5,6 +5,7 @@ import Link from "next/link";
 import "./specimens.css";
 import { cn } from "@/lib/utils";
 import { ComponentIcon } from "@/components/component-icon";
+import { componentIconPaths } from "@/lib/component-icons";
 import { SectionIcon } from "@/components/layout/section-icons";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Toggle } from "@/components/ui/toggle";
@@ -239,13 +240,17 @@ function IndexList({ sections }: { sections: IndexSection[] }) {
                   shown?.slug === item.slug && "bg-card",
                 )}
               >
-                <ComponentIcon
-                  slug={item.slug}
-                  className={cn(
-                    "size-[18px] text-muted-foreground/60 transition-colors duration-150",
-                    shown?.slug === item.slug && "text-foreground [--icon-fill:.26]",
-                  )}
-                />
+                {componentIconPaths[item.slug] ? (
+                  <ComponentIcon
+                    slug={item.slug}
+                    className={cn(
+                      "size-[18px] text-muted-foreground/60 transition-colors duration-150",
+                      shown?.slug === item.slug && "text-foreground [--icon-fill:.26]",
+                    )}
+                  />
+                ) : (
+                  <span aria-hidden />
+                )}
                 <span className="flex items-baseline gap-2 text-[15.5px] font-medium tracking-tight text-foreground">
                   {item.title}
                   <Tags item={item} />

@@ -36,9 +36,11 @@ import doc_fieldset from "./fieldset";
 import doc_form from "./form";
 import doc_heat_table from "./heat-table";
 import doc_hold_to_confirm from "./hold-to-confirm";
+import doc_hold_to_reveal from "./hold-to-reveal";
 import doc_input from "./input";
 import doc_label from "./label";
 import doc_link from "./link";
+import doc_listbox from "./listbox";
 import doc_load_transition from "./load-transition";
 import doc_marquee from "./marquee";
 import doc_menu from "./menu";
@@ -49,8 +51,12 @@ import doc_navigation_menu from "./navigation-menu";
 import doc_number_field from "./number-field";
 import doc_number_ticker from "./number-ticker";
 import doc_omnibar from "./omnibar";
+import doc_option_cards from "./option-cards";
 import doc_otp_field from "./otp-field";
 import doc_pagination from "./pagination";
+import doc_password_confirm from "./password-confirm";
+import doc_password_input from "./password-input";
+import doc_password_strength from "./password-strength";
 import doc_popover from "./popover";
 import doc_preview_card from "./preview-card";
 import doc_progress from "./progress";
@@ -64,6 +70,7 @@ import doc_separator from "./separator";
 import doc_skeleton from "./skeleton";
 import doc_slider from "./slider";
 import doc_sortable from "./sortable";
+import doc_split_view from "./split-view";
 import doc_stagger_list from "./stagger-list";
 import doc_streaming_text from "./streaming-text";
 import doc_swipeable_row from "./swipeable-row";
@@ -75,11 +82,13 @@ import doc_text_morph from "./text-morph";
 import doc_text_shimmer from "./text-shimmer";
 import doc_textarea from "./textarea";
 import doc_time_slots from "./time-slots";
+import doc_timezone_picker from "./timezone-picker";
 import doc_toast from "./toast";
 import doc_toggle from "./toggle";
 import doc_toggle_group from "./toggle-group";
 import doc_toolbar from "./toolbar";
 import doc_tooltip from "./tooltip";
+import doc_transfer_list from "./transfer-list";
 import doc_week_strip from "./week-strip";
 import doc_year_view from "./year-view";
 
@@ -120,9 +129,11 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "form": doc_form,
   "heat-table": doc_heat_table,
   "hold-to-confirm": doc_hold_to_confirm,
+  "hold-to-reveal": doc_hold_to_reveal,
   "input": doc_input,
   "label": doc_label,
   "link": doc_link,
+  "listbox": doc_listbox,
   "load-transition": doc_load_transition,
   "marquee": doc_marquee,
   "menu": doc_menu,
@@ -133,8 +144,12 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "number-field": doc_number_field,
   "number-ticker": doc_number_ticker,
   "omnibar": doc_omnibar,
+  "option-cards": doc_option_cards,
   "otp-field": doc_otp_field,
   "pagination": doc_pagination,
+  "password-confirm": doc_password_confirm,
+  "password-input": doc_password_input,
+  "password-strength": doc_password_strength,
   "popover": doc_popover,
   "preview-card": doc_preview_card,
   "progress": doc_progress,
@@ -148,6 +163,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "skeleton": doc_skeleton,
   "slider": doc_slider,
   "sortable": doc_sortable,
+  "split-view": doc_split_view,
   "stagger-list": doc_stagger_list,
   "streaming-text": doc_streaming_text,
   "swipeable-row": doc_swipeable_row,
@@ -159,11 +175,13 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "text-shimmer": doc_text_shimmer,
   "textarea": doc_textarea,
   "time-slots": doc_time_slots,
+  "timezone-picker": doc_timezone_picker,
   "toast": doc_toast,
   "toggle": doc_toggle,
   "toggle-group": doc_toggle_group,
   "toolbar": doc_toolbar,
   "tooltip": doc_tooltip,
+  "transfer-list": doc_transfer_list,
   "week-strip": doc_week_strip,
   "year-view": doc_year_view,
 };
