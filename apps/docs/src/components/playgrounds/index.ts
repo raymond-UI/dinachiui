@@ -37,6 +37,7 @@ import pg_fieldset from "./fieldset";
 import pg_form from "./form";
 import pg_heat_table from "./heat-table";
 import pg_hold_to_confirm from "./hold-to-confirm";
+import pg_hold_to_reveal from "./hold-to-reveal";
 import pg_input from "./input";
 import pg_label from "./label";
 import pg_link from "./link";
@@ -124,6 +125,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "form": pg_form,
   "heat-table": pg_heat_table,
   "hold-to-confirm": pg_hold_to_confirm,
+  "hold-to-reveal": pg_hold_to_reveal,
   "input": pg_input,
   "label": pg_label,
   "link": pg_link,

@@ -729,6 +729,15 @@ export function getComponentRegistry(): Record<string, Component> {
       utilityDependencies: ['cn'],
       tier: 'motion'
     },
+    'hold-to-reveal': {
+      name: 'hold-to-reveal',
+      description: 'A read-only secret that shows only while its eye toggle is pressed and held.',
+      files: [{ name: 'hold-to-reveal.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react', 'lucide-react', 'motion'],
+      componentDependencies: ['agent'],
+      utilityDependencies: ['cn'],
+      tier: 'motion'
+    },
     'load-transition': {
       name: 'load-transition',
       description: 'The handover from skeleton to content, without the height jump.',

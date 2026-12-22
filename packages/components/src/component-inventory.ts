@@ -118,6 +118,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Compare Slider", slug: "compare-slider", category: "Motion", documented: true, added: "2026-08-01", agent: true },
   { name: "Expandable Card", slug: "expandable-card", category: "Motion", documented: true, added: "2026-08-06", agent: true },
   { name: "Hold to Confirm", slug: "hold-to-confirm", category: "Motion", documented: true, added: "2026-08-01", agent: true },
+  { name: "Hold to Reveal", slug: "hold-to-reveal", category: "Motion", documented: true, added: "2026-12-22", agent: true },
   { name: "Load Transition", slug: "load-transition", category: "Motion", documented: true, added: "2026-08-06" },
   { name: "Marquee", slug: "marquee", category: "Motion", documented: true, added: "2026-08-01" },
   { name: "Number Ticker", slug: "number-ticker", category: "Motion", documented: true, added: "2026-08-01" },

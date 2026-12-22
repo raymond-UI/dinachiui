@@ -373,6 +373,10 @@ import {
   HoldToConfirmTuningExample,
 } from '@/components/examples/hold-to-confirm-examples';
 import {
+  DefaultHoldToRevealExample,
+  SlowHoldToRevealExample,
+} from '@/components/examples/hold-to-reveal-examples';
+import {
   DefaultPasswordConfirmExample,
   ControlledPasswordConfirmExample,
 } from '@/components/examples/password-confirm-examples';
@@ -8315,6 +8319,42 @@ export function Example() {
   },
 ];
 
+export const holdToRevealExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "An API key that shows after a 400ms hold and hides on release.",
+    componentId: "hold-to-reveal-default",
+    code: `import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { HoldToReveal } from "@/components/ui/hold-to-reveal";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Secret key</FieldLabel>
+      <HoldToReveal value="sk_live_51Hq8vT2eZvKYlo2C" />
+      <FieldDescription>Hold the eye, or focus it and hold Space.</FieldDescription>
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Longer hold",
+    description: "A recovery code behind a 1.2 second hold.",
+    componentId: "hold-to-reveal-slow",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { HoldToReveal } from "@/components/ui/hold-to-reveal";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Recovery code</FieldLabel>
+      <HoldToReveal value="7KQ2-M9XD-44PL-ZR8C" duration={1200} toggleLabel="Hold to reveal recovery code" />
+    </Field>
+  );
+}`
+  },
+];
+
 export const exampleComponents = {
   'button-default': DefaultButtonExample,
   'button-variants': ButtonVariantsExample,
@@ -8585,6 +8625,8 @@ export const exampleComponents = {
   'password-strength-rules': CustomRulesPasswordStrengthExample,
   'password-confirm-default': DefaultPasswordConfirmExample,
   'password-confirm-controlled': ControlledPasswordConfirmExample,
+  'hold-to-reveal-default': DefaultHoldToRevealExample,
+  'hold-to-reveal-slow': SlowHoldToRevealExample,
 };
 
 export const examplesRegistry = {
@@ -8673,4 +8715,5 @@ export const examplesRegistry = {
   passwordInput: passwordInputExamples,
   passwordStrength: passwordStrengthExamples,
   passwordConfirm: passwordConfirmExamples,
+  holdToReveal: holdToRevealExamples,
 };

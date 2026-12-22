@@ -105,6 +105,7 @@ component's page as markdown: parts, props, examples and accessibility.
 - `compare-slider` (motion, agent): A draggable divider for comparing two layers side by side. [docs](https://www.dinachi.dev/docs/components/compare-slider.md)
 - `expandable-card` (motion, agent): A card that opens into its own detail view using a shared layout animation. [docs](https://www.dinachi.dev/docs/components/expandable-card.md)
 - `hold-to-confirm` (motion, agent): A destructive action gated behind a deliberate press-and-hold. [docs](https://www.dinachi.dev/docs/components/hold-to-confirm.md)
+- `hold-to-reveal` (motion, agent): A read-only secret that shows only while its eye toggle is pressed and held. [docs](https://www.dinachi.dev/docs/components/hold-to-reveal.md)
 - `load-transition` (motion): The handover from skeleton to content, without the height jump. [docs](https://www.dinachi.dev/docs/components/load-transition.md)
 - `marquee` (motion): A seamless looping ticker that pauses on hover and focus. [docs](https://www.dinachi.dev/docs/components/marquee.md)
 - `number-ticker` (motion): A number that springs to its value with tabular figures. [docs](https://www.dinachi.dev/docs/components/number-ticker.md)
