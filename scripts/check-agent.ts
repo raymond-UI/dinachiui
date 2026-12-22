@@ -100,8 +100,9 @@ for (const slug of marked) {
   if (!fs.existsSync(test) || !fs.readFileSync(test, "utf8").includes("agentConformance(")) {
     failures.push(`${slug}: does not run agentConformance in ${slug}.test.tsx.`)
   }
-  if (!registry[slug]?.componentDependencies?.includes("agent")) {
-    failures.push(`${slug}: its registry entry does not list "agent" in componentDependencies.`)
+  const installs = registry[slug]?.componentDependencies ?? []
+  if (!installs.includes("agent") && !(via && installs.includes(via))) {
+    failures.push(`${slug}: its registry entry lists neither "agent" nor its agentVia component in componentDependencies.`)
   }
 
   const grown = (await gzipped(file)) - (await gzipped(file, false))
