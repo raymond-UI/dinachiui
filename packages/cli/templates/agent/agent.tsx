@@ -325,8 +325,7 @@ function isHidden(el: Element): boolean {
   if (hidden && !isToast(hidden)) return true
   // Laid out with display: none, as a pane a breakpoint hides is.
   if (el.checkVisibility?.() === false) return true
-  if (el instanceof HTMLInputElement && el.type === "hidden") return true
-  return false
+  return el instanceof HTMLInputElement && el.type === "hidden"
 }
 
 const KIND_BY_ROLE = new Map<string, AgentComponentKind | "option">([
@@ -440,19 +439,11 @@ function isDisabled(el: Element): boolean {
   return el.getAttribute("aria-disabled") === "true" || el.hasAttribute("data-disabled")
 }
 
-function listboxOf(trigger: Element): Element | null {
-  const id = trigger.getAttribute("aria-controls")
-  const byId = id ? trigger.ownerDocument.getElementById(id) : null
-  if (byId) return byId.matches('[role=listbox]') ? byId : byId.querySelector('[role=listbox]')
-  return null
-}
-
+/** Options under what the trigger controls: its listbox, or a popup holding one. */
 function optionsOf(trigger: Element): HTMLElement[] {
-  const listbox = listboxOf(trigger)
-  const scope = listbox ?? trigger.ownerDocument
-  return Array.from(scope.querySelectorAll<HTMLElement>('[role=option]')).filter(
-    (o) => !isHidden(o)
-  )
+  const id = trigger.getAttribute("aria-controls")
+  const scope = (id && trigger.ownerDocument.getElementById(id)) || trigger.ownerDocument
+  return Array.from(scope.querySelectorAll<HTMLElement>('[role=option]')).filter((o) => !isHidden(o))
 }
 
 const ACTIONS_BY_KIND: Partial<Record<AgentComponentKind, string[]>> = {
@@ -582,16 +573,12 @@ function withTimeout(
       controller.abort()
       resolve(false)
     }, timeout)
-    Promise.resolve(allow(step, { signal: controller.signal })).then(
-      (ok) => {
+    Promise.resolve(allow(step, { signal: controller.signal }))
+      .catch(() => false)
+      .then((ok) => {
         clearTimeout(timer)
         resolve(ok)
-      },
-      () => {
-        clearTimeout(timer)
-        resolve(false)
-      }
-    )
+      })
   })
 }
 
@@ -782,7 +769,9 @@ export function matchAgentChoice<Value>(choices: AgentChoice<Value>[], wanted: u
   const want = String(wanted ?? "").toLowerCase()
   const match =
     choices.find((c) => c.label.toLowerCase() === want) ?? choices.find((c) => String(c.value).toLowerCase() === want)
-  if (!match) return `No option "${String(wanted)}". Options: ${choices.map((c) => c.label).join(", ")}.`
+  const more = choices.length - ITEM_LIMIT
+  if (!match)
+    return `No option "${String(wanted)}". Options: ${choices.slice(0, ITEM_LIMIT).map((c) => c.label).join(", ")}${more > 0 ? ` and ${more} more` : ""}.`
   if (match.disabled) return `Option "${match.label}" is disabled.`
   return match
 }
@@ -1586,29 +1575,18 @@ function pressOnce(el: Element): null {
   return null
 }
 
-function findOption(options: HTMLElement[], wanted: string): HTMLElement | undefined {
-  return (
-    options.find((o) => matches(textOf(o), wanted)) ??
-    options.find((o) => matches(o.getAttribute("data-value") ?? "", wanted))
-  )
-}
-
 async function selectOption(el: Element, entry: AgentComponent, args: unknown[]): Promise<string | null> {
-  const wanted = String(args[0] ?? "")
   if (!isExpanded(el)) press(el as HTMLElement)
   const options = await waitForAgent(() => {
     const found = optionsOf(el)
     return found.length ? found : null
   })
   if (!options) return `"${entry.label}" did not open.`
-  const option = findOption(options, wanted)
-  if (!option) {
-    pressEscape(el)
-    return `"${entry.label}" has no option "${wanted}". Options: ${options.map(textOf).join(", ")}.`
-  }
-  if (isDisabled(option)) return `Option "${wanted}" is disabled.`
-  press(option)
-  return null
+  const choices = options.map((o) => ({ value: o.getAttribute("data-value") ?? "", label: textOf(o), disabled: isDisabled(o) }))
+  const match = matchAgentChoice(choices, args[0])
+  if (typeof match !== "string") return pressOnce(options[choices.indexOf(match as never)])
+  if (!match.endsWith("disabled.")) pressEscape(el)
+  return match
 }
 
 const ELEMENT_ACTIONS = new Map<string, ElementAction>([

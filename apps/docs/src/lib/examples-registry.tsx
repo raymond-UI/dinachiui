@@ -95,6 +95,7 @@ import {
   MultipleCalendarExample,
 } from '@/components/examples/calendar-examples';
 import { DefaultDatePickerExample, WeekdaysDatePickerExample } from '@/components/examples/date-picker-examples';
+import { DefaultTimezonePickerExample, OfficesTimezonePickerExample } from '@/components/examples/timezone-picker-examples';
 import { DefaultDateRangePickerExample, FutureDateRangePickerExample } from '@/components/examples/date-range-picker-examples';
 import { DefaultMonthPickerExample, RangeMonthPickerExample } from '@/components/examples/month-picker-examples';
 import { DefaultWeekStripExample, BookingsWeekStripExample } from '@/components/examples/week-strip-examples';
@@ -142,6 +143,7 @@ import {
   SelectWithGroupsExample,
   DisabledItemSelectExample,
   FormSelectExample,
+  SearchableSelectExample,
 } from '@/components/examples/select-examples';
 import {
   DefaultTooltipExample,
@@ -383,6 +385,23 @@ import {
   HoldToConfirmVariantsExample,
   HoldToConfirmTuningExample,
 } from '@/components/examples/hold-to-confirm-examples';
+import {
+  DefaultHoldToRevealExample,
+  SlowHoldToRevealExample,
+} from '@/components/examples/hold-to-reveal-examples';
+import {
+  DefaultPasswordConfirmExample,
+  ControlledPasswordConfirmExample,
+} from '@/components/examples/password-confirm-examples';
+import {
+  DefaultPasswordStrengthExample,
+  CustomRulesPasswordStrengthExample,
+} from '@/components/examples/password-strength-examples';
+import {
+  DefaultPasswordInputExample,
+  NewPasswordInputExample,
+  ControlledPasswordInputExample,
+} from '@/components/examples/password-input-examples';
 
 export const buttonExamples: ComponentExample[] = [
   {
@@ -2047,6 +2066,45 @@ export function Example() {
       min={new Date()}
       isDateDisabled={(d) => d.getDay() === 0 || d.getDay() === 6}
       placeholder="mon or 24 nov"
+    />
+  );
+}`
+  }
+];
+
+export const timezonePickerExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "Starts on your own zone.",
+    componentId: "timezone-picker-default",
+    code: `import { useState } from 'react';
+import { TimezonePicker } from '@/components/ui/timezone-picker';
+
+export function Example() {
+  const [zone, setZone] = useState<string | null>(null);
+  return (
+    <div className="grid w-80 gap-2">
+      <TimezonePicker label="Timezone" onValueChange={setZone} />
+      <p className="font-mono text-sm text-muted-foreground">{zone ?? "Your own zone"}</p>
+    </div>
+  );
+}`
+  },
+  {
+    name: "Own list",
+    description: "A few offices, with extra names to search by.",
+    componentId: "timezone-picker-offices",
+    code: `import { TimezonePicker } from '@/components/ui/timezone-picker';
+
+const offices = ["America/New_York", "America/Sao_Paulo", "Europe/London", "Africa/Lagos", "Asia/Singapore", "Australia/Sydney"];
+
+export function Example() {
+  return (
+    <TimezonePicker
+      label="Office"
+      timeZones={offices}
+      defaultValue="Europe/London"
+      aliases={{ "Africa/Lagos": ["Abuja"], "Australia/Sydney": ["Melbourne"] }}
     />
   );
 }`
@@ -4186,6 +4244,44 @@ export function Example() {
       </Select>
       <Button variant="ghost" onClick={() => setRegion(null)}>Clear</Button>
     </div>
+  )
+}`
+  },
+  {
+    name: "Searchable",
+    description: "A search field narrows a long list. The value is still one of the options.",
+    componentId: "select-searchable",
+    code: `import { Select, SelectContent, SelectItem, SelectSearch, SelectTrigger, SelectValue } from "@/components/ui/select"
+
+const languages = [
+  { value: "en", label: "English" },
+  { value: "ig", label: "Igbo" },
+  { value: "yo", label: "Yorùbá" },
+  { value: "ha", label: "Hausa" },
+  { value: "sw", label: "Swahili" },
+  { value: "fr", label: "French" },
+  { value: "de", label: "German" },
+  { value: "es", label: "Spanish" },
+  { value: "pt", label: "Portuguese" },
+  { value: "ja", label: "Japanese" },
+  { value: "ko", label: "Korean" },
+  { value: "zh", label: "Mandarin Chinese" },
+]
+
+export function Example() {
+  return (
+    <Select items={languages} defaultValue="en" filter>
+      <SelectTrigger aria-label="Language">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent search={<SelectSearch placeholder="Search languages" />}>
+        {languages.map((l) => (
+          <SelectItem key={l.value} value={l.value} showIndicator>
+            {l.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }`
   },
@@ -8507,6 +8603,197 @@ export function Example() {
   },
 ];
 
+export const passwordInputExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "A sign-in password with a show and hide toggle. It hides again on submit.",
+    componentId: "password-input-default",
+    code: `import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  return (
+    <form className="w-full max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput name="password" defaultValue="correct-horse-battery" />
+      </Field>
+      <Button type="submit" className="w-full">
+        Sign in
+      </Button>
+    </form>
+  );
+}`
+  },
+  {
+    name: "New password",
+    description: "A new-password field with a description and a length error.",
+    componentId: "password-input-new",
+    code: `import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>New password</FieldLabel>
+      <PasswordInput name="new-password" autoComplete="new-password" required minLength={12} />
+      <FieldDescription>Use 12 or more characters.</FieldDescription>
+      <FieldError match="tooShort">Use 12 or more characters.</FieldError>
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Controlled",
+    description: "The revealed state held by the app.",
+    componentId: "password-input-controlled",
+    code: `import * as React from 'react';
+import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  const [revealed, setRevealed] = React.useState(false);
+  return (
+    <div className="w-full max-w-sm space-y-2">
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput defaultValue="correct-horse-battery" revealed={revealed} onRevealedChange={setRevealed} />
+      </Field>
+      <p className="text-sm text-muted-foreground">{revealed ? "Shown" : "Hidden"}</p>
+    </div>
+  );
+}`
+  },
+];
+
+export const passwordStrengthExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "The default rules: length, case, a number and a symbol.",
+    componentId: "password-strength-default",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordStrength } from "@/components/ui/password-strength";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Create password</FieldLabel>
+      <PasswordStrength name="password" />
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Custom rules",
+    description: "The defaults plus a rule of your own.",
+    componentId: "password-strength-rules",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordStrength, defaultPasswordRules, type PasswordRule } from "@/components/ui/password-strength";
+
+export function Example() {
+  const rules: PasswordRule[] = [
+    ...defaultPasswordRules,
+    { id: "no-name", label: "Not your name", test: (value) => value.length > 0 && !/ada/i.test(value) },
+  ];
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Create password</FieldLabel>
+      <PasswordStrength name="password" rules={rules} />
+    </Field>
+  );
+}`
+  },
+];
+
+export const passwordConfirmExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "Both fields, one reveal switch, and a mismatch error once the confirm field is left.",
+    componentId: "password-confirm-default",
+    code: `import { Button } from "@/components/ui/button";
+import { PasswordConfirm } from "@/components/ui/password-confirm";
+
+export function Example() {
+  return (
+    <form className="w-full max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <PasswordConfirm name="password" confirmName="password-confirm" required />
+      <Button type="submit" className="w-full">
+        Set password
+      </Button>
+    </form>
+  );
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Both values held by the app, which enables Save once they match.",
+    componentId: "password-confirm-controlled",
+    code: `import * as React from 'react';
+import { Button } from "@/components/ui/button";
+import { PasswordConfirm } from "@/components/ui/password-confirm";
+
+export function Example() {
+  const [password, setPassword] = React.useState("");
+  const [confirm, setConfirm] = React.useState("");
+  const ready = password !== "" && password === confirm;
+  return (
+    <div className="w-full max-w-sm space-y-4">
+      <PasswordConfirm
+        value={password}
+        onValueChange={setPassword}
+        confirmValue={confirm}
+        onConfirmValueChange={setConfirm}
+        label="New passphrase"
+        confirmLabel="Repeat passphrase"
+        revealLabel="Show passphrases"
+        mismatchMessage="The passphrases differ"
+      />
+      <Button className="w-full" disabled={!ready}>
+        Save
+      </Button>
+    </div>
+  );
+}`
+  },
+];
+
+export const holdToRevealExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "An API key that shows after a 400ms hold and hides on release.",
+    componentId: "hold-to-reveal-default",
+    code: `import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { HoldToReveal } from "@/components/ui/hold-to-reveal";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Secret key</FieldLabel>
+      <HoldToReveal value="sk_live_51Hq8vT2eZvKYlo2C" />
+      <FieldDescription>Hold the eye, or focus it and hold Space.</FieldDescription>
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Longer hold",
+    description: "A recovery code behind a 1.2 second hold.",
+    componentId: "hold-to-reveal-slow",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { HoldToReveal } from "@/components/ui/hold-to-reveal";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Recovery code</FieldLabel>
+      <HoldToReveal value="7KQ2-M9XD-44PL-ZR8C" duration={1200} toggleLabel="Hold to reveal recovery code" />
+    </Field>
+  );
+}`
+  },
+];
+
 export const exampleComponents = {
   'button-default': DefaultButtonExample,
   'button-variants': ButtonVariantsExample,
@@ -8568,6 +8855,8 @@ export const exampleComponents = {
   'date-picker-default': DefaultDatePickerExample,
   'date-picker-weekdays': WeekdaysDatePickerExample,
   'date-range-picker-default': DefaultDateRangePickerExample,
+  'timezone-picker-default': DefaultTimezonePickerExample,
+  'timezone-picker-offices': OfficesTimezonePickerExample,
   'date-range-picker-future': FutureDateRangePickerExample,
   'month-picker-default': DefaultMonthPickerExample,
   'month-picker-range': RangeMonthPickerExample,
@@ -8629,6 +8918,7 @@ export const exampleComponents = {
   'listbox-horizontal': ListboxHorizontalExample,
   'listbox-controlled': ListboxControlledExample,
   'select-controlled': ControlledSelectExample,
+  'select-searchable': SearchableSelectExample,
   'select-multiple': MultipleSelectExample,
   'select-groups': SelectWithGroupsExample,
   'select-disabled-item': DisabledItemSelectExample,
@@ -8777,6 +9067,15 @@ export const exampleComponents = {
   'hold-to-confirm-default': DefaultHoldToConfirmExample,
   'hold-to-confirm-variants': HoldToConfirmVariantsExample,
   'hold-to-confirm-tuning': HoldToConfirmTuningExample,
+  'password-input-default': DefaultPasswordInputExample,
+  'password-input-new': NewPasswordInputExample,
+  'password-input-controlled': ControlledPasswordInputExample,
+  'password-strength-default': DefaultPasswordStrengthExample,
+  'password-strength-rules': CustomRulesPasswordStrengthExample,
+  'password-confirm-default': DefaultPasswordConfirmExample,
+  'password-confirm-controlled': ControlledPasswordConfirmExample,
+  'hold-to-reveal-default': DefaultHoldToRevealExample,
+  'hold-to-reveal-slow': SlowHoldToRevealExample,
 };
 
 export const examplesRegistry = {
@@ -8797,6 +9096,7 @@ export const examplesRegistry = {
   calendar: calendarExamples,
   datePicker: datePickerExamples,
   dateRangePicker: dateRangePickerExamples,
+  timezonePicker: timezonePickerExamples,
   monthPicker: monthPickerExamples,
   weekStrip: weekStripExamples,
   table: tableExamples,
@@ -8864,4 +9164,8 @@ export const examplesRegistry = {
   animatedTabs: animatedTabsExamples,
   compareSlider: compareSliderExamples,
   holdToConfirm: holdToConfirmExamples,
+  passwordInput: passwordInputExamples,
+  passwordStrength: passwordStrengthExamples,
+  passwordConfirm: passwordConfirmExamples,
+  holdToReveal: holdToRevealExamples,
 };
