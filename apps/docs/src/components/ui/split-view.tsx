@@ -11,9 +11,8 @@ type SplitViewChangeDetails = Parameters<NonNullable<ListboxProps<string>["onVal
 /** Below the `md` breakpoint one pane shows at a time: the list, or the detail it opened. */
 type SplitViewView = "list" | "detail"
 
+/** What never changes after mount, so the items that read it skip a change of selection. */
 interface SplitViewContextValue {
-  value: string | null
-  view: SplitViewView
   /** Builds the id of a part that belongs to the item with this value. */
   idFor: (value: string, part: string) => string
   open: (value: string) => void
@@ -30,13 +29,25 @@ interface SplitViewItemContextValue {
   register: (part: SplitViewItemPart) => () => void
 }
 
+interface SplitViewStateValue {
+  value: string | null
+  view: SplitViewView
+}
+
 const SplitViewContext = React.createContext<SplitViewContextValue | null>(null)
+const SplitViewStateContext = React.createContext<SplitViewStateValue | null>(null)
 const SplitViewItemContext = React.createContext<SplitViewItemContextValue | null>(null)
 
 function useSplitView(part: string): SplitViewContextValue {
   const context = React.useContext(SplitViewContext)
   if (!context) throw new Error(`${part} must be used inside SplitView.`)
   return context
+}
+
+function useSplitViewState(part: string): SplitViewStateValue {
+  const state = React.useContext(SplitViewStateContext)
+  if (!state) throw new Error(`${part} must be used inside SplitView.`)
+  return state
 }
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
@@ -104,8 +115,6 @@ const SplitView = React.forwardRef<HTMLDivElement, SplitViewProps>(
 
     const context = React.useMemo<SplitViewContextValue>(
       () => ({
-        value,
-        view,
         idFor: (item, part) => `${id}-${encodeURIComponent(item)}-${part}`,
         open: (item) => {
           focusOn.current = "detail"
@@ -118,8 +127,9 @@ const SplitView = React.forwardRef<HTMLDivElement, SplitViewProps>(
         list,
         panel,
       }),
-      [value, view, id]
+      [id]
     )
+    const state = React.useMemo<SplitViewStateValue>(() => ({ value, view }), [value, view])
 
     // Focus follows the pane that replaced the one holding it. When both panes show, it stays.
     useIsomorphicLayoutEffect(() => {
@@ -132,26 +142,28 @@ const SplitView = React.forwardRef<HTMLDivElement, SplitViewProps>(
 
     return (
       <SplitViewContext.Provider value={context}>
-        <Listbox<string>
-          value={value}
-          onValueChange={change}
-          activateOnFocus={activateOnFocus}
-          disabled={disabled}
-        >
-          <div
-            ref={ref}
-            data-slot="split-view"
-            data-view={view}
-            className={cn(
-              "grid h-96 grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-md border border-input bg-background text-foreground",
-              "md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]",
-              className
-            )}
-            {...props}
+        <SplitViewStateContext.Provider value={state}>
+          <Listbox<string>
+            value={value}
+            onValueChange={change}
+            activateOnFocus={activateOnFocus}
+            disabled={disabled}
           >
-            {children}
-          </div>
-        </Listbox>
+            <div
+              ref={ref}
+              data-slot="split-view"
+              data-view={view}
+              className={cn(
+                "grid h-96 grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-md border border-input bg-background text-foreground",
+                "md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]",
+                className
+              )}
+              {...props}
+            >
+              {children}
+            </div>
+          </Listbox>
+        </SplitViewStateContext.Provider>
       </SplitViewContext.Provider>
     )
   }
@@ -186,7 +198,8 @@ type SplitViewListProps = React.ComponentPropsWithoutRef<typeof ListboxList>
 /** The listbox. Name it with `aria-label`; the agent finds it by that name. */
 const SplitViewList = React.forwardRef<React.ComponentRef<typeof ListboxList>, SplitViewListProps>(
   ({ className, ...props }, ref) => {
-    const { view, list } = useSplitView("SplitViewList")
+    const { list } = useSplitView("SplitViewList")
+    const { view } = useSplitViewState("SplitViewList")
     return (
       <ListboxList
         ref={useMergedRef(ref, list)}
@@ -319,7 +332,8 @@ SplitViewItemMeta.displayName = "SplitViewItemMeta"
 /** The pane beside the list. Holds SplitViewBack, each SplitViewContent and SplitViewEmpty. */
 const SplitViewPanel = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
   ({ className, ...props }, ref) => {
-    const { view, panel } = useSplitView("SplitViewPanel")
+    const { panel } = useSplitView("SplitViewPanel")
+    const { view } = useSplitViewState("SplitViewPanel")
     return (
       <div
         ref={useMergedRef(ref, panel)}
@@ -348,11 +362,16 @@ type SplitViewContentProps = React.ComponentPropsWithoutRef<"div"> & {
  * by the item's title, and the agent reads it as one: labelled by the title, its text as
  * the value, and any control inside it reported as `in` that item.
  */
-const SplitViewContent = React.forwardRef<HTMLDivElement, SplitViewContentProps>(
+const SplitViewContent = React.forwardRef<HTMLDivElement, SplitViewContentProps>((props, ref) => {
+  const { value: selected } = useSplitViewState("SplitViewContent")
+  return selected === props.value ? <SelectedContent ref={ref} {...props} /> : null
+})
+SplitViewContent.displayName = "SplitViewContent"
+
+const SelectedContent = React.forwardRef<HTMLDivElement, SplitViewContentProps>(
   ({ className, value, ...props }, ref) => {
-    const { value: selected, idFor } = useSplitView("SplitViewContent")
+    const { idFor } = useSplitView("SplitViewContent")
     const element = React.useRef<HTMLDivElement | null>(null)
-    const mergedRef = useMergedRef(ref, element)
 
     useAgentControl(() => {
       const el = element.current
@@ -360,10 +379,9 @@ const SplitViewContent = React.forwardRef<HTMLDivElement, SplitViewContentProps>
       return { kind: "region", element: el, value: agentText(el) || undefined, actions: {} }
     })
 
-    if (selected !== value) return null
     return (
       <div
-        ref={mergedRef}
+        ref={useMergedRef(ref, element)}
         role="region"
         aria-labelledby={idFor(value, "title")}
         tabIndex={0}
@@ -378,12 +396,12 @@ const SplitViewContent = React.forwardRef<HTMLDivElement, SplitViewContentProps>
     )
   }
 )
-SplitViewContent.displayName = "SplitViewContent"
+SelectedContent.displayName = "SplitViewContent"
 
 /** Shows while nothing is selected. */
 const SplitViewEmpty = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
   ({ className, ...props }, ref) => {
-    const { value } = useSplitView("SplitViewEmpty")
+    const { value } = useSplitViewState("SplitViewEmpty")
     if (value !== null) return null
     return (
       <div
