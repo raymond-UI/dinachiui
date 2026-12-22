@@ -51,6 +51,7 @@ import pg_navigation_menu from "./navigation-menu";
 import pg_number_field from "./number-field";
 import pg_number_ticker from "./number-ticker";
 import pg_omnibar from "./omnibar";
+import pg_option_cards from "./option-cards";
 import pg_otp_field from "./otp-field";
 import pg_pagination from "./pagination";
 import pg_popover from "./popover";
@@ -136,6 +137,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "number-field": pg_number_field,
   "number-ticker": pg_number_ticker,
   "omnibar": pg_omnibar,
+  "option-cards": pg_option_cards,
   "otp-field": pg_otp_field,
   "pagination": pg_pagination,
   "popover": pg_popover,

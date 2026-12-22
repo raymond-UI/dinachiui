@@ -211,6 +211,12 @@ import {
   ListboxControlledExample,
 } from '@/components/examples/listbox-examples';
 import {
+  OptionCardsContrastExample,
+  OptionCardsRowsExample,
+  OptionCardsSpotlightExample,
+  OptionCardsControlledExample,
+} from '@/components/examples/option-cards-examples';
+import {
   DefaultProgressExample,
   ProgressWithLabelExample,
   AnimatedProgressExample
@@ -5928,6 +5934,146 @@ export function Example() {
   },
 ];
 
+export const optionCardsExamples: ComponentExample[] = [
+  {
+    name: "Contrast",
+    description: "The default layout. Equal cards side by side; the selected one is raised and the rest fade.",
+    componentId: "option-cards-contrast",
+    code: `import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
+
+const plans = [
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0", features: ["1 project", "Community support"] },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true, features: ["Unlimited projects", "Agent access", "Email support"] },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
+]
+
+export function Example() {
+  return (
+    <div className="w-full max-w-[560px]">
+      <OptionCards label="Plan" defaultValue="pro">
+        {plans.map((plan) => (
+          <OptionCard key={plan.value} value={plan.value}>
+            <OptionCardTitle>{plan.name}</OptionCardTitle>
+            {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+            <OptionCardDescription>{plan.fact}</OptionCardDescription>
+            <OptionCardPrice>
+              {plan.price} <small>/ month</small>
+            </OptionCardPrice>
+          </OptionCard>
+        ))}
+      </OptionCards>
+    </div>
+  )
+}`
+  },
+  {
+    name: "Rows",
+    description: "The same options as full-width rows, moved with the up and down arrows.",
+    componentId: "option-cards-rows",
+    code: `import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
+
+const plans = [
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0", features: ["1 project", "Community support"] },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true, features: ["Unlimited projects", "Agent access", "Email support"] },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
+]
+
+export function Example() {
+  return (
+    <div className="w-full max-w-[420px]">
+      <OptionCards label="Plan" layout="rows" defaultValue="pro">
+        {plans.map((plan) => (
+          <OptionCard key={plan.value} value={plan.value}>
+            <OptionCardTitle>{plan.name}</OptionCardTitle>
+            {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+            <OptionCardDescription>{plan.fact}</OptionCardDescription>
+            <OptionCardPrice>
+              {plan.price} <small>/ month</small>
+            </OptionCardPrice>
+          </OptionCard>
+        ))}
+      </OptionCards>
+    </div>
+  )
+}`
+  },
+  {
+    name: "Spotlight",
+    description: "Compact cards with one panel below for the selected option's price and features.",
+    componentId: "option-cards-spotlight",
+    code: `import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardDetail, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
+
+const plans = [
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0", features: ["1 project", "Community support"] },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true, features: ["Unlimited projects", "Agent access", "Email support"] },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
+]
+
+export function Example() {
+  return (
+    <div className="w-full max-w-[360px]">
+      <OptionCards label="Plan" layout="spotlight" defaultValue="pro">
+        {plans.map((plan) => (
+          <OptionCard key={plan.value} value={plan.value}>
+            <OptionCardTitle>{plan.name}</OptionCardTitle>
+            {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+            <OptionCardDescription>{plan.fact}</OptionCardDescription>
+            <OptionCardPrice>
+              {plan.price} <small>/ month</small>
+            </OptionCardPrice>
+            <OptionCardDetail>
+              <ul className="grid gap-1">
+                {plan.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+            </OptionCardDetail>
+          </OptionCard>
+        ))}
+      </OptionCards>
+    </div>
+  )
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Hold the value in state to show what was picked.",
+    componentId: "option-cards-controlled",
+    code: `import * as React from "react"
+import { OptionCard, OptionCardBadge, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
+
+const plans = [
+  { value: "hobby", name: "Hobby", fact: "1 project", price: "$0", features: ["1 project", "Community support"] },
+  { value: "pro", name: "Pro", fact: "Unlimited projects", price: "$20", recommended: true, features: ["Unlimited projects", "Agent access", "Email support"] },
+  { value: "team", name: "Team", fact: "5 seats included", price: "$48", features: ["5 seats included", "Shared themes", "Priority support"] },
+]
+
+export function Example() {
+  const [plan, setPlan] = React.useState("hobby")
+  const chosen = plans.find((p) => p.value === plan)
+  return (
+    <div className="flex w-full max-w-[560px] flex-col gap-3">
+      <OptionCards label="Plan" value={plan} onValueChange={setPlan}>
+        {plans.map((plan) => (
+          <OptionCard key={plan.value} value={plan.value}>
+            <OptionCardTitle>{plan.name}</OptionCardTitle>
+            {plan.recommended && <OptionCardBadge>Recommended</OptionCardBadge>}
+            <OptionCardDescription>{plan.fact}</OptionCardDescription>
+            <OptionCardPrice>
+              {plan.price} <small>/ month</small>
+            </OptionCardPrice>
+          </OptionCard>
+        ))}
+      </OptionCards>
+      <p className="text-xs text-muted-foreground">
+        {chosen?.name}, {chosen?.price} a month.
+      </p>
+    </div>
+  )
+}`
+  },
+];
+
 export const toggleGroupExamples: ComponentExample[] = [
   {
     name: "Multiple",
@@ -8401,6 +8547,10 @@ export const exampleComponents = {
   'listbox-opt-in': ListboxOptInExample,
   'listbox-horizontal': ListboxHorizontalExample,
   'listbox-controlled': ListboxControlledExample,
+  'option-cards-contrast': OptionCardsContrastExample,
+  'option-cards-rows': OptionCardsRowsExample,
+  'option-cards-spotlight': OptionCardsSpotlightExample,
+  'option-cards-controlled': OptionCardsControlledExample,
   'select-controlled': ControlledSelectExample,
   'select-multiple': MultipleSelectExample,
   'select-groups': SelectWithGroupsExample,
@@ -8590,6 +8740,7 @@ export const examplesRegistry = {
   dialog: dialogExamples,
   tabs: tabsExamples,
   listbox: listboxExamples,
+  optionCards: optionCardsExamples,
   select: selectExamples,
   tooltip: tooltipExamples,
   menu: menuExamples,
