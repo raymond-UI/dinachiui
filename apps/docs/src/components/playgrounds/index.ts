@@ -52,6 +52,7 @@ import pg_number_ticker from "./number-ticker";
 import pg_omnibar from "./omnibar";
 import pg_otp_field from "./otp-field";
 import pg_pagination from "./pagination";
+import pg_password_confirm from "./password-confirm";
 import pg_password_input from "./password-input";
 import pg_password_strength from "./password-strength";
 import pg_popover from "./popover";
@@ -138,6 +139,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "omnibar": pg_omnibar,
   "otp-field": pg_otp_field,
   "pagination": pg_pagination,
+  "password-confirm": pg_password_confirm,
   "password-input": pg_password_input,
   "password-strength": pg_password_strength,
   "popover": pg_popover,

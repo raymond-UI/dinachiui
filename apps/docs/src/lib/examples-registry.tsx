@@ -373,6 +373,10 @@ import {
   HoldToConfirmTuningExample,
 } from '@/components/examples/hold-to-confirm-examples';
 import {
+  DefaultPasswordConfirmExample,
+  ControlledPasswordConfirmExample,
+} from '@/components/examples/password-confirm-examples';
+import {
   DefaultPasswordStrengthExample,
   CustomRulesPasswordStrengthExample,
 } from '@/components/examples/password-strength-examples';
@@ -8259,6 +8263,58 @@ export function Example() {
   },
 ];
 
+export const passwordConfirmExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "Both fields, one reveal switch, and a mismatch error once the confirm field is left.",
+    componentId: "password-confirm-default",
+    code: `import { Button } from "@/components/ui/button";
+import { PasswordConfirm } from "@/components/ui/password-confirm";
+
+export function Example() {
+  return (
+    <form className="w-full max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <PasswordConfirm name="password" confirmName="password-confirm" required />
+      <Button type="submit" className="w-full">
+        Set password
+      </Button>
+    </form>
+  );
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Both values held by the app, which enables Save once they match.",
+    componentId: "password-confirm-controlled",
+    code: `import * as React from 'react';
+import { Button } from "@/components/ui/button";
+import { PasswordConfirm } from "@/components/ui/password-confirm";
+
+export function Example() {
+  const [password, setPassword] = React.useState("");
+  const [confirm, setConfirm] = React.useState("");
+  const ready = password !== "" && password === confirm;
+  return (
+    <div className="w-full max-w-sm space-y-4">
+      <PasswordConfirm
+        value={password}
+        onValueChange={setPassword}
+        confirmValue={confirm}
+        onConfirmValueChange={setConfirm}
+        label="New passphrase"
+        confirmLabel="Repeat passphrase"
+        revealLabel="Show passphrases"
+        mismatchMessage="The passphrases differ"
+      />
+      <Button className="w-full" disabled={!ready}>
+        Save
+      </Button>
+    </div>
+  );
+}`
+  },
+];
+
 export const exampleComponents = {
   'button-default': DefaultButtonExample,
   'button-variants': ButtonVariantsExample,
@@ -8527,6 +8583,8 @@ export const exampleComponents = {
   'password-input-controlled': ControlledPasswordInputExample,
   'password-strength-default': DefaultPasswordStrengthExample,
   'password-strength-rules': CustomRulesPasswordStrengthExample,
+  'password-confirm-default': DefaultPasswordConfirmExample,
+  'password-confirm-controlled': ControlledPasswordConfirmExample,
 };
 
 export const examplesRegistry = {
@@ -8614,4 +8672,5 @@ export const examplesRegistry = {
   holdToConfirm: holdToConfirmExamples,
   passwordInput: passwordInputExamples,
   passwordStrength: passwordStrengthExamples,
+  passwordConfirm: passwordConfirmExamples,
 };

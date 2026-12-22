@@ -25,8 +25,12 @@ export interface AgentConformance {
   label: string
   /** Fields its snapshot entry must have. */
   entry: Partial<AgentComponent>
-  /** An action that changes the control, and what the step reports after it. */
-  act: { action: string; args?: unknown[]; result: Partial<AgentStepResult> }
+  /**
+   * An action that changes the control, and what the step reports after it. Leave it out
+   * for a control that only reports, such as a secret only a person may reveal; the suite
+   * then checks that it offers no actions at all.
+   */
+  act?: { action: string; args?: unknown[]; result: Partial<AgentStepResult> }
   /** A choice that does not exist, and the valid choices the error must list. */
   invalid?: { action: string; args: unknown[]; lists: string[] }
   /** Makes the same kind of change as a person would. */
@@ -67,8 +71,19 @@ export function agentConformance(fixture: AgentConformance) {
       expect(entryOf(agent)).toMatchObject({ label, ...fixture.entry })
     })
 
-    it("acts by label and by ref", async () => {
-      const { action, args, result } = fixture.act
+    const act = fixture.act
+    if (!act) {
+      it("offers no actions, and refuses any step", async () => {
+        const { agent, onChange } = mount()
+        expect(entryOf(agent)!.actions).toEqual([])
+        const result = await agent.act({ steps: [{ ref: label, action: "toggle" }] })
+        expect(result.ok).toBe(false)
+        expect(onChange).not.toHaveBeenCalled()
+      })
+    }
+
+    if (act) it("acts by label and by ref", async () => {
+      const { action, args, result } = act
       const byLabel = mount()
       const first = await byLabel.agent.act({ steps: [{ ref: label, action, args }] })
       expect(first).toMatchObject({ ok: true, steps: [result] })
@@ -90,9 +105,9 @@ export function agentConformance(fixture: AgentConformance) {
       })
     }
 
-    it("sends the agent's change through the callback, marked as the agent's", async () => {
+    if (act) it("sends the agent's change through the callback, marked as the agent's", async () => {
       const { agent, onChange } = mount()
-      await agent.act({ steps: [{ ref: label, action: fixture.act.action, args: fixture.act.args }] })
+      await agent.act({ steps: [{ ref: label, action: act.action, args: act.args }] })
       const calls = vi.mocked(onChange).mock.calls
       expect(calls.length).toBeGreaterThan(0)
       expect(calls.every(([, details]) => isAgentChange(details))).toBe(true)
@@ -106,11 +121,11 @@ export function agentConformance(fixture: AgentConformance) {
       expect(vi.mocked(onChange).mock.calls.some(([, details]) => isAgentChange(details))).toBe(false)
     })
 
-    it("lets the app cancel the agent's change, and tells the agent", async () => {
+    if (act) it("lets the app cancel the agent's change, and tells the agent", async () => {
       const onChange = vi.fn((_: unknown, details: unknown) => (details as { cancel(): void }).cancel())
       const { agent } = mount({ onChange })
       const before = entryOf(agent)
-      const result = await agent.act({ steps: [{ ref: label, action: fixture.act.action, args: fixture.act.args }] })
+      const result = await agent.act({ steps: [{ ref: label, action: act.action, args: act.args }] })
       expect(result.ok).toBe(false)
       expect(result.error?.message).toMatch(/refused/i)
       const after = entryOf(agent)
@@ -123,26 +138,26 @@ export function agentConformance(fixture: AgentConformance) {
       const entry = entryOf(agent)!
       expect(entry.disabled).toBe(true)
       for (const action of entry.actions) {
-        const result = await agent.act({ steps: [{ ref: label, action, args: fixture.act.args }] })
+        const result = await agent.act({ steps: [{ ref: label, action, args: act?.args }] })
         expect(result.error?.message).toMatch(/disabled/)
       }
       expect(onChange).not.toHaveBeenCalled()
     })
 
-    if (fixture.confirm) {
+    if (act && fixture.confirm) {
       it("holds its own confirm for the person by default", async () => {
         const agent = createAgent()
         const onChange = vi.fn()
         render(<AgentProvider agent={agent}>{fixture.render({ onChange })}</AgentProvider>)
         expect(entryOf(agent)).toMatchObject({ confirm: fixture.confirm, approval: "person" })
-        const result = await agent.act({ steps: [{ ref: label, action: fixture.act.action, args: fixture.act.args }] })
+        const result = await agent.act({ steps: [{ ref: label, action: act.action, args: act.args }] })
         expect(result.ok).toBe(false)
         expect(onChange).not.toHaveBeenCalled()
       })
     }
 
-    it("holds a confirm step for the person", async () => {
-      const step = { ref: label, action: fixture.act.action, args: fixture.act.args }
+    if (act) it("holds a confirm step for the person", async () => {
+      const step = { ref: label, action: act.action, args: act.args }
       const wrap = (props: AgentFixtureProps) => (
         <div data-agent-confirm="Needs a person">{fixture.render(props)}</div>
       )

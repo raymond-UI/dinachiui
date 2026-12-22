@@ -442,6 +442,14 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent', 'button'],
       utilityDependencies: ['cn']
     },
+    'password-confirm': {
+      name: 'password-confirm',
+      description: 'A new password and its confirmation, revealed together by one switch, with a mismatch error.',
+      files: [{ name: 'password-confirm.tsx' }, { name: 'index.ts' }],
+      dependencies: [],
+      componentDependencies: ['agent', 'field', 'password-input', 'switch'],
+      utilityDependencies: ['cn']
+    },
     'password-input': {
       name: 'password-input',
       description: 'A password field with a show and hide toggle that hides again when its form submits.',

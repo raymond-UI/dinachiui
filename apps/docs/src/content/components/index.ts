@@ -51,6 +51,7 @@ import doc_number_ticker from "./number-ticker";
 import doc_omnibar from "./omnibar";
 import doc_otp_field from "./otp-field";
 import doc_pagination from "./pagination";
+import doc_password_confirm from "./password-confirm";
 import doc_password_input from "./password-input";
 import doc_password_strength from "./password-strength";
 import doc_popover from "./popover";
@@ -137,6 +138,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "omnibar": doc_omnibar,
   "otp-field": doc_otp_field,
   "pagination": doc_pagination,
+  "password-confirm": doc_password_confirm,
   "password-input": doc_password_input,
   "password-strength": doc_password_strength,
   "popover": doc_popover,
