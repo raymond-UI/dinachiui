@@ -112,8 +112,8 @@ const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
     ]
     const enabledOn = (side: TransferListSide) => columns[side].filter((i) => !i.disabled).map((i) => i.value)
     const selectionOf = (side: TransferListSide) => {
-      const enabled = enabledOn(side)
-      return selection[side].filter((v) => enabled.includes(v))
+      const enabled = new Set(enabledOn(side))
+      return selection[side].filter((v) => enabled.has(v))
     }
 
     const context: TransferListContextValue = {
@@ -297,11 +297,40 @@ const TransferListCount = React.forwardRef<HTMLSpanElement, TransferListCountPro
 TransferListCount.displayName = "TransferListCount"
 
 interface TransferListListProps extends Omit<React.ComponentPropsWithoutRef<typeof ListboxList>, "children"> {
-  /** The content of each item. Defaults to its label. */
+  /** The content of each item. Defaults to its label. Keep it stable on long lists, so rows skip renders. */
   renderItem?: (item: TransferListItem) => React.ReactNode
   /** Shown while the column has no items. */
   empty?: React.ReactNode
 }
+
+interface TransferListRowProps {
+  item: TransferListItem
+  renderItem?: (item: TransferListItem) => React.ReactNode
+}
+
+// Selection shows through `data-selected`, so a row only renders again when its item does.
+const TransferListRow = React.memo(function TransferListRow({ item, renderItem }: TransferListRowProps) {
+  return (
+    <ListboxItem
+      value={item.value}
+      label={item.label}
+      disabled={item.disabled}
+      showIndicator={false}
+      className="group"
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border border-input text-primary-foreground",
+          "group-data-[selected]:border-primary group-data-[selected]:bg-primary"
+        )}
+      >
+        <Check className="h-2.5 w-2.5 opacity-0 group-data-[selected]:opacity-100" strokeWidth={3} />
+      </span>
+      {renderItem ? renderItem(item) : item.label}
+    </ListboxItem>
+  )
+})
 
 /** The column's items as a listbox. Enter or a double-click moves the selection across. */
 const TransferListList = React.forwardRef<HTMLDivElement, TransferListListProps>(
@@ -358,25 +387,7 @@ const TransferListList = React.forwardRef<HTMLDivElement, TransferListListProps>
               {...props}
             >
               {items.map((item) => (
-                <ListboxItem
-                  key={item.value}
-                  value={item.value}
-                  label={item.label}
-                  disabled={item.disabled}
-                  showIndicator={false}
-                  className="group"
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border border-input text-primary-foreground",
-                      "group-data-[selected]:border-primary group-data-[selected]:bg-primary"
-                    )}
-                  >
-                    <Check className="h-2.5 w-2.5 opacity-0 group-data-[selected]:opacity-100" strokeWidth={3} />
-                  </span>
-                  {renderItem ? renderItem(item) : item.label}
-                </ListboxItem>
+                <TransferListRow key={item.value} item={item} renderItem={renderItem} />
               ))}
             </ListboxList>
             {showEmpty && (
