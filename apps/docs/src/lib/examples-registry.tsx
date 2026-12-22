@@ -380,6 +380,23 @@ import {
   HoldToConfirmVariantsExample,
   HoldToConfirmTuningExample,
 } from '@/components/examples/hold-to-confirm-examples';
+import {
+  DefaultHoldToRevealExample,
+  SlowHoldToRevealExample,
+} from '@/components/examples/hold-to-reveal-examples';
+import {
+  DefaultPasswordConfirmExample,
+  ControlledPasswordConfirmExample,
+} from '@/components/examples/password-confirm-examples';
+import {
+  DefaultPasswordStrengthExample,
+  CustomRulesPasswordStrengthExample,
+} from '@/components/examples/password-strength-examples';
+import {
+  DefaultPasswordInputExample,
+  NewPasswordInputExample,
+  ControlledPasswordInputExample,
+} from '@/components/examples/password-input-examples';
 
 export const buttonExamples: ComponentExample[] = [
   {
@@ -8362,6 +8379,197 @@ export function Example() {
   },
 ];
 
+export const passwordInputExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "A sign-in password with a show and hide toggle. It hides again on submit.",
+    componentId: "password-input-default",
+    code: `import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  return (
+    <form className="w-full max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput name="password" defaultValue="correct-horse-battery" />
+      </Field>
+      <Button type="submit" className="w-full">
+        Sign in
+      </Button>
+    </form>
+  );
+}`
+  },
+  {
+    name: "New password",
+    description: "A new-password field with a description and a length error.",
+    componentId: "password-input-new",
+    code: `import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>New password</FieldLabel>
+      <PasswordInput name="new-password" autoComplete="new-password" required minLength={12} />
+      <FieldDescription>Use 12 or more characters.</FieldDescription>
+      <FieldError match="tooShort">Use 12 or more characters.</FieldError>
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Controlled",
+    description: "The revealed state held by the app.",
+    componentId: "password-input-controlled",
+    code: `import * as React from 'react';
+import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  const [revealed, setRevealed] = React.useState(false);
+  return (
+    <div className="w-full max-w-sm space-y-2">
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput defaultValue="correct-horse-battery" revealed={revealed} onRevealedChange={setRevealed} />
+      </Field>
+      <p className="text-sm text-muted-foreground">{revealed ? "Shown" : "Hidden"}</p>
+    </div>
+  );
+}`
+  },
+];
+
+export const passwordStrengthExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "The default rules: length, case, a number and a symbol.",
+    componentId: "password-strength-default",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordStrength } from "@/components/ui/password-strength";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Create password</FieldLabel>
+      <PasswordStrength name="password" />
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Custom rules",
+    description: "The defaults plus a rule of your own.",
+    componentId: "password-strength-rules",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordStrength, defaultPasswordRules, type PasswordRule } from "@/components/ui/password-strength";
+
+export function Example() {
+  const rules: PasswordRule[] = [
+    ...defaultPasswordRules,
+    { id: "no-name", label: "Not your name", test: (value) => value.length > 0 && !/ada/i.test(value) },
+  ];
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Create password</FieldLabel>
+      <PasswordStrength name="password" rules={rules} />
+    </Field>
+  );
+}`
+  },
+];
+
+export const passwordConfirmExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "Both fields, one reveal switch, and a mismatch error once the confirm field is left.",
+    componentId: "password-confirm-default",
+    code: `import { Button } from "@/components/ui/button";
+import { PasswordConfirm } from "@/components/ui/password-confirm";
+
+export function Example() {
+  return (
+    <form className="w-full max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <PasswordConfirm name="password" confirmName="password-confirm" required />
+      <Button type="submit" className="w-full">
+        Set password
+      </Button>
+    </form>
+  );
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Both values held by the app, which enables Save once they match.",
+    componentId: "password-confirm-controlled",
+    code: `import * as React from 'react';
+import { Button } from "@/components/ui/button";
+import { PasswordConfirm } from "@/components/ui/password-confirm";
+
+export function Example() {
+  const [password, setPassword] = React.useState("");
+  const [confirm, setConfirm] = React.useState("");
+  const ready = password !== "" && password === confirm;
+  return (
+    <div className="w-full max-w-sm space-y-4">
+      <PasswordConfirm
+        value={password}
+        onValueChange={setPassword}
+        confirmValue={confirm}
+        onConfirmValueChange={setConfirm}
+        label="New passphrase"
+        confirmLabel="Repeat passphrase"
+        revealLabel="Show passphrases"
+        mismatchMessage="The passphrases differ"
+      />
+      <Button className="w-full" disabled={!ready}>
+        Save
+      </Button>
+    </div>
+  );
+}`
+  },
+];
+
+export const holdToRevealExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "An API key that shows after a 400ms hold and hides on release.",
+    componentId: "hold-to-reveal-default",
+    code: `import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { HoldToReveal } from "@/components/ui/hold-to-reveal";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Secret key</FieldLabel>
+      <HoldToReveal value="sk_live_51Hq8vT2eZvKYlo2C" />
+      <FieldDescription>Hold the eye, or focus it and hold Space.</FieldDescription>
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Longer hold",
+    description: "A recovery code behind a 1.2 second hold.",
+    componentId: "hold-to-reveal-slow",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { HoldToReveal } from "@/components/ui/hold-to-reveal";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Recovery code</FieldLabel>
+      <HoldToReveal value="7KQ2-M9XD-44PL-ZR8C" duration={1200} toggleLabel="Hold to reveal recovery code" />
+    </Field>
+  );
+}`
+  },
+];
+
 export const exampleComponents = {
   'button-default': DefaultButtonExample,
   'button-variants': ButtonVariantsExample,
@@ -8632,6 +8840,15 @@ export const exampleComponents = {
   'hold-to-confirm-default': DefaultHoldToConfirmExample,
   'hold-to-confirm-variants': HoldToConfirmVariantsExample,
   'hold-to-confirm-tuning': HoldToConfirmTuningExample,
+  'password-input-default': DefaultPasswordInputExample,
+  'password-input-new': NewPasswordInputExample,
+  'password-input-controlled': ControlledPasswordInputExample,
+  'password-strength-default': DefaultPasswordStrengthExample,
+  'password-strength-rules': CustomRulesPasswordStrengthExample,
+  'password-confirm-default': DefaultPasswordConfirmExample,
+  'password-confirm-controlled': ControlledPasswordConfirmExample,
+  'hold-to-reveal-default': DefaultHoldToRevealExample,
+  'hold-to-reveal-slow': SlowHoldToRevealExample,
 };
 
 export const examplesRegistry = {
@@ -8719,4 +8936,8 @@ export const examplesRegistry = {
   animatedTabs: animatedTabsExamples,
   compareSlider: compareSliderExamples,
   holdToConfirm: holdToConfirmExamples,
+  passwordInput: passwordInputExamples,
+  passwordStrength: passwordStrengthExamples,
+  passwordConfirm: passwordConfirmExamples,
+  holdToReveal: holdToRevealExamples,
 };

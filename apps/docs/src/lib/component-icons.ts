@@ -23,6 +23,12 @@ export const componentIconPaths: Record<string, string> = {
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path class="q" d="M5.5 4.5v7M10.5 4.5v7"/><path d="M2.75 8h1.5M11.75 8h1.5M12.5 7.25v1.5M7.25 8h1.5"/>',
   "otp-field":
     '<rect x="1" y="4.5" width="3" height="7" rx="1"/><rect class="f" x="4.67" y="4.5" width="3" height="7" rx="1"/><rect class="q" x="8.33" y="4.5" width="3" height="7" rx="1"/><rect class="q" x="12" y="4.5" width="3" height="7" rx="1"/><path d="M2.5 8h.01" stroke-width="1.75"/><path d="M6.17 6.5v3"/>',
+  "password-confirm":
+    '<rect class="f" x="1.5" y="1.5" width="13" height="5.5" rx="1.5"/><rect class="q" x="1.5" y="9" width="13" height="5.5" rx="1.5"/><path d="M4 4.25h.01M6.5 4.25h.01M9 4.25h.01M4 11.75h.01M6.5 11.75h.01M9 11.75h.01" stroke-width="1.75"/>',
+  "password-input":
+    '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path d="M4 8h.01M6.5 8h.01M9 8h.01" stroke-width="1.75"/><path class="q" d="M11 8c.5-.9 1.1-1.25 1.5-1.25S13.5 7.1 14 8"/>',
+  "password-strength":
+    '<rect class="f" x="1.5" y="2.5" width="13" height="6" rx="1.75"/><path d="M4 5.5h.01M6.5 5.5h.01M9 5.5h.01" stroke-width="1.75"/><path d="M1.5 12.5h3.5M6.25 12.5h3.5"/><path class="q" d="M11 12.5h3.5"/>',
   radio:
     '<circle class="f" cx="8" cy="8" r="5.75"/><circle cx="8" cy="8" r="2.25" fill="currentColor" stroke="none"/>',
   select:
@@ -49,6 +55,8 @@ export const componentIconPaths: Record<string, string> = {
     '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path d="M5.5 8h5"/>',
   "hold-to-confirm":
     '<rect x="1.5" y="4.5" width="13" height="7" rx="3.5"/><path class="f" d="M5 4.5h4.5v7H5a3.5 3.5 0 0 1 0-7Z" stroke="none"/><path d="M9.5 5.5v5"/>',
+  "hold-to-reveal":
+    '<rect class="f" x="1.5" y="4.5" width="13" height="7" rx="2"/><path d="M4 8h.01M6.5 8h.01" stroke-width="1.75"/><circle class="q" cx="11.25" cy="8" r="2"/><path d="M11.25 6a2 2 0 0 1 2 2"/>',
   link:
     '<path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.75.75"/><path d="M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.75-.75"/><path class="q" d="M10.5 14h4"/>',
   toggle:

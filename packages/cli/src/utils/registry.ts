@@ -450,6 +450,30 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent', 'button'],
       utilityDependencies: ['cn']
     },
+    'password-confirm': {
+      name: 'password-confirm',
+      description: 'A new password and its confirmation, revealed together by one switch, with a mismatch error.',
+      files: [{ name: 'password-confirm.tsx' }, { name: 'index.ts' }],
+      dependencies: [],
+      componentDependencies: ['agent', 'field', 'password-input', 'switch'],
+      utilityDependencies: ['cn']
+    },
+    'password-input': {
+      name: 'password-input',
+      description: 'A password field with a show and hide toggle that hides again when its form submits.',
+      files: [{ name: 'password-input.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react', 'lucide-react'],
+      componentDependencies: ['agent'],
+      utilityDependencies: ['cn']
+    },
+    'password-strength': {
+      name: 'password-strength',
+      description: 'A new-password field with a strength meter and a checklist of rules that tick off as the user types.',
+      files: [{ name: 'password-strength.tsx' }, { name: 'index.ts' }],
+      dependencies: ['lucide-react'],
+      componentDependencies: ['password-input', 'meter'],
+      utilityDependencies: ['cn']
+    },
     popover: {
       name: 'popover',
       description: 'An anchored floating panel for contextual information and lightweight interactions.',
@@ -716,6 +740,15 @@ export function getComponentRegistry(): Record<string, Component> {
       description: 'A destructive action gated behind a deliberate press-and-hold.',
       files: [{ name: 'hold-to-confirm.tsx' }, { name: 'index.ts' }],
       dependencies: ['@base-ui/react', 'motion'],
+      componentDependencies: ['agent'],
+      utilityDependencies: ['cn'],
+      tier: 'motion'
+    },
+    'hold-to-reveal': {
+      name: 'hold-to-reveal',
+      description: 'A read-only secret that shows only while its eye toggle is pressed and held.',
+      files: [{ name: 'hold-to-reveal.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react', 'lucide-react', 'motion'],
       componentDependencies: ['agent'],
       utilityDependencies: ['cn'],
       tier: 'motion'
