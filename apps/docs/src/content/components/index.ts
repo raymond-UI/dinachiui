@@ -51,6 +51,7 @@ import doc_navigation_menu from "./navigation-menu";
 import doc_number_field from "./number-field";
 import doc_number_ticker from "./number-ticker";
 import doc_omnibar from "./omnibar";
+import doc_option_cards from "./option-cards";
 import doc_otp_field from "./otp-field";
 import doc_pagination from "./pagination";
 import doc_password_confirm from "./password-confirm";
@@ -142,6 +143,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "number-field": doc_number_field,
   "number-ticker": doc_number_ticker,
   "omnibar": doc_omnibar,
+  "option-cards": doc_option_cards,
   "otp-field": doc_otp_field,
   "pagination": doc_pagination,
   "password-confirm": doc_password_confirm,

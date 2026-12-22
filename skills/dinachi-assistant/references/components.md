@@ -26,6 +26,7 @@ component's page as markdown: parts, props, examples and accessibility.
 - `listbox` (agent): An inline list to select one or more items from, with groups and keyboard navigation. [docs](https://www.dinachi.dev/docs/components/listbox.md)
 - `month-picker` (agent): Twelve months a year at a time, for a billing month or a span of months. [docs](https://www.dinachi.dev/docs/components/month-picker.md)
 - `number-field` (agent): A numeric input with increment, decrement, and optional scrubbing controls. [docs](https://www.dinachi.dev/docs/components/number-field.md)
+- `option-cards` (agent): A row of rich cards to pick one option from, such as a plan, in three layouts. [docs](https://www.dinachi.dev/docs/components/option-cards.md)
 - `otp-field` (agent): A one-time password / verification code input with auto-focus, paste handling, and validation. [docs](https://www.dinachi.dev/docs/components/otp-field.md)
 - `password-confirm` (agent): A new password and its confirmation, revealed together by one switch, with a mismatch error. [docs](https://www.dinachi.dev/docs/components/password-confirm.md)
 - `password-input` (agent): A password field with a show and hide toggle that hides again when its form submits. [docs](https://www.dinachi.dev/docs/components/password-input.md)

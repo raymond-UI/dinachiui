@@ -434,6 +434,14 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent', 'command-items', 'drawer'],
       utilityDependencies: ['cn']
     },
+    'option-cards': {
+      name: 'option-cards',
+      description: 'A row of rich cards to pick one option from, such as a plan, in three layouts.',
+      files: [{ name: 'option-cards.tsx' }, { name: 'index.ts' }],
+      dependencies: [],
+      componentDependencies: ['listbox'],
+      utilityDependencies: ['cn']
+    },
     'otp-field': {
       name: 'otp-field',
       description: 'A one-time password / verification code input with auto-focus, paste handling, and validation.',
