@@ -51,6 +51,7 @@ not which component it is, so a model learns a dozen of them rather than forty c
 | Slider | `slider` | value (number or `[low, high]`), min, max, step | `setValue` |
 | CompareSlider | `slider` | position 0 to 100 | `setValue` |
 | Select | `select` | value, items, multiple, open | `select`, `setValue` (multiple), `open`, `close` |
+| Listbox | `select` | value, items, multiple | `select`, `setValue` (multiple) |
 | Combobox | `combobox` | value, input text, items, multiple, open | `select`, `setValue` (multiple), `search`, `open`, `close` |
 | Autocomplete | `combobox` | input text, items | `setValue`, `search` |
 | Checkbox | `checkbox` | checked, indeterminate | `toggle`, `setChecked` |
