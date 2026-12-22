@@ -320,6 +320,104 @@ export interface TimezonePickerProps extends RootProps {
   portal?: boolean
 }
 
+interface ZoneCatalog {
+  byId: Map<string, Zone>
+  byCity: Map<string, Zone[]>
+  regions: Map<string, Zone[]>
+  items: { value: string; label: string }[]
+}
+
+function catalogOf(zones: Zone[]): ZoneCatalog {
+  const byId = new Map<string, Zone>()
+  const byCity = new Map<string, Zone[]>()
+  const regions = new Map<string, Zone[]>()
+  for (const zone of zones) {
+    byId.set(zone.id, zone)
+    byCity.set(zone.city, [...(byCity.get(zone.city) ?? []), zone])
+    regions.set(zone.region, [...(regions.get(zone.region) ?? []), zone])
+  }
+  return { byId, byCity, regions, items: zones.map((z) => ({ value: z.id, label: z.city })) }
+}
+
+/** The zones on offer under current names, sorted by region then city. */
+function zoneList(
+  timeZones: readonly string[] | undefined,
+  aliases: Record<string, readonly string[]> | undefined,
+  local: string | null
+): Zone[] {
+  const ids = new Set(timeZones ? timeZones.map(canonical) : supportedZones())
+  if (!timeZones && local) ids.add(local)
+  const extra = aliases && Object.fromEntries(Object.entries(aliases).map(([id, list]) => [canonical(id), list]))
+  return Array.from(ids, (id) => toZone(id, extra)).sort(
+    (a, b) => a.region.localeCompare(b.region) || a.city.localeCompare(b.city)
+  )
+}
+
+/**
+ * The catalog, empty until the browser has taken over, so the server's list, sort order
+ * and clock never meet the browser's.
+ */
+function useZoneCatalog(
+  mounted: boolean,
+  timeZones: readonly string[] | undefined,
+  aliases: Record<string, readonly string[]> | undefined,
+  local: string | null
+): ZoneCatalog {
+  return React.useMemo(
+    () => catalogOf(mounted ? zoneList(timeZones, aliases, local) : []),
+    [mounted, timeZones, aliases, local]
+  )
+}
+
+/**
+ * The chosen zone under its current name, falling back to the person's own zone when
+ * uncontrolled and nothing is chosen yet.
+ */
+function useZoneValue(
+  valueProp: string | null | undefined,
+  defaultValue: string | null | undefined,
+  onValueChange: TimezonePickerProps["onValueChange"],
+  local: string | null,
+  catalog: ZoneCatalog,
+  mounted: boolean
+) {
+  const [chosen, change] = useAgentState<string | null | undefined, ChangeDetails>(
+    valueProp,
+    defaultValue,
+    onValueChange as (value: string | null | undefined, details: ChangeDetails) => void
+  )
+  const wanted = chosen !== undefined ? chosen : local && catalog.byId.has(local) ? local : null
+  const value = wanted == null ? null : mounted ? canonical(wanted) : renamed(wanted)
+  return [value, change as (value: string | null, details: ChangeDetails) => void] as const
+}
+
+/** The zone to show on the trigger. Before mounting, a chosen id is named without the catalog. */
+function shownZone(value: string | null, catalog: ZoneCatalog, mounted: boolean): Zone | undefined {
+  if (!value) return undefined
+  return catalog.byId.get(value) ?? (mounted ? undefined : toZone(value, undefined))
+}
+
+function ZoneValue({
+  shown,
+  minute,
+  value,
+  placeholder,
+}: {
+  shown: Zone | undefined
+  minute: number | null
+  value: string | null
+  placeholder: React.ReactNode
+}) {
+  if (!shown) return <span className="text-muted-foreground">{value ?? placeholder}</span>
+  const reading = minute !== null ? zoneTime(shown.id, minute) : null
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span className="truncate">{shown.city}</span>
+      {reading && <span className="shrink-0 font-mono text-xs text-muted-foreground">{reading.offset}</span>}
+    </span>
+  )
+}
+
 function TimezonePicker({
   value: valueProp,
   defaultValue,
@@ -335,73 +433,25 @@ function TimezonePicker({
   ...props
 }: TimezonePickerProps) {
   const { zone: localZone, minute } = useClock()
-  // Nothing that depends on the runtime's zone data renders until the browser has taken over,
-  // so the server's list, sort order and clock never meet the browser's.
   const mounted = minute !== null
   const local = localZone && canonical(localZone)
-
-  const zones = React.useMemo(() => {
-    if (!mounted) return []
-    const ids = new Set(timeZones ? timeZones.map(canonical) : supportedZones())
-    if (!timeZones && local) ids.add(local)
-    const extra = aliases && Object.fromEntries(Object.entries(aliases).map(([id, list]) => [canonical(id), list]))
-    return Array.from(ids, (id) => toZone(id, extra)).sort(
-      (a, b) => a.region.localeCompare(b.region) || a.city.localeCompare(b.city)
-    )
-  }, [mounted, timeZones, aliases, local])
-
-  const lookup = React.useMemo(() => {
-    const byId = new Map<string, Zone>()
-    const byCity = new Map<string, Zone[]>()
-    const regions = new Map<string, Zone[]>()
-    for (const zone of zones) {
-      byId.set(zone.id, zone)
-      byCity.set(zone.city, [...(byCity.get(zone.city) ?? []), zone])
-      regions.set(zone.region, [...(regions.get(zone.region) ?? []), zone])
-    }
-    const items = zones.map((z) => ({ value: z.id, label: z.city }))
-    return { byId, byCity, regions, items }
-  }, [zones])
-
-  const [chosen, change] = useAgentState<string | null | undefined, ChangeDetails>(
-    valueProp,
-    defaultValue,
-    onValueChange as (value: string | null | undefined, details: ChangeDetails) => void
-  )
-  const wanted = chosen !== undefined ? chosen : local && lookup.byId.has(local) ? local : null
-  const value = wanted == null ? null : mounted ? canonical(wanted) : renamed(wanted)
+  const catalog = useZoneCatalog(mounted, timeZones, aliases, local)
+  const [value, change] = useZoneValue(valueProp, defaultValue, onValueChange, local, catalog, mounted)
 
   // Base UI hands the filter each item's label, the city, so it is looked up again here.
   const filter = React.useCallback(
-    (city: string, text: string) => lookup.byCity.get(city)?.some((z) => matchZone(z, text, minute)) ?? false,
-    [lookup, minute]
+    (city: string, text: string) => catalog.byCity.get(city)?.some((z) => matchZone(z, text, minute)) ?? false,
+    [catalog, minute]
   )
-
-  const shown = value ? (lookup.byId.get(value) ?? (mounted ? undefined : toZone(value, undefined))) : undefined
-  const reading = shown && mounted ? zoneTime(shown.id, minute) : null
+  const shown = shownZone(value, catalog, mounted)
 
   return (
-    <Select<string>
-      {...props}
-      items={lookup.items}
-      value={value}
-      onValueChange={change as (value: string | null, details: ChangeDetails) => void}
-      filter={filter}
-    >
+    <Select<string> {...props} items={catalog.items} value={value} onValueChange={change} filter={filter}>
       <div data-slot="timezone-picker">
         {label && <SelectFieldLabel className="mb-2">{label}</SelectFieldLabel>}
         <SelectTrigger aria-label={ariaLabel} className={className}>
           <SelectValue>
-            {() =>
-              shown ? (
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate">{shown.city}</span>
-                  {reading && <span className="shrink-0 font-mono text-xs text-muted-foreground">{reading.offset}</span>}
-                </span>
-              ) : (
-                <span className="text-muted-foreground">{value ?? placeholder}</span>
-              )
-            }
+            {() => <ZoneValue shown={shown} minute={minute} value={value} placeholder={placeholder} />}
           </SelectValue>
         </SelectTrigger>
         <SelectContent
@@ -410,8 +460,8 @@ function TimezonePicker({
           search={<SelectSearch placeholder={searchPlaceholder} />}
           empty={<SelectEmpty>No timezones found</SelectEmpty>}
         >
-          {mounted &&
-            Array.from(lookup.regions, ([region, list]) => (
+          {minute !== null &&
+            Array.from(catalog.regions, ([region, list]) => (
               <SelectGroup key={region}>
                 <SelectLabel className="px-2 pb-1 pt-2 text-xs text-muted-foreground">{region}</SelectLabel>
                 {list.map((zone) => (

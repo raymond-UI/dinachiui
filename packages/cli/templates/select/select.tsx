@@ -64,6 +64,42 @@ function itemLabels(items: SelectPrimitive.Root.Props<unknown>["items"]): Map<un
 }
 
 /**
+ * The search wiring around the root when `filter` is set: the query, held here unless
+ * controlled, and Base UI's filter. Without `filter` it renders the root alone.
+ */
+function SelectFilterRoot({
+  filter,
+  query: queryProp,
+  defaultQuery = "",
+  onQueryChange,
+  autoHighlight = true,
+  children,
+}: SelectFilterProps & { children: React.ReactElement }) {
+  const [innerQuery, setInnerQuery] = React.useState(defaultQuery)
+  const query = queryProp ?? innerQuery
+  const changeQuery = React.useCallback<NonNullable<SelectFilterOptions["onValueChange"]>>(
+    (next, details) => {
+      onQueryChange?.(next, details)
+      if (queryProp === undefined) setInnerQuery(next)
+    },
+    [onQueryChange, queryProp]
+  )
+  if (!filter) return children
+  return (
+    <SelectQueryContext.Provider value={query.trim()}>
+      <SelectPrimitive.FilterProvider
+        filter={typeof filter === "function" ? filter : undefined}
+        autoHighlight={autoHighlight}
+        value={query}
+        onValueChange={changeQuery}
+      >
+        {children}
+      </SelectPrimitive.FilterProvider>
+    </SelectQueryContext.Provider>
+  )
+}
+
+/**
  * Base UI's root, holding its own value and open state so an agent can set them the way
  * a parent would. Controlled use is unchanged: the props win and every change, the
  * agent's included, goes through `onValueChange` and `onOpenChange` first.
@@ -76,10 +112,10 @@ function Select<Value, Multiple extends boolean | undefined = false>({
   defaultOpen = false,
   onOpenChange,
   filter,
-  query: queryProp,
-  defaultQuery = "",
+  query,
+  defaultQuery,
   onQueryChange,
-  autoHighlight = true,
+  autoHighlight,
   ...props
 }: SelectPrimitive.Root.Props<Value, Multiple> & SelectFilterProps) {
   type Props = SelectPrimitive.Root.Props<Value, Multiple>
@@ -99,19 +135,9 @@ function Select<Value, Multiple extends boolean | undefined = false>({
   const trigger = React.useRef<HTMLElement | null>(null)
   const [items] = React.useState(() => new Map<HTMLElement, unknown>())
   const [catalog] = React.useState(() => new Map<HTMLElement, unknown>())
-  const [innerQuery, setInnerQuery] = React.useState(defaultQuery)
-  const query = queryProp ?? innerQuery
   const filterable = Boolean(filter)
 
   const labels = React.useMemo(() => itemLabels(props.items as Props["items"]), [props.items])
-  const changeQuery = React.useCallback<NonNullable<SelectFilterOptions["onValueChange"]>>(
-    (next, details) => {
-      onQueryChange?.(next, details)
-      if (queryProp === undefined) setInnerQuery(next)
-    },
-    [onQueryChange, queryProp]
-  )
-
   const agent: SelectAgent = {
     trigger,
     items,
@@ -127,32 +153,23 @@ function Select<Value, Multiple extends boolean | undefined = false>({
     change: (next) => (props.readOnly ? "The select is read-only." : changeAsAgent(changeValue, next as Current)),
   }
 
-  const root = (
-    <SelectPrimitive.Root<Value, Multiple>
-      {...props}
-      value={value as Props["value"]}
-      onValueChange={changeValue}
-      open={open}
-      onOpenChange={changeOpen}
-    />
-  )
-
   return (
     <SelectAgentContext.Provider value={useHasAgent() ? agent : null}>
-      {filterable ? (
-        <SelectQueryContext.Provider value={query.trim()}>
-          <SelectPrimitive.FilterProvider
-            filter={typeof filter === "function" ? filter : undefined}
-            autoHighlight={autoHighlight}
-            value={query}
-            onValueChange={changeQuery}
-          >
-            {root}
-          </SelectPrimitive.FilterProvider>
-        </SelectQueryContext.Provider>
-      ) : (
-        root
-      )}
+      <SelectFilterRoot
+        filter={filter}
+        query={query}
+        defaultQuery={defaultQuery}
+        onQueryChange={onQueryChange}
+        autoHighlight={autoHighlight}
+      >
+        <SelectPrimitive.Root<Value, Multiple>
+          {...props}
+          value={value as Props["value"]}
+          onValueChange={changeValue}
+          open={open}
+          onOpenChange={changeOpen}
+        />
+      </SelectFilterRoot>
     </SelectAgentContext.Provider>
   )
 }
