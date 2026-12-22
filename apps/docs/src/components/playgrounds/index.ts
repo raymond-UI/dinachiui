@@ -70,6 +70,7 @@ import pg_separator from "./separator";
 import pg_skeleton from "./skeleton";
 import pg_slider from "./slider";
 import pg_sortable from "./sortable";
+import pg_split_view from "./split-view";
 import pg_stagger_list from "./stagger-list";
 import pg_streaming_text from "./streaming-text";
 import pg_swipeable_row from "./swipeable-row";
@@ -160,6 +161,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "skeleton": pg_skeleton,
   "slider": pg_slider,
   "sortable": pg_sortable,
+  "split-view": pg_split_view,
   "stagger-list": pg_stagger_list,
   "streaming-text": pg_streaming_text,
   "swipeable-row": pg_swipeable_row,

@@ -99,6 +99,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Separator", slug: "separator", category: "Layout", documented: true },
   { name: "Skeleton", slug: "skeleton", category: "Feedback", documented: true },
   { name: "Slider", slug: "slider", category: "Form", documented: true, agent: true },
+  { name: "Split View", slug: "split-view", category: "Layout", documented: true, added: "2026-12-22", agent: true },
   { name: "Switch", slug: "switch", category: "Form", documented: true, agent: true },
   { name: "Timezone Picker", slug: "timezone-picker", category: "Form", documented: true, added: "2026-12-22", agent: true, agentVia: "select" },
   { name: "Data Table", slug: "data-table", category: "Display", documented: true, added: "2026-11-18", agent: true },

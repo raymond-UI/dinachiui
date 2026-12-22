@@ -69,6 +69,7 @@ import doc_separator from "./separator";
 import doc_skeleton from "./skeleton";
 import doc_slider from "./slider";
 import doc_sortable from "./sortable";
+import doc_split_view from "./split-view";
 import doc_stagger_list from "./stagger-list";
 import doc_streaming_text from "./streaming-text";
 import doc_swipeable_row from "./swipeable-row";
@@ -159,6 +160,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "skeleton": doc_skeleton,
   "slider": doc_slider,
   "sortable": doc_sortable,
+  "split-view": doc_split_view,
   "stagger-list": doc_stagger_list,
   "streaming-text": doc_streaming_text,
   "swipeable-row": doc_swipeable_row,

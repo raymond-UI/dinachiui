@@ -605,6 +605,14 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent'],
       utilityDependencies: ['cn']
     },
+    'split-view': {
+      name: 'split-view',
+      description: 'A list beside a detail pane that follows the keyboard, with one pane at a time on narrow screens.',
+      files: [{ name: 'split-view.tsx' }, { name: 'index.ts' }],
+      dependencies: ['lucide-react'],
+      componentDependencies: ['agent', 'listbox'],
+      utilityDependencies: ['cn']
+    },
     switch: {
       name: 'switch',
       description: 'A control that allows users to toggle a setting on or off.',
