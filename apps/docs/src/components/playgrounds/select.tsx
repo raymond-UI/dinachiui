@@ -29,6 +29,7 @@ const GROUPS = ["Europe", "Americas", "Asia Pacific"];
 type V = {
   placeholder: string;
   SelectFieldLabel: boolean;
+  filter: boolean;
   groups: boolean;
   showIndicator: boolean;
   alignItemWithTrigger: boolean;
@@ -56,6 +57,7 @@ function Demo({ values: v, anatomy, refuse }: DemoProps<V>) {
         open={anatomy || openState}
         onOpenChange={(o) => !anatomy && setOpen(o)}
         disabled={v.disabled}
+        filter={v.filter}
         modal={false}
       >
         {v.SelectFieldLabel && <SelectFieldLabel className="mb-2">Region</SelectFieldLabel>}
@@ -94,6 +96,7 @@ function code(v: V, { refuse }: { refuse: boolean }): string {
   for (const r of REGIONS) L.push(`  { value: "${r.value}", label: "${r.label}"${v.groups ? `, group: "${r.group}"` : ""} },`);
   L.push("]", "", "export function RegionPicker() {", "  return (");
   const rootProps = ["items={regions}"];
+  if (v.filter) rootProps.push("filter");
   if (v.disabled) rootProps.push("disabled");
   if (refuse) {
     L.push("    <Select");
@@ -130,6 +133,7 @@ export default playground<V>({
   controls: [
     { name: "placeholder", type: "text", default: "Choose a region" },
     { name: "SelectFieldLabel", type: "boolean", default: true },
+    { name: "filter", type: "boolean", default: false },
     { name: "groups", type: "boolean", default: false },
     { name: "showIndicator", type: "boolean", default: true },
     { name: "alignItemWithTrigger", type: "boolean", default: false },

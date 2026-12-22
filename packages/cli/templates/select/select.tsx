@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
-import { Check, ChevronDown } from "lucide-react"
+import { Check, ChevronDown, Search, X } from "lucide-react"
 import {
   agentNodeText,
   changeAsAgent,
@@ -25,6 +25,7 @@ interface SelectAgent {
   labels: Map<unknown, string>
   value: unknown
   multiple: boolean
+  filterable: boolean
   open: boolean
   disabled: boolean
   setOpen: (open: boolean) => void
@@ -33,6 +34,24 @@ interface SelectAgent {
 
 const SelectAgentContext = React.createContext<SelectAgent | null>(null)
 const SelectCatalogContext = React.createContext(false)
+/** The trimmed query while the select is filterable, otherwise `null`. */
+const SelectQueryContext = React.createContext<string | null>(null)
+
+type SelectFilterOptions = SelectPrimitive.FilterProvider.Props
+
+interface SelectFilterProps {
+  /**
+   * Adds a search field to the popup that narrows the items. `true` matches items whose
+   * text contains the query, ignoring case and accents; a function decides itself.
+   */
+  filter?: boolean | ((itemText: string, query: string) => boolean)
+  /** The controlled search query. Not the selected value. */
+  query?: string
+  defaultQuery?: string
+  onQueryChange?: SelectFilterOptions["onValueChange"]
+  /** Highlights the first match while there is a query, so Enter picks it. */
+  autoHighlight?: SelectFilterOptions["autoHighlight"]
+}
 
 function itemLabels(items: SelectPrimitive.Root.Props<unknown>["items"]): Map<unknown, string> {
   const labels = new Map<unknown, string>()
@@ -56,8 +75,13 @@ function Select<Value, Multiple extends boolean | undefined = false>({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  filter,
+  query: queryProp,
+  defaultQuery = "",
+  onQueryChange,
+  autoHighlight = true,
   ...props
-}: SelectPrimitive.Root.Props<Value, Multiple>) {
+}: SelectPrimitive.Root.Props<Value, Multiple> & SelectFilterProps) {
   type Props = SelectPrimitive.Root.Props<Value, Multiple>
   type ValueChange = NonNullable<Props["onValueChange"]>
   type OpenChange = NonNullable<Props["onOpenChange"]>
@@ -75,14 +99,20 @@ function Select<Value, Multiple extends boolean | undefined = false>({
   const trigger = React.useRef<HTMLElement | null>(null)
   const [items] = React.useState(() => new Map<HTMLElement, unknown>())
   const [catalog] = React.useState(() => new Map<HTMLElement, unknown>())
+  const [innerQuery, setInnerQuery] = React.useState(defaultQuery)
+  const query = queryProp ?? innerQuery
+  const filterable = Boolean(filter)
+
+  const labels = React.useMemo(() => itemLabels(props.items as Props["items"]), [props.items])
 
   const agent: SelectAgent = {
     trigger,
     items,
     catalog,
-    labels: itemLabels(props.items as Props["items"]),
+    labels,
     value,
     multiple: Boolean(props.multiple),
+    filterable,
     open,
     disabled: Boolean(props.disabled),
     setOpen: (next) => changeAsAgent(changeOpen, next),
@@ -90,20 +120,41 @@ function Select<Value, Multiple extends boolean | undefined = false>({
     change: (next) => (props.readOnly ? "The select is read-only." : changeAsAgent(changeValue, next as Current)),
   }
 
+  const root = (
+    <SelectPrimitive.Root<Value, Multiple>
+      {...props}
+      value={value as Props["value"]}
+      onValueChange={changeValue}
+      open={open}
+      onOpenChange={changeOpen}
+    />
+  )
+
   return (
     <SelectAgentContext.Provider value={useHasAgent() ? agent : null}>
-      <SelectPrimitive.Root<Value, Multiple>
-        {...props}
-        value={value as Props["value"]}
-        onValueChange={changeValue}
-        open={open}
-        onOpenChange={changeOpen}
-      />
+      {filterable ? (
+        <SelectQueryContext.Provider value={query.trim()}>
+          <SelectPrimitive.FilterProvider
+            filter={typeof filter === "function" ? filter : undefined}
+            autoHighlight={autoHighlight}
+            value={query}
+            onValueChange={(next, details) => {
+              onQueryChange?.(next, details)
+              if (queryProp === undefined) setInnerQuery(next)
+            }}
+          >
+            {root}
+          </SelectPrimitive.FilterProvider>
+        </SelectQueryContext.Provider>
+      ) : (
+        root
+      )}
     </SelectAgentContext.Provider>
   )
 }
 
 function SelectGroup(props: React.ComponentProps<typeof SelectPrimitive.Group>) {
+  if (React.useContext(SelectCatalogContext)) return <div>{props.children as React.ReactNode}</div>
   return <SelectPrimitive.Group data-slot="select-group" {...props} />
 }
 
@@ -127,12 +178,14 @@ const SelectTrigger = React.forwardRef<
       const read = (map: Map<HTMLElement, unknown>) =>
         Array.from(map, ([el, value]) => ({
           value,
-          label: agentNodeText(el.textContent),
+          label: select.labels.get(value) ?? agentNodeText(el.textContent),
           disabled: el.hasAttribute("data-disabled"),
         }))
       const live = read(select.items)
-      if (live.length) return live
       const hidden = read(select.catalog)
+      // The open list of a filterable select holds only the matches, so the catalog comes first.
+      if (select.filterable && hidden.length) return hidden
+      if (live.length) return live
       if (hidden.length) return hidden
       return Array.from(select.labels, ([value, label]) => ({ value, label, disabled: false }))
     }
@@ -223,8 +276,24 @@ const SelectContent = React.forwardRef<
      * against the nearest positioned ancestor instead, which no filter can change.
      */
     readonly positionMethod?: "absolute" | "fixed"
+    /** The search field of a filterable select. Pass your own `SelectSearch` to change its placeholder. */
+    readonly search?: React.ReactNode
+    /** Shown when nothing matches the query. */
+    readonly empty?: React.ReactNode
   }
->(({ className, children, alignItemWithTrigger = false, sideOffset = 4, portal = false, positionMethod = "fixed", ...props }, ref) => {
+>(({
+  className,
+  children,
+  alignItemWithTrigger = false,
+  sideOffset = 4,
+  portal = false,
+  positionMethod = "fixed",
+  search = <SelectSearch />,
+  empty = <SelectEmpty />,
+  ...props
+}, ref) => {
+  const filterable = React.useContext(SelectQueryContext) !== null
+  const select = React.useContext(SelectAgentContext)
   const content = (
     <SelectPrimitive.Positioner
       sideOffset={sideOffset}
@@ -236,6 +305,8 @@ const SelectContent = React.forwardRef<
     >
       <SelectPrimitive.Popup
         data-slot="select-content"
+        // A filterable popup is a dialog. The agent reads it, and its input, as the select.
+        data-agent-part={select && filterable ? "" : undefined}
         ref={ref}
         className={cn(
           "relative max-h-96 min-w-[var(--anchor-width)] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md",
@@ -246,24 +317,37 @@ const SelectContent = React.forwardRef<
           "motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[ending-style]:scale-100",
           !alignItemWithTrigger &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+          filterable && "flex flex-col",
           className
         )}
         {...props}
       >
-        <SelectScrollUpArrow />
-        <SelectPrimitive.List className="overflow-y-auto p-1">
-          {children}
-        </SelectPrimitive.List>
-        <SelectScrollDownArrow />
+        {filterable ? (
+          <>
+            {search}
+            <SelectPrimitive.List className="min-h-0 flex-1 overflow-y-auto p-1 empty:p-0">
+              {children}
+            </SelectPrimitive.List>
+            {empty}
+          </>
+        ) : (
+          <>
+            <SelectScrollUpArrow />
+            <SelectPrimitive.List className="overflow-y-auto p-1">
+              {children}
+            </SelectPrimitive.List>
+            <SelectScrollDownArrow />
+          </>
+        )}
       </SelectPrimitive.Popup>
     </SelectPrimitive.Positioner>
   )
 
-  const select = React.useContext(SelectAgentContext)
   // Base UI unmounts a closed popup, which would leave the agent nothing to choose from.
   // Inside AgentProvider the items also render hidden while it is closed.
+  // A filterable select keeps it while open too, since its open list holds only the matches.
   const catalog =
-    select && !select.open ? (
+    select && (!select.open || select.filterable) ? (
       <SelectCatalogContext.Provider value>
         <div hidden data-agent-hidden>
           {children}
@@ -347,14 +431,17 @@ SelectFieldLabel.displayName = "SelectFieldLabel"
 const SelectLabel = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.GroupLabel>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.GroupLabel>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.GroupLabel
-    data-slot="select-label"
-    ref={ref}
-    className={cn("py-1.5 pl-2 pr-2 text-sm font-medium", className)}
-    {...props}
-  />
-))
+>(({ className, ...props }, ref) => {
+  if (React.useContext(SelectCatalogContext)) return null
+  return (
+    <SelectPrimitive.GroupLabel
+      data-slot="select-label"
+      ref={ref}
+      className={cn("py-1.5 pl-2 pr-2 text-sm font-medium", className)}
+      {...props}
+    />
+  )
+})
 SelectLabel.displayName = "SelectLabel"
 
 const SelectItem = React.forwardRef<
@@ -406,11 +493,106 @@ const SelectItem = React.forwardRef<
         </SelectPrimitive.ItemIndicator>
       </span>
     )}
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemText>
+      {typeof children === "string" ? <SelectHighlight text={children} /> : children}
+    </SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
   )
 })
 SelectItem.displayName = "SelectItem"
+
+/**
+ * Marks the part of `text` that matches the query of a filterable select. Items with plain
+ * text children get it already; use it in custom item layouts.
+ */
+function SelectHighlight({ text, className }: { text: string; className?: string }) {
+  const query = React.useContext(SelectQueryContext)
+  const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1
+  if (!query || at < 0) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark
+        data-slot="select-highlight"
+        className={cn("bg-transparent font-semibold text-inherit underline decoration-1 underline-offset-2", className)}
+      >
+        {text.slice(at, at + query.length)}
+      </mark>
+      {text.slice(at + query.length)}
+    </>
+  )
+}
+
+const SelectInput = React.forwardRef<
+  React.ComponentRef<typeof SelectPrimitive.Input>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Input>
+>(({ className, ...props }, ref) => {
+  const select = React.useContext(SelectAgentContext)
+  return (
+    <SelectPrimitive.Input
+      data-slot="select-input"
+      data-agent-part={select ? "" : undefined}
+      ref={ref}
+      aria-label="Search options"
+      placeholder="Search…"
+      className={cn(
+        "h-10 w-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground",
+        className
+      )}
+      {...props}
+    />
+  )
+})
+SelectInput.displayName = "SelectInput"
+
+const SelectClear = React.forwardRef<
+  React.ComponentRef<typeof SelectPrimitive.Clear>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Clear>
+>(({ className, children, ...props }, ref) => (
+  <SelectPrimitive.Clear
+    data-slot="select-clear"
+    ref={ref}
+    className={cn(
+      "flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+      className
+    )}
+    {...props}
+  >
+    {children ?? <X className="h-3.5 w-3.5" />}
+  </SelectPrimitive.Clear>
+))
+SelectClear.displayName = "SelectClear"
+
+/** The search row of a filterable select: icon, input and clear button. Props go to the input. */
+const SelectSearch = React.forwardRef<
+  React.ComponentRef<typeof SelectPrimitive.Input>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Input>
+>(({ className, ...props }, ref) => (
+  <div
+    data-slot="select-search"
+    className={cn("flex shrink-0 items-center gap-2 border-b pl-3 pr-1.5 text-muted-foreground", className)}
+  >
+    <Search className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
+    <SelectInput ref={ref} {...props} />
+    <SelectClear />
+  </div>
+))
+SelectSearch.displayName = "SelectSearch"
+
+const SelectEmpty = React.forwardRef<
+  React.ComponentRef<typeof SelectPrimitive.Empty>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Empty>
+>(({ className, children, ...props }, ref) => (
+  <SelectPrimitive.Empty
+    data-slot="select-empty"
+    ref={ref}
+    className={cn("px-3 py-6 text-center text-sm text-muted-foreground", className)}
+    {...props}
+  >
+    {children ?? "No results"}
+  </SelectPrimitive.Empty>
+))
+SelectEmpty.displayName = "SelectEmpty"
 
 const SelectItemIndicator = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.ItemIndicator>,
@@ -468,4 +650,11 @@ export {
   SelectScrollUpArrow,
   SelectScrollDownArrow,
   SelectSeparator,
+  SelectSearch,
+  SelectInput,
+  SelectClear,
+  SelectEmpty,
+  SelectHighlight,
 }
+
+export type { SelectFilterProps }

@@ -47,9 +47,16 @@ export function RegionPicker() {
     </SelectGroup>
     <SelectSeparator />
   </SelectContent>
+</Select>
+
+// With filter, SelectContent adds these itself.
+<Select filter>
+  <SelectContent search={<SelectSearch />} empty={<SelectEmpty />}>
+    <SelectItem />
+  </SelectContent>
 </Select>`,
 
-  examples: ["select-controlled", "select-multiple", "select-groups", "select-disabled-item", "select-form"],
+  examples: ["select-searchable", "select-controlled", "select-multiple", "select-groups", "select-disabled-item", "select-form"],
 
   parts: [
     {
@@ -68,6 +75,11 @@ export function RegionPicker() {
         { name: "name", type: "string", description: "Submits the value with a form." },
         { name: "required", type: "boolean", default: "false", description: "Must have a value before the form submits." },
         { name: "modal", type: "boolean", default: "true", description: "Locks page scroll and outside clicks while open." },
+        { name: "filter", type: "boolean | (itemText, query) => boolean", description: "Adds a search field to the popup. true matches text containing the query, ignoring case and accents; a function decides itself." },
+        { name: "query", type: "string", description: "Controlled search query. Resets to an empty string once the popup closes." },
+        { name: "defaultQuery", type: "string", default: '""', description: "Starting query when uncontrolled." },
+        { name: "onQueryChange", type: "(query, details) => void", description: "Runs as the person types or clears the search." },
+        { name: "autoHighlight", type: "boolean | \"always\"", default: "true", description: "Highlights the first match while there is a query, so Enter picks it." },
       ],
     },
     {
@@ -96,6 +108,8 @@ export function RegionPicker() {
         { name: "sideOffset", type: "number", default: "4", description: "Gap to the trigger, in pixels." },
         { name: "portal", type: "boolean", default: "false", description: "Renders into the body." },
         { name: "positionMethod", type: '"fixed" | "absolute"', default: '"fixed"', description: "Use absolute if the popup lands away from its trigger in Safari." },
+        { name: "search", type: "ReactNode", default: "<SelectSearch />", description: "The search row of a filterable select. Pass your own to change the placeholder." },
+        { name: "empty", type: "ReactNode", default: "<SelectEmpty />", description: "Shown when nothing matches the query." },
       ],
     },
     {
@@ -105,6 +119,7 @@ export function RegionPicker() {
         { name: "value", type: "Value", description: "What onValueChange receives." },
         { name: "showIndicator", type: "boolean", default: "false", description: "Shows a check beside the chosen item." },
         { name: "disabled", type: "boolean", default: "false", description: "Skipped by the keyboard, refused for agents.", agent: true },
+        { name: "label", type: "string", description: "The text the filter and typeahead match, when the children are not plain text." },
       ],
     },
     {
@@ -128,6 +143,34 @@ export function RegionPicker() {
       props: [{ name: "children", type: "ReactNode", default: "<Check />", description: "Replaces the check icon." }],
     },
     {
+      name: "SelectSearch",
+      summary: "The search row: icon, input and clear button.",
+      props: [
+        { name: "placeholder", type: "string", default: '"Search…"', description: "Hint inside the input. Every prop but className goes to the input." },
+        { name: "className", type: "string", description: "Styles the row." },
+      ],
+    },
+    {
+      name: "SelectInput",
+      summary: "The search input on its own, for a custom search row.",
+      props: [{ name: "aria-label", type: "string", default: '"Search options"', description: "Its accessible name." }],
+    },
+    {
+      name: "SelectClear",
+      summary: "Empties the query. Renders only while there is one.",
+      props: [{ name: "children", type: "ReactNode", default: "<X />", description: "Replaces the icon." }],
+    },
+    {
+      name: "SelectEmpty",
+      summary: "Shown when no item matches. Announced politely.",
+      props: [{ name: "children", type: "ReactNode", default: '"No results"', description: "The message." }],
+    },
+    {
+      name: "SelectHighlight",
+      summary: "Marks the matched part of a string. Plain text items get it already.",
+      props: [{ name: "text", type: "string", description: "The text to mark the query in, for a custom item layout." }],
+    },
+    {
       name: "SelectBackdrop",
       summary: "A full-screen layer under the popup.",
       props: [],
@@ -144,6 +187,10 @@ export function RegionPicker() {
       title: "Clipped popups",
       body: "`SelectContent` renders in place by default, so it inherits the stacking of an open `Dialog` or `Drawer`. Pass `portal` when an ancestor clips it with `overflow: hidden`.",
     },
+    {
+      title: "Searching",
+      body: "With `filter`, focus moves into the search field when the list opens and the arrow keys still move the highlight. The value is always one of the items; the query is not a value. Items whose children are not plain text match on their `label` prop, or on their rendered text.",
+    },
   ],
 
   agent: {
@@ -152,7 +199,7 @@ export function RegionPicker() {
       { field: "label", means: "The SelectFieldLabel, or the trigger's aria-label." },
       { field: "value", means: "The chosen label, a list of labels when multiple, or null." },
       { field: "open", means: "Whether the list is showing." },
-      { field: "items", means: "Every option's label, when open or passed as items." },
+      { field: "items", means: "Every option's label, when open or passed as items. A filterable select lists them all, not only the matches." },
       { field: "disabled", means: "True when the whole select is blocked." },
     ],
     actions: [
@@ -171,7 +218,7 @@ export function RegionPicker() {
     { keys: ["Space", "Enter"], does: "Opens the list, or picks the highlighted item" },
     { keys: ["↑", "↓"], does: "Moves the highlight" },
     { keys: ["Home", "End"], does: "Jumps to the first or last item" },
-    { keys: ["A", "Z"], range: true, does: "Jumps to the next item starting with that letter" },
+    { keys: ["A", "Z"], range: true, does: "Jumps to the next item starting with that letter, or types into the search with filter" },
     { keys: ["Esc"], does: "Closes and returns focus to the trigger" },
   ],
 
@@ -180,5 +227,6 @@ export function RegionPicker() {
     "Give every select a name: a SelectFieldLabel, or aria-label on the trigger. The agent reads the same name.",
     "Disabled items stay announced but are skipped by the keyboard.",
     "Focus returns to the trigger when the list closes.",
+    "With filter the popup is a dialog holding a search field; the field keeps focus and points at the highlighted option with aria-activedescendant. The no results message is a polite live region.",
   ],
 } satisfies ComponentDoc;
