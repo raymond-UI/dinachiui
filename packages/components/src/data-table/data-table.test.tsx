@@ -609,8 +609,8 @@ agentConformance({
   entry: { component: "select", multiple: true, value: [], actions: ["select", "setValue", "clear"] },
   act: { action: "select", args: ["Amount descending"], result: { ok: true, value: ["Amount descending"] } },
   invalid: { action: "select", args: ["Colour"], lists: ["Customer", "Amount"] },
-  // The page-size Select mounts in four commits on its own; the table adds none.
-  commits: 4,
+  // The page-size Select mounts in three commits on its own; the table adds none.
+  commits: 3,
   person: async (user) => {
     await user.click(screen.getByRole("button", { name: "Amount" }))
   },

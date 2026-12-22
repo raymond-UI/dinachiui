@@ -77,7 +77,7 @@ agentConformance({
   render: ({ onChange, disabled }) => <Fruit disabled={disabled} onValueChange={onChange} />,
   entry: { component: 'combobox', value: '', items: fruits, actions: ['setValue', 'search'] },
   act: { action: 'setValue', args: ['Cherry'], result: { value: 'Cherry' } },
-  commits: 4,
+  commits: 3,
   person: async (user) => {
     await user.type(screen.getByRole('combobox'), 'a')
   },

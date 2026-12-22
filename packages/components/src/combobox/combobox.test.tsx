@@ -169,7 +169,7 @@ agentConformance({
   entry: { component: 'combobox', value: 'Banana', items: fruits, actions: ['select', 'search', 'open'] },
   act: { action: 'select', args: ['Apple'], result: { value: 'Apple' } },
   invalid: { action: 'select', args: ['Mango'], lists: fruits },
-  commits: 4,
+  commits: 3,
   person: async (user) => {
     await user.clear(screen.getByRole('combobox'))
     await user.type(screen.getByRole('combobox'), 'App')

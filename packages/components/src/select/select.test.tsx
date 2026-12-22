@@ -113,7 +113,7 @@ agentConformance({
   entry: { component: "select", value: "Europe", items: ["United States", "Europe"], actions: ["select", "open"] },
   act: { action: "select", args: ["United States"], result: { value: "United States" } },
   invalid: { action: "select", args: ["Mars"], lists: ["United States", "Europe"] },
-  commits: 4,
+  commits: 3,
   person: async (user) => {
     await user.click(screen.getByRole("combobox"))
     await user.click(await screen.findByRole("option", { name: "United States" }))
