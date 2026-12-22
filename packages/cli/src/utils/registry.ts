@@ -379,6 +379,14 @@ export function getComponentRegistry(): Record<string, Component> {
       dependencies: ['@base-ui/react', 'class-variance-authority'],
       utilityDependencies: ['cn']
     },
+    listbox: {
+      name: 'listbox',
+      description: 'An inline list to select one or more items from, with groups and keyboard navigation.',
+      files: [{ name: 'listbox.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react', 'lucide-react'],
+      componentDependencies: ['agent'],
+      utilityDependencies: ['cn']
+    },
     menu: {
       name: 'menu',
       description: 'A popup menu for actions and options triggered by a button.',

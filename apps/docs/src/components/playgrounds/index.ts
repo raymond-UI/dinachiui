@@ -41,6 +41,7 @@ import pg_hold_to_reveal from "./hold-to-reveal";
 import pg_input from "./input";
 import pg_label from "./label";
 import pg_link from "./link";
+import pg_listbox from "./listbox";
 import pg_load_transition from "./load-transition";
 import pg_marquee from "./marquee";
 import pg_menu from "./menu";
@@ -129,6 +130,7 @@ export const playgrounds: Record<string, React.ComponentType<WorkbenchShell>> = 
   "input": pg_input,
   "label": pg_label,
   "link": pg_link,
+  "listbox": pg_listbox,
   "load-transition": pg_load_transition,
   "marquee": pg_marquee,
   "menu": pg_menu,

@@ -72,6 +72,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Input", slug: "input", category: "Form", documented: true, agent: true },
   { name: "Label", slug: "label", category: "Form", documented: true },
   { name: "Link", slug: "link", category: "Navigation", documented: true },
+  { name: "Listbox", slug: "listbox", category: "Form", documented: true, added: "2026-12-22", agent: true },
   { name: "Menu", slug: "menu", category: "Overlay", documented: true, agent: true },
   { name: "Menubar", slug: "menubar", category: "Navigation", documented: true, agent: true },
   { name: "Meter", slug: "meter", category: "Feedback", documented: true },

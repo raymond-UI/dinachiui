@@ -205,6 +205,12 @@ import {
   ToggleGroupSizesExample
 } from '@/components/examples/toggle-group-examples';
 import {
+  ListboxGroupsExample,
+  ListboxOptInExample,
+  ListboxHorizontalExample,
+  ListboxControlledExample,
+} from '@/components/examples/listbox-examples';
+import {
   DefaultProgressExample,
   ProgressWithLabelExample,
   AnimatedProgressExample
@@ -5809,6 +5815,136 @@ export function Example() {
   }
 ];
 
+export const listboxExamples: ComponentExample[] = [
+  {
+    name: "Groups",
+    description: "Several values at once, in labelled groups. A disabled item keeps its state.",
+    componentId: "listbox-groups",
+    code: `import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem, ListboxLabel, ListboxList, ListboxSeparator } from "@/components/ui/listbox"
+
+export function Example() {
+  return (
+    <Listbox multiple defaultValue={["mentions", "replies", "security"]}>
+      <div className="flex w-full max-w-[300px] flex-col gap-2">
+        <ListboxLabel>Notify me about</ListboxLabel>
+        <ListboxList>
+          <ListboxGroup>
+            <ListboxGroupLabel>Activity</ListboxGroupLabel>
+            <ListboxItem value="mentions">
+              Mentions
+              <span className="ml-auto text-xs text-muted-foreground">Instant</span>
+            </ListboxItem>
+            <ListboxItem value="replies">Replies to my comments</ListboxItem>
+            <ListboxItem value="followers">New followers</ListboxItem>
+          </ListboxGroup>
+          <ListboxSeparator />
+          <ListboxGroup>
+            <ListboxGroupLabel>Account</ListboxGroupLabel>
+            <ListboxItem value="digest">
+              Weekly digest
+              <span className="ml-auto text-xs text-muted-foreground">Mondays</span>
+            </ListboxItem>
+            <ListboxItem value="security" disabled>
+              Security alerts
+              <span className="ml-auto text-xs text-muted-foreground">Required</span>
+            </ListboxItem>
+          </ListboxGroup>
+        </ListboxList>
+      </div>
+    </Listbox>
+  )
+}`
+  },
+  {
+    name: "Opt-in multiple",
+    description: "A click selects one; Shift selects a range and Ctrl or Cmd toggles one, as in a file list.",
+    componentId: "listbox-opt-in",
+    code: `import * as React from "react"
+import { Listbox, ListboxItem, ListboxLabel, ListboxList } from "@/components/ui/listbox"
+
+const files = ["README.md", "package.json", "tsconfig.json", "src/index.ts", "src/app.tsx", "vite.config.ts"]
+
+export function Example() {
+  const [selected, setSelected] = React.useState<string[]>(["src/index.ts"])
+  return (
+    <div className="flex w-full max-w-[300px] flex-col gap-2">
+      <Listbox multiple="opt-in" value={selected} onValueChange={setSelected}>
+        <ListboxLabel>Files</ListboxLabel>
+        <ListboxList>
+          {files.map((file) => (
+            <ListboxItem key={file} value={file} className="font-mono text-xs">
+              {file}
+            </ListboxItem>
+          ))}
+        </ListboxList>
+      </Listbox>
+      <p className="text-xs text-muted-foreground">
+        {selected.length} selected. Shift selects a range; Ctrl or Cmd toggles one.
+      </p>
+    </div>
+  )
+}`
+  },
+  {
+    name: "Horizontal",
+    description: "A row that selects as focus moves, styled from data-selected.",
+    componentId: "listbox-horizontal",
+    code: `import { Listbox, ListboxItem, ListboxLabel, ListboxList } from "@/components/ui/listbox"
+
+const sizes = ["XS", "S", "M", "L", "XL"]
+
+export function Example() {
+  return (
+    <Listbox orientation="horizontal" activateOnFocus defaultValue="M">
+      <div className="flex flex-col gap-2">
+        <ListboxLabel>Size</ListboxLabel>
+        <ListboxList>
+          {sizes.map((size) => (
+            <ListboxItem key={size} value={size} showIndicator={false} className="w-10 justify-center data-[selected]:bg-primary data-[selected]:text-primary-foreground">
+              {size}
+            </ListboxItem>
+          ))}
+        </ListboxList>
+      </div>
+    </Listbox>
+  )
+}`
+  },
+  {
+    name: "Controlled",
+    description: "Hold the value in state to read or reset it.",
+    componentId: "listbox-controlled",
+    code: `import * as React from "react"
+import { Listbox, ListboxItem, ListboxLabel, ListboxList } from "@/components/ui/listbox"
+
+const timezones = [
+  { value: "utc", label: "UTC" },
+  { value: "est", label: "Eastern (EST)" },
+  { value: "cet", label: "Central European (CET)" },
+  { value: "jst", label: "Japan (JST)" },
+]
+
+export function Example() {
+  const [value, setValue] = React.useState<string | null>("cet")
+  return (
+    <div className="flex w-full max-w-[300px] flex-col gap-2">
+      <Listbox value={value} onValueChange={setValue}>
+        <ListboxLabel>Timezone</ListboxLabel>
+        <ListboxList>
+          {timezones.map((tz) => (
+            <ListboxItem key={tz.value} value={tz.value}>
+              {tz.label}
+            </ListboxItem>
+          ))}
+        </ListboxList>
+      </Listbox>
+      <p className="text-xs text-muted-foreground">Value: {value ?? "none"}</p>
+    </div>
+  )
+}`
+  },
+];
+
 export const toggleGroupExamples: ComponentExample[] = [
   {
     name: "Multiple",
@@ -8469,6 +8605,10 @@ export const exampleComponents = {
   'tabs-controlled': ControlledTabsExample,
   'tabs-indicator': TabsWithIndicatorExample,
   'tabs-disabled': DisabledTabsExample,
+  'listbox-groups': ListboxGroupsExample,
+  'listbox-opt-in': ListboxOptInExample,
+  'listbox-horizontal': ListboxHorizontalExample,
+  'listbox-controlled': ListboxControlledExample,
   'select-controlled': ControlledSelectExample,
   'select-multiple': MultipleSelectExample,
   'select-groups': SelectWithGroupsExample,
@@ -8666,6 +8806,7 @@ export const examplesRegistry = {
   card: cardExamples,
   dialog: dialogExamples,
   tabs: tabsExamples,
+  listbox: listboxExamples,
   select: selectExamples,
   tooltip: tooltipExamples,
   menu: menuExamples,
