@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-22
+
+### Added
+
+- Nine components on Base UI 1.10's new primitives, each registered with the agent bridge:
+  - **Listbox**: an inline list that stays open, for one value or many, vertical or
+    horizontal, with groups.
+  - **Option Cards**: a handful of rich cards to pick one from, with `contrast`, `rows` and
+    `spotlight` layouts.
+  - **Transfer List**: items moved between an available and a chosen list. A click toggles a
+    row, Shift+click selects a range, and double-click or Enter moves it.
+  - **Split View**: a list beside the detail of the item picked, following the keyboard, and
+    one pane at a time on phones.
+  - **Password Input**: a password field with a show and hide toggle.
+  - **Password Strength**: a new password scored against a list of rules.
+  - **Password Confirm**: a new password typed twice and checked for a match.
+  - **Hold to Reveal** (motion tier): a secret shown only while its toggle is held.
+  - **Timezone Picker**: a time zone found by city or offset.
+- **Select** takes `filter`: the popup gains a search field, a clear button and an empty
+  message, with matches highlighted. New parts: `SelectSearch`, `SelectInput`,
+  `SelectClear`, `SelectEmpty` and `SelectHighlight`.
+
+### Changed
+
+- `add` installs `@base-ui/react` `^1.10.0`.
+
 ## [1.4.0] - 2026-12-02
 
 ### Added
