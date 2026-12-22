@@ -95,6 +95,7 @@ import {
   MultipleCalendarExample,
 } from '@/components/examples/calendar-examples';
 import { DefaultDatePickerExample, WeekdaysDatePickerExample } from '@/components/examples/date-picker-examples';
+import { DefaultTimezonePickerExample, OfficesTimezonePickerExample } from '@/components/examples/timezone-picker-examples';
 import { DefaultDateRangePickerExample, FutureDateRangePickerExample } from '@/components/examples/date-range-picker-examples';
 import { DefaultMonthPickerExample, RangeMonthPickerExample } from '@/components/examples/month-picker-examples';
 import { DefaultWeekStripExample, BookingsWeekStripExample } from '@/components/examples/week-strip-examples';
@@ -142,6 +143,7 @@ import {
   SelectWithGroupsExample,
   DisabledItemSelectExample,
   FormSelectExample,
+  SearchableSelectExample,
 } from '@/components/examples/select-examples';
 import {
   DefaultTooltipExample,
@@ -2042,6 +2044,45 @@ export function Example() {
       min={new Date()}
       isDateDisabled={(d) => d.getDay() === 0 || d.getDay() === 6}
       placeholder="mon or 24 nov"
+    />
+  );
+}`
+  }
+];
+
+export const timezonePickerExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "Starts on your own zone.",
+    componentId: "timezone-picker-default",
+    code: `import { useState } from 'react';
+import { TimezonePicker } from '@/components/ui/timezone-picker';
+
+export function Example() {
+  const [zone, setZone] = useState<string | null>(null);
+  return (
+    <div className="grid w-80 gap-2">
+      <TimezonePicker label="Timezone" onValueChange={setZone} />
+      <p className="font-mono text-sm text-muted-foreground">{zone ?? "Your own zone"}</p>
+    </div>
+  );
+}`
+  },
+  {
+    name: "Own list",
+    description: "A few offices, with extra names to search by.",
+    componentId: "timezone-picker-offices",
+    code: `import { TimezonePicker } from '@/components/ui/timezone-picker';
+
+const offices = ["America/New_York", "America/Sao_Paulo", "Europe/London", "Africa/Lagos", "Asia/Singapore", "Australia/Sydney"];
+
+export function Example() {
+  return (
+    <TimezonePicker
+      label="Office"
+      timeZones={offices}
+      defaultValue="Europe/London"
+      aliases={{ "Africa/Lagos": ["Abuja"], "Australia/Sydney": ["Melbourne"] }}
     />
   );
 }`
@@ -4181,6 +4222,44 @@ export function Example() {
       </Select>
       <Button variant="ghost" onClick={() => setRegion(null)}>Clear</Button>
     </div>
+  )
+}`
+  },
+  {
+    name: "Searchable",
+    description: "A search field narrows a long list. The value is still one of the options.",
+    componentId: "select-searchable",
+    code: `import { Select, SelectContent, SelectItem, SelectSearch, SelectTrigger, SelectValue } from "@/components/ui/select"
+
+const languages = [
+  { value: "en", label: "English" },
+  { value: "ig", label: "Igbo" },
+  { value: "yo", label: "Yorùbá" },
+  { value: "ha", label: "Hausa" },
+  { value: "sw", label: "Swahili" },
+  { value: "fr", label: "French" },
+  { value: "de", label: "German" },
+  { value: "es", label: "Spanish" },
+  { value: "pt", label: "Portuguese" },
+  { value: "ja", label: "Japanese" },
+  { value: "ko", label: "Korean" },
+  { value: "zh", label: "Mandarin Chinese" },
+]
+
+export function Example() {
+  return (
+    <Select items={languages} defaultValue="en" filter>
+      <SelectTrigger aria-label="Language">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent search={<SelectSearch placeholder="Search languages" />}>
+        {languages.map((l) => (
+          <SelectItem key={l.value} value={l.value} showIndicator>
+            {l.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }`
   },
@@ -8344,6 +8423,8 @@ export const exampleComponents = {
   'date-picker-default': DefaultDatePickerExample,
   'date-picker-weekdays': WeekdaysDatePickerExample,
   'date-range-picker-default': DefaultDateRangePickerExample,
+  'timezone-picker-default': DefaultTimezonePickerExample,
+  'timezone-picker-offices': OfficesTimezonePickerExample,
   'date-range-picker-future': FutureDateRangePickerExample,
   'month-picker-default': DefaultMonthPickerExample,
   'month-picker-range': RangeMonthPickerExample,
@@ -8402,6 +8483,7 @@ export const exampleComponents = {
   'listbox-horizontal': ListboxHorizontalExample,
   'listbox-controlled': ListboxControlledExample,
   'select-controlled': ControlledSelectExample,
+  'select-searchable': SearchableSelectExample,
   'select-multiple': MultipleSelectExample,
   'select-groups': SelectWithGroupsExample,
   'select-disabled-item': DisabledItemSelectExample,
@@ -8570,6 +8652,7 @@ export const examplesRegistry = {
   calendar: calendarExamples,
   datePicker: datePickerExamples,
   dateRangePicker: dateRangePickerExamples,
+  timezonePicker: timezonePickerExamples,
   monthPicker: monthPickerExamples,
   weekStrip: weekStripExamples,
   table: tableExamples,

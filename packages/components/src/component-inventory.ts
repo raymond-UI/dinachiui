@@ -20,6 +20,11 @@ export interface PublicComponentDefinition {
   added?: string
   /** Registers with the agent bridge. `pnpm agent:check` holds it to the conformance suite. */
   agent?: true
+  /**
+   * The marked component this one renders to register, when it registers no control of its
+   * own. `pnpm agent:check` holds it to importing that component and calling no registration.
+   */
+  agentVia?: string
 }
 
 /** How long after `added` a component is still badged as new. */
@@ -92,6 +97,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "Skeleton", slug: "skeleton", category: "Feedback", documented: true },
   { name: "Slider", slug: "slider", category: "Form", documented: true, agent: true },
   { name: "Switch", slug: "switch", category: "Form", documented: true, agent: true },
+  { name: "Timezone Picker", slug: "timezone-picker", category: "Form", documented: true, added: "2026-12-22", agent: true, agentVia: "select" },
   { name: "Data Table", slug: "data-table", category: "Display", documented: true, added: "2026-11-18", agent: true },
   { name: "Table", slug: "table", category: "Display", documented: true, added: "2026-11-18" },
   { name: "Tabs", slug: "tabs", category: "Navigation", documented: true, agent: true },

@@ -33,6 +33,7 @@ component's page as markdown: parts, props, examples and accessibility.
 - `switch` (agent): A control that allows users to toggle a setting on or off. [docs](https://www.dinachi.dev/docs/components/switch.md)
 - `textarea` (agent): A multi-line text input for longer form content. [docs](https://www.dinachi.dev/docs/components/textarea.md)
 - `time-slots` (agent): A day as a track to drag a booking across, held off busy and past time. [docs](https://www.dinachi.dev/docs/components/time-slots.md)
+- `timezone-picker` (agent): A searchable select of IANA timezones by region, showing each offset and local time. [docs](https://www.dinachi.dev/docs/components/timezone-picker.md)
 - `toggle` (agent): A two-state button that can be on or off. [docs](https://www.dinachi.dev/docs/components/toggle.md)
 - `toggle-group` (agent): A grouped set of toggles supporting single or multiple pressed states. [docs](https://www.dinachi.dev/docs/components/toggle-group.md)
 - `week-strip` (agent): Days in a row that snap a week at a time, with a dot for each booking. [docs](https://www.dinachi.dev/docs/components/week-strip.md)
