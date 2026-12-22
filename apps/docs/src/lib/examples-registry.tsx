@@ -373,6 +373,10 @@ import {
   HoldToConfirmTuningExample,
 } from '@/components/examples/hold-to-confirm-examples';
 import {
+  DefaultPasswordStrengthExample,
+  CustomRulesPasswordStrengthExample,
+} from '@/components/examples/password-strength-examples';
+import {
   DefaultPasswordInputExample,
   NewPasswordInputExample,
   ControlledPasswordInputExample,
@@ -8216,6 +8220,45 @@ export function Example() {
   },
 ];
 
+export const passwordStrengthExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "The default rules: length, case, a number and a symbol.",
+    componentId: "password-strength-default",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordStrength } from "@/components/ui/password-strength";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Create password</FieldLabel>
+      <PasswordStrength name="password" />
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Custom rules",
+    description: "The defaults plus a rule of your own.",
+    componentId: "password-strength-rules",
+    code: `import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordStrength, defaultPasswordRules, type PasswordRule } from "@/components/ui/password-strength";
+
+export function Example() {
+  const rules: PasswordRule[] = [
+    ...defaultPasswordRules,
+    { id: "no-name", label: "Not your name", test: (value) => value.length > 0 && !/ada/i.test(value) },
+  ];
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Create password</FieldLabel>
+      <PasswordStrength name="password" rules={rules} />
+    </Field>
+  );
+}`
+  },
+];
+
 export const exampleComponents = {
   'button-default': DefaultButtonExample,
   'button-variants': ButtonVariantsExample,
@@ -8482,6 +8525,8 @@ export const exampleComponents = {
   'password-input-default': DefaultPasswordInputExample,
   'password-input-new': NewPasswordInputExample,
   'password-input-controlled': ControlledPasswordInputExample,
+  'password-strength-default': DefaultPasswordStrengthExample,
+  'password-strength-rules': CustomRulesPasswordStrengthExample,
 };
 
 export const examplesRegistry = {
@@ -8568,4 +8613,5 @@ export const examplesRegistry = {
   compareSlider: compareSliderExamples,
   holdToConfirm: holdToConfirmExamples,
   passwordInput: passwordInputExamples,
+  passwordStrength: passwordStrengthExamples,
 };

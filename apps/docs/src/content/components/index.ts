@@ -52,6 +52,7 @@ import doc_omnibar from "./omnibar";
 import doc_otp_field from "./otp-field";
 import doc_pagination from "./pagination";
 import doc_password_input from "./password-input";
+import doc_password_strength from "./password-strength";
 import doc_popover from "./popover";
 import doc_preview_card from "./preview-card";
 import doc_progress from "./progress";
@@ -137,6 +138,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "otp-field": doc_otp_field,
   "pagination": doc_pagination,
   "password-input": doc_password_input,
+  "password-strength": doc_password_strength,
   "popover": doc_popover,
   "preview-card": doc_preview_card,
   "progress": doc_progress,

@@ -82,6 +82,7 @@ export const publicComponents: PublicComponentDefinition[] = [
   { name: "OTP Field", slug: "otp-field", category: "Form", documented: true, agent: true },
   { name: "Pagination", slug: "pagination", category: "Navigation", documented: true, added: "2026-11-18", agent: true },
   { name: "Password Input", slug: "password-input", category: "Form", documented: true, added: "2026-12-22", agent: true },
+  { name: "Password Strength", slug: "password-strength", category: "Form", documented: true, added: "2026-12-22" },
   { name: "Popover", slug: "popover", category: "Overlay", documented: true, agent: true },
   { name: "Preview Card", slug: "preview-card", category: "Overlay", documented: true, agent: true },
   { name: "Progress", slug: "progress", category: "Feedback", documented: true },

@@ -450,6 +450,14 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent'],
       utilityDependencies: ['cn']
     },
+    'password-strength': {
+      name: 'password-strength',
+      description: 'A new-password field with a strength meter and a checklist of rules that tick off as the user types.',
+      files: [{ name: 'password-strength.tsx' }, { name: 'index.ts' }],
+      dependencies: ['lucide-react'],
+      componentDependencies: ['password-input', 'meter'],
+      utilityDependencies: ['cn']
+    },
     popover: {
       name: 'popover',
       description: 'An anchored floating panel for contextual information and lightweight interactions.',
