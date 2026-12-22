@@ -372,6 +372,11 @@ import {
   HoldToConfirmVariantsExample,
   HoldToConfirmTuningExample,
 } from '@/components/examples/hold-to-confirm-examples';
+import {
+  DefaultPasswordInputExample,
+  NewPasswordInputExample,
+  ControlledPasswordInputExample,
+} from '@/components/examples/password-input-examples';
 
 export const buttonExamples: ComponentExample[] = [
   {
@@ -8147,6 +8152,70 @@ export function Example() {
   },
 ];
 
+export const passwordInputExamples: ComponentExample[] = [
+  {
+    name: "Default",
+    description: "A sign-in password with a show and hide toggle. It hides again on submit.",
+    componentId: "password-input-default",
+    code: `import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  return (
+    <form className="w-full max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput name="password" defaultValue="correct-horse-battery" />
+      </Field>
+      <Button type="submit" className="w-full">
+        Sign in
+      </Button>
+    </form>
+  );
+}`
+  },
+  {
+    name: "New password",
+    description: "A new-password field with a description and a length error.",
+    componentId: "password-input-new",
+    code: `import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>New password</FieldLabel>
+      <PasswordInput name="new-password" autoComplete="new-password" required minLength={12} />
+      <FieldDescription>Use 12 or more characters.</FieldDescription>
+      <FieldError match="tooShort">Use 12 or more characters.</FieldError>
+    </Field>
+  );
+}`
+  },
+  {
+    name: "Controlled",
+    description: "The revealed state held by the app.",
+    componentId: "password-input-controlled",
+    code: `import * as React from 'react';
+import { Field, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+
+export function Example() {
+  const [revealed, setRevealed] = React.useState(false);
+  return (
+    <div className="w-full max-w-sm space-y-2">
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput defaultValue="correct-horse-battery" revealed={revealed} onRevealedChange={setRevealed} />
+      </Field>
+      <p className="text-sm text-muted-foreground">{revealed ? "Shown" : "Hidden"}</p>
+    </div>
+  );
+}`
+  },
+];
+
 export const exampleComponents = {
   'button-default': DefaultButtonExample,
   'button-variants': ButtonVariantsExample,
@@ -8410,6 +8479,9 @@ export const exampleComponents = {
   'hold-to-confirm-default': DefaultHoldToConfirmExample,
   'hold-to-confirm-variants': HoldToConfirmVariantsExample,
   'hold-to-confirm-tuning': HoldToConfirmTuningExample,
+  'password-input-default': DefaultPasswordInputExample,
+  'password-input-new': NewPasswordInputExample,
+  'password-input-controlled': ControlledPasswordInputExample,
 };
 
 export const examplesRegistry = {
@@ -8495,4 +8567,5 @@ export const examplesRegistry = {
   animatedTabs: animatedTabsExamples,
   compareSlider: compareSliderExamples,
   holdToConfirm: holdToConfirmExamples,
+  passwordInput: passwordInputExamples,
 };

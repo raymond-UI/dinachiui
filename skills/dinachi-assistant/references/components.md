@@ -26,6 +26,7 @@ component's page as markdown: parts, props, examples and accessibility.
 - `month-picker` (agent): Twelve months a year at a time, for a billing month or a span of months. [docs](https://www.dinachi.dev/docs/components/month-picker.md)
 - `number-field` (agent): A numeric input with increment, decrement, and optional scrubbing controls. [docs](https://www.dinachi.dev/docs/components/number-field.md)
 - `otp-field` (agent): A one-time password / verification code input with auto-focus, paste handling, and validation. [docs](https://www.dinachi.dev/docs/components/otp-field.md)
+- `password-input` (agent): A password field with a show and hide toggle that hides again when its form submits. [docs](https://www.dinachi.dev/docs/components/password-input.md)
 - `radio` (agent): A radio input and group for selecting a single option from a set. [docs](https://www.dinachi.dev/docs/components/radio.md)
 - `select` (agent): A common form component for choosing a predefined value in a dropdown menu. [docs](https://www.dinachi.dev/docs/components/select.md)
 - `slider` (agent): An input where the user selects a value from within a given range. [docs](https://www.dinachi.dev/docs/components/slider.md)

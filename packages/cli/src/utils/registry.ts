@@ -442,6 +442,14 @@ export function getComponentRegistry(): Record<string, Component> {
       componentDependencies: ['agent', 'button'],
       utilityDependencies: ['cn']
     },
+    'password-input': {
+      name: 'password-input',
+      description: 'A password field with a show and hide toggle that hides again when its form submits.',
+      files: [{ name: 'password-input.tsx' }, { name: 'index.ts' }],
+      dependencies: ['@base-ui/react', 'lucide-react'],
+      componentDependencies: ['agent'],
+      utilityDependencies: ['cn']
+    },
     popover: {
       name: 'popover',
       description: 'An anchored floating panel for contextual information and lightweight interactions.',
