@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "select",
   description: "One value from a list, chosen by a person or an agent.",
+  roles: ["pick-one", "search"],
   usage: `import {
   Select,
   SelectContent,

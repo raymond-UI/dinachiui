@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "swipeable-row",
   description: "A row that swipes open to actions; a full swipe commits.",
+  roles: ["actions", "motion"],
   usage: `import { Archive, Trash2 } from "lucide-react"
 import { SwipeableRow, SwipeableRowGroup } from "@/components/ui/swipeable-row"
 

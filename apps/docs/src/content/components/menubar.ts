@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "menubar",
   description: "A row of application menus, run by a person or an agent.",
+  roles: ["actions"],
   usage: `import {
   Menubar,
   MenubarContent,

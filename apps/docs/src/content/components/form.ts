@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "form",
   description: "A native form that validates Fields and shows server errors.",
+  roles: ["form"],
   usage: `import { Button } from "@/components/ui/button"
 import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/field"
 import { Form } from "@/components/ui/form"

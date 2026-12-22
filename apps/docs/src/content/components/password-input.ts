@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "password-input",
   description: "A password field with a show and hide toggle that hides again when its form submits.",
+  roles: ["secret", "text"],
   usage: `import { Field, FieldLabel } from "@/components/ui/field"
 import { PasswordInput } from "@/components/ui/password-input"
 

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "animated-list",
   description: "A live list that animates rows arriving, leaving, and the rows they push aside.",
+  roles: ["motion"],
   usage: `import { useState } from "react"
 import { AnimatedList, AnimatedListItem } from "@/components/ui/animated-list"
 

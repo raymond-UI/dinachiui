@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "scroll-area",
   description: "A fixed-size scrolling box with thin styled scrollbars.",
+  roles: ["layout"],
   usage: `import { ScrollArea } from "@/components/ui/scroll-area"
 
 export function ReleaseNotes() {

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "text-shimmer",
   description: "A shimmering label for work in progress.",
+  roles: ["progress", "motion"],
   usage: `import { TextShimmer } from "@/components/ui/text-shimmer"
 
 export function Thinking({ pending }: { pending: boolean }) {

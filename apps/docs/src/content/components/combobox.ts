@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "combobox",
   description: "A text input that filters a list, searched and picked by a person or an agent.",
+  roles: ["pick-one", "search"],
   usage: `import {
   Combobox,
   ComboboxContent,

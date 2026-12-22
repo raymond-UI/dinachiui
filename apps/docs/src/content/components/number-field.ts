@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "number-field",
   description: "A number typed, stepped or scrubbed by a person or agent.",
+  roles: ["number"],
   usage: `import {
   NumberField,
   NumberFieldDecrement,

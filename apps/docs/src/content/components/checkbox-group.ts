@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "checkbox-group",
   description: "Several checkboxes whose ticked values form one list.",
+  roles: ["pick-many"],
   usage: `import { Checkbox } from "@/components/ui/checkbox"
 import { CheckboxGroup } from "@/components/ui/checkbox-group"
 

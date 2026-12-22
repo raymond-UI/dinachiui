@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "heat-table",
   description: "A grid of values shaded by size.",
+  roles: ["data"],
   usage: `import { HeatTable } from "@/components/ui/heat-table"
 
 const cohorts = [

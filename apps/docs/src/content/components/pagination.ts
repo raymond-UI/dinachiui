@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "pagination",
   description: "Moves through the pages of a list.",
+  roles: ["navigate"],
   usage: `import { useState } from "react"
 import { Pagination } from "@/components/ui/pagination"
 

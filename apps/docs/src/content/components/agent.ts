@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "agent",
   description: "Lets an AI agent read and operate page controls, each step gated.",
+  roles: ["agent"],
   usage: `import { AgentProvider, useAgent } from "@/components/ui/agent"
 
 function App() {

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "alert-dialog",
   description: "A modal decision; an agent's confirm waits for a person.",
+  roles: ["confirm", "overlay"],
   usage: `import {
   AlertDialog,
   AlertDialogAction,

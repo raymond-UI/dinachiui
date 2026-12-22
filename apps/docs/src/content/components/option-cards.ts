@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "option-cards",
   description: "A row of rich cards to pick one option from, such as a plan, by a person or an agent.",
+  roles: ["pick-one"],
   usage: `import { OptionCard, OptionCardDescription, OptionCardPrice, OptionCards, OptionCardTitle } from "@/components/ui/option-cards"
 
 export function PlanPicker() {

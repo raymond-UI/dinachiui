@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "label",
   description: "The visible name of a form control.",
+  roles: ["form"],
   usage: `import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 

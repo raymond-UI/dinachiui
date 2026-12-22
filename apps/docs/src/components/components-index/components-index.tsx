@@ -12,7 +12,8 @@ import { Toggle } from "@/components/ui/toggle";
 import { Input } from "@/components/ui/input";
 import type { NavSectionId } from "@/lib/docs-nav";
 import { specimens } from "./specimens";
-import { jobs, synonyms } from "./summaries";
+import { rank, type SearchEntry } from "@/lib/search/rank";
+import { jobs } from "./summaries";
 
 export type IndexItem = {
   slug: string;
@@ -40,16 +41,16 @@ const viewStore = {
   },
 };
 
-function matches(query: string, item: IndexItem, section: string) {
-  if (!query) return true;
-  const text = `${item.title} ${item.slug} ${item.summary} ${section}`.toLowerCase();
-  return query
-    .split(/\s+/)
-    .flatMap((word) => [word, ...(synonyms[word]?.split(" ") ?? [])])
-    .some((word) => text.includes(word));
-}
-
-export function ComponentsIndex({ sections, total }: { sections: IndexSection[]; total: number }) {
+export function ComponentsIndex({
+  sections,
+  entries,
+  total,
+}: {
+  sections: IndexSection[];
+  /** What the search ranks: the same entries as the site search, components only. */
+  entries: SearchEntry[];
+  total: number;
+}) {
   const view = React.useSyncExternalStore(viewStore.subscribe, viewStore.get, viewStore.getServer);
   const [query, setQuery] = React.useState("");
   const [job, setJob] = React.useState<number | null>(null);
@@ -67,11 +68,14 @@ export function ComponentsIndex({ sections, total }: { sections: IndexSection[];
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const q = query.trim().toLowerCase();
+  const found = React.useMemo(
+    () => (query.trim() ? new Set(rank(entries, query).map((m) => m.entry.slug)) : null),
+    [entries, query],
+  );
   const visible = sections
     .map((s) => ({
       ...s,
-      items: s.items.filter((i) => (job === null ? matches(q, i, s.title) : jobs[job][1].includes(i.slug))),
+      items: s.items.filter((i) => (job === null ? !found || found.has(i.slug) : jobs[job][1].includes(i.slug))),
     }))
     .filter((s) => s.items.length > 0);
 

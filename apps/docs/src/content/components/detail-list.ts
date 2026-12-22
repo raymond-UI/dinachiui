@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "detail-list",
   description: "Labelled values for one record, with copy and inline edit.",
+  roles: ["data"],
   usage: `import { DetailList, DetailListDetails, DetailListItem, DetailListTerm } from "@/components/ui/detail-list"
 
 export function Order() {

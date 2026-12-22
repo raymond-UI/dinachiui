@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "expandable-card",
   description: "A card that expands into its own detail view.",
+  roles: ["disclose", "motion"],
   usage: `import {
   ExpandableCard,
   ExpandableCardBody,

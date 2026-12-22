@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "stagger-list",
   description: "A list whose items arrive one after another, in reading order.",
+  roles: ["motion"],
   usage: `import { StaggerList, StaggerListItem } from "@/components/ui/stagger-list"
 
 const results = ["Frankfurt", "London", "Tokyo"]

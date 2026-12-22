@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "card",
   description: "A bordered surface grouping a heading, content and actions.",
+  roles: ["layout"],
   usage: `import {
   Card,
   CardContent,

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "number-ticker",
   description: "A figure that rolls to its value the first time it lands.",
+  roles: ["motion", "data"],
   usage: `import { NumberTicker } from "@/components/ui/number-ticker"
 
 export function Total() {

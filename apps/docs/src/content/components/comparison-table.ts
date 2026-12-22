@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "comparison-table",
   description: "Plans side by side, feature by feature.",
+  roles: ["data"],
   usage: `import { ComparisonTable } from "@/components/ui/comparison-table"
 
 const perSeat = { monthly: "a month", yearly: "a month, billed yearly" }

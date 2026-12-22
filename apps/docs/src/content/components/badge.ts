@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "badge",
   description: "A short label for a status, a category or a count.",
+  roles: ["status"],
   usage: `import { Badge } from "@/components/ui/badge"
 
 export function DeployStatus() {

@@ -2,6 +2,7 @@ import { getAllComponents } from "@/lib/components";
 import { docsNav } from "@/lib/docs-nav";
 import { ComponentsIndex, type IndexSection } from "@/components/components-index/components-index";
 import { summaries } from "@/components/components-index/summaries";
+import { getSearchEntries } from "@/lib/search/entries";
 
 export default async function ComponentsPage() {
   const allComponents = await getAllComponents();
@@ -28,5 +29,6 @@ export default async function ComponentsPage() {
     }))
     .filter((section) => section.items.length > 0);
 
-  return <ComponentsIndex sections={sections} total={allComponents.length} />;
+  const entries = (await getSearchEntries()).filter((entry) => entry.slug);
+  return <ComponentsIndex sections={sections} entries={entries} total={allComponents.length} />;
 }

@@ -4,16 +4,17 @@
 export const summaries: Record<string, string> = {
   accordion: "Stacked sections that open under their headings.",
   agent: "Lets an AI agent operate the page, behind a gate.",
-  alert: "A message that stays on the page until it is dealt with.",
+  alert: "A message that stays until dealt with.",
   "alert-dialog": "A modal that stops for a decision.",
   "animated-icon": "Two icons trading places, read as one.",
   "animated-list": "Rows animate in, out, and aside.",
   "animated-tabs": "Tabs whose selected pill travels between triggers.",
-  "ask-bar": "Says what to do in a sentence, and shows the plan before it runs.",
+  "ask-bar": "A request in words, planned before it runs.",
   autocomplete: "Free text, with suggestions as you type.",
   avatar: "A picture in a circle, with initials as fallback.",
   breadcrumb: "Where a page sits, and a way back up.",
   button: "Starts an action.",
+  calendar: "A month grid for days or a range.",
   card: "A surface for a heading, content and actions.",
   carousel: "Slides that snap to where the flick was aimed.",
   checkbox: "One yes or no.",
@@ -23,6 +24,9 @@ export const summaries: Record<string, string> = {
   "command-palette": "Every command a keystroke away.",
   "compare-slider": "Two aligned layers split by a divider you drag.",
   "context-menu": "Actions on right click or long press.",
+  "date-picker": "A date field that reads \"next fri\".",
+  "date-range-picker": "A start and end date, with presets.",
+  "detail-list": "Labelled values for one record.",
   dialog: "A modal window over the page.",
   drawer: "A panel that slides in from an edge.",
   "expandable-card": "A card that grows into its own detail view.",
@@ -40,6 +44,7 @@ export const summaries: Record<string, string> = {
   menu: "A list of actions behind a button.",
   menubar: "App menus in a row: File, Edit, View.",
   meter: "A reading in a known range, like storage.",
+  "month-picker": "A month, picked from a year at a time.",
   "navigation-menu": "Site navigation with panels of links.",
   "number-field": "A number typed, stepped or scrubbed.",
   "number-ticker": "A figure that rolls to its value.",
@@ -78,7 +83,8 @@ export const summaries: Record<string, string> = {
   "toggle-group": "A row of toggles holding one shared value.",
   toolbar: "One tab stop for a row of controls.",
   tooltip: "A short label on hover or focus.",
-  "transfer-list": "Items moved between an available and a chosen list.",
+  "transfer-list": "Items moved between two lists.",
+  "year-view": "A year of days, shaded by activity.",
 };
 
 /** Shortcuts on the index: a job, and the components that do it. */
@@ -90,23 +96,3 @@ export const jobs: [label: string, slugs: string[]][] = [
   ["Put actions behind a button", ["menu", "context-menu", "popover", "toolbar"]],
   ["Show more on demand", ["accordion", "collapsible", "tabs", "drawer", "expandable-card"]],
 ];
-
-/** Words people type for a thing, mapped to words the index uses for it. */
-export const synonyms: Record<string, string> = {
-  dropdown: "select combobox menu",
-  modal: "dialog",
-  sheet: "drawer",
-  loading: "skeleton progress shimmer",
-  spinner: "progress-ring shimmer",
-  toggle: "switch toggle",
-  delete: "hold destructive alert",
-  confirm: "alert hold",
-  upload: "progress",
-  notification: "toast alert",
-  banner: "alert",
-  callout: "alert",
-  hover: "tooltip preview",
-  search: "combobox autocomplete",
-  tag: "badge",
-  chip: "badge",
-};

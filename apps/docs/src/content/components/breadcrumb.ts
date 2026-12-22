@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "breadcrumb",
   description: "Shows where a page sits, and steps back up to any level in one move.",
+  roles: ["navigate"],
   usage: `import { Breadcrumb } from "@/components/ui/breadcrumb"
 
 export function RoomPath() {

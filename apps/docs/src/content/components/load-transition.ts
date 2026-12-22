@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "load-transition",
   description: "Swaps a skeleton for content without a height jump.",
+  roles: ["progress", "motion"],
   usage: `import { LoadTransition } from "@/components/ui/load-transition"
 
 export function Summary({ data, isLoading }) {

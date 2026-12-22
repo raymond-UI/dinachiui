@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "data-table",
   description: "Rows to sort, search, filter, select and page.",
+  roles: ["data", "search", "reorder"],
   usage: `import { DataTable, createColumnHelper } from "@/components/ui/data-table"
 
 type Order = { id: number; customer: string; status: string; amount: number }

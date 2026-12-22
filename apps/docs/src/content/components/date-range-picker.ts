@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "date-range-picker",
   description: "A start and end date, with presets beside a calendar.",
+  roles: ["date", "range"],
   usage: `import { useState } from "react"
 import { type DateRange } from "@/components/ui/calendar"
 import { DateRangePicker } from "@/components/ui/date-range-picker"

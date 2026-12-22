@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "year-view",
   description: "A year of days shaded by how much happened on each.",
+  roles: ["data", "date"],
   usage: `import { useState } from "react"
 import { YearView } from "@/components/ui/year-view"
 

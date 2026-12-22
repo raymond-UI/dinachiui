@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "preview-card",
   description: "Previews a link's target on hover or focus.",
+  roles: ["overlay"],
   usage: `import {
   PreviewCard,
   PreviewCardContent,

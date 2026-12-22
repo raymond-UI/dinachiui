@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "animated-icon",
   description: "Two icons in one place that swap with a transition.",
+  roles: ["motion"],
   usage: `import { useState } from "react"
 import { Pause, Play } from "lucide-react"
 import { AnimatedIcon } from "@/components/ui/animated-icon"

@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "toolbar",
   description: "A row of controls with one tab stop and arrow-key focus.",
+  roles: ["actions"],
   usage: `import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar"
 
 export function FormatBar() {

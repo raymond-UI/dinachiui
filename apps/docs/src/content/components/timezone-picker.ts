@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "timezone-picker",
   description: "A searchable list of timezones by region, with each one's offset and local time.",
+  roles: ["pick-one", "search"],
   usage: `import { useState } from "react"
 import { TimezonePicker } from "@/components/ui/timezone-picker"
 

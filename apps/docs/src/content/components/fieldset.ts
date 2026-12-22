@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "fieldset",
   description: "A labelled group of fields, disabled as one.",
+  roles: ["form"],
   usage: `import { Field, FieldControl, FieldLabel } from "@/components/ui/field"
 import { Fieldset, FieldsetLegend } from "@/components/ui/fieldset"
 

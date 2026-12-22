@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "drawer",
   description: "A panel that slides in from an edge, for people and agents.",
+  roles: ["overlay"],
   usage: `import { Button } from "@/components/ui/button"
 import {
   Drawer,

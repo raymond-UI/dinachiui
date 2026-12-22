@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "animated-tabs",
   description: "Tabs with a pill that travels to the selected trigger.",
+  roles: ["navigate", "motion"],
   usage: `import {
   AnimatedTabs,
   AnimatedTabsContent,

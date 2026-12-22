@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "tabs",
   description: "Panels shown one at a time, switched by a person or an agent.",
+  roles: ["navigate", "disclose"],
   usage: `import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function AccountTabs() {

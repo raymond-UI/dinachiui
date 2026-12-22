@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "streaming-text",
   description: "Reveals a streamed answer a word at a time.",
+  roles: ["agent", "progress"],
   usage: `import { StreamingText } from "@/components/ui/streaming-text"
 
 export function Answer({ text, pending }: { text: string; pending: boolean }) {

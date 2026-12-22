@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "password-strength",
   description: "A new-password field with a strength meter and a checklist of rules that tick off as the user types.",
+  roles: ["secret"],
   usage: `import { Field, FieldLabel } from "@/components/ui/field"
 import { PasswordStrength } from "@/components/ui/password-strength"
 

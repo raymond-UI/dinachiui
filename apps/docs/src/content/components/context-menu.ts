@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "context-menu",
   description: "Actions for one element, opened by right click, long press or agent.",
+  roles: ["actions"],
   usage: `import {
   ContextMenu,
   ContextMenuContent,

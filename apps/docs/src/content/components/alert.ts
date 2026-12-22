@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "alert",
   description: "An inline message about this page that stays put, with one optional action.",
+  roles: ["status"],
   usage: `import { Alert, AlertContent, AlertDescription, AlertIcon, AlertTitle } from "@/components/ui/alert"
 
 export function FloorWarning() {

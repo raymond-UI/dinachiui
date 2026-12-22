@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "collapsible",
   description: "One section shown and hidden by a person or an agent.",
+  roles: ["disclose"],
   usage: `import { ChevronDown } from "lucide-react"
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible"
 

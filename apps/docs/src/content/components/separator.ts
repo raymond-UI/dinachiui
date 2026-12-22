@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "separator",
   description: "A one-pixel line dividing content, horizontal or vertical.",
+  roles: ["layout"],
   usage: `import { Separator } from "@/components/ui/separator"
 
 export function Section() {

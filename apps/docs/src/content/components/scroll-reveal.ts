@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "scroll-reveal",
   description: "A block that wipes into view when first scrolled to.",
+  roles: ["motion"],
   usage: `import { ScrollReveal } from "@/components/ui/scroll-reveal"
 
 export function Features() {

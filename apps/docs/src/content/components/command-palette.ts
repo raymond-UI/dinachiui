@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "command-palette",
   description: "One search for every page, action and record, opened with Cmd+K (Ctrl+K off a Mac) and run by a person or an agent.",
+  roles: ["search", "actions", "overlay"],
   usage: `import { FileText, Receipt } from "lucide-react"
 import {
   CommandPalette,
@@ -81,6 +82,7 @@ export function Search({ run }: { run: (id: string, action?: string) => void }) 
         { name: "shortcut", type: "string | false", default: '"k"', description: "The key that toggles it with Cmd on a Mac and Ctrl elsewhere. It matches the physical key on other layouts. false turns it off and hides the trigger's hint." },
         { name: "label", type: "string", default: '"Command palette"', description: "Names the dialog and the field. The agent finds the palette by it.", agent: true },
         { name: "filter", type: "(item, query) => boolean", default: "filterCommands", description: "Decides what matches. The default needs every word in the label, description or keywords." },
+        { name: "search", type: "(items, query) => CommandItem[]", description: "Ranks the matches in place of `filter`. Returns them best first, each under the `group` it shows in for this search." },
         { name: "disabled", type: "boolean", default: "false", description: "Blocks the trigger, the shortcut and the agent.", agent: true },
       ],
     },
@@ -143,6 +145,10 @@ export function Search({ run }: { run: (id: string, action?: string) => void }) 
 
   notes: [
     {
+      title: "Ranked search",
+      body: "`filter` says yes or no, and an item's `group` stays fixed. When the order should change with the search, pass `search` instead: return copies of the matching items best first, each with `group` set to the heading it belongs under for that search. Groups list in the order their first item appears. To fold a long group, end it with an item whose `items` hold the rest; it opens them in place like any sub-list.",
+    },
+    {
       title: "The item shape",
       body: "`CommandItem`, `CommandAction`, `CommandRunDetails` and `filterCommands` live in `command-items`, which `dinachi add command-palette` installs alongside, so other command surfaces can share them without the palette. An item has `id`, `label`, and optionally `description`, `group`, `kind`, `icon`, `shortcut`, `meta`, `keywords`, `disabled`, `actions` and `items`. All of it is plain data except `icon` and `meta`, which are React nodes: a list from a server or a model sends the rest and the app adds those two. The order of `actions` is part of the contract: `actions[0]` is what Enter runs, `actions[1]` what Mod+Enter runs, and the rest are reached from the preview. `items` makes it a sub-list that opens in place. Keep app logic in `onRun` rather than on the items.",
     },
@@ -203,7 +209,7 @@ export function Search({ run }: { run: (id: string, action?: string) => void }) 
     { keys: ["Enter"], does: "Runs the highlighted item, or opens its sub-list" },
     { keys: ["⌘", "Enter"], does: "Runs the highlighted item's second action. Ctrl+Enter off a Mac" },
     { keys: ["Tab"], does: "Completes the highlighted item into the search, or opens its sub-list. Pressed again, moves into the preview's actions" },
-    { keys: ["Esc"], does: "Leaves a sub-list, or closes the palette" },
+    { keys: ["Esc"], does: "Leaves a sub-list for the search it was opened from, or closes the palette" },
     { keys: ["Backspace"], does: "Leaves a sub-list when the search is empty" },
   ],
 

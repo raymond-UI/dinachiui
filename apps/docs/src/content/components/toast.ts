@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "toast",
   description: "Brief feedback after an action, fired from React or plain code.",
+  roles: ["status"],
   usage: `import { Toast, useToastManager } from "@/components/ui/toast"
 import { Button } from "@/components/ui/button"
 

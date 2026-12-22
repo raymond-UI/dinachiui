@@ -3,6 +3,7 @@ import type { ComponentDoc } from "@/lib/component-pages/types";
 export default {
   slug: "navigation-menu",
   description: "Site navigation with panels of links, opened by a person or an agent.",
+  roles: ["navigate"],
   usage: `import {
   NavigationMenu,
   NavigationMenuContent,
