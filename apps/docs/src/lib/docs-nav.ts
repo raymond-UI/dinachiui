@@ -67,8 +67,9 @@ const componentSections: { id: NavSectionId; title: string; slugs: string[] }[] 
     id: "inputs",
     title: "Inputs",
     slugs: [
-      "autocomplete", "checkbox", "checkbox-group", "combobox", "input", "number-field",
-      "otp-field", "radio", "select", "slider", "switch", "textarea",
+      "autocomplete", "checkbox", "checkbox-group", "combobox", "hold-to-reveal", "input",
+      "number-field", "otp-field", "password-confirm", "password-input", "password-strength",
+      "radio", "select", "slider", "switch", "textarea",
     ],
   },
   { id: "dates", title: "Dates & time", slugs: ["calendar", "date-picker", "date-range-picker", "month-picker", "week-strip", "year-view", "time-slots"] },
